@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from dream_ai.usage import SessionUsage
+from dream_ai.usage import MAX_TRACKED_MODELS, OTHER_MODEL, SessionUsage
 
 
 def test_a_fresh_ledger_is_empty_and_known():
@@ -132,3 +132,22 @@ def test_no_finish_reason_is_not_a_truncation():
     usage.record("m", {"prompt_tokens": 1, "completion_tokens": 1})
 
     assert usage.snapshot()["truncated"] == 0
+
+
+def test_the_model_table_is_bounded():
+    usage = SessionUsage()
+    for index in range(MAX_TRACKED_MODELS + 20):
+        usage.record(f"model-{index}", {"prompt_tokens": 1, "completion_tokens": 1})
+
+    assert len(usage.models) == MAX_TRACKED_MODELS
+    assert usage.models[OTHER_MODEL] == 21
+    assert usage.turns == MAX_TRACKED_MODELS + 20
+
+
+def test_known_models_are_not_rolled_into_other():
+    usage = SessionUsage()
+    for index in range(MAX_TRACKED_MODELS + 20):
+        usage.record(f"model-{index}", {"prompt_tokens": 1, "completion_tokens": 1})
+    usage.record("model-0", {"prompt_tokens": 1, "completion_tokens": 1})
+
+    assert usage.models["model-0"] == 2
