@@ -156,6 +156,39 @@ def test_an_enormous_retry_limit_is_capped(monkeypatch: pytest.MonkeyPatch) -> N
     assert load_settings().max_retries == config.MAX_RETRY_LIMIT
 
 
+def test_a_capped_value_is_reported(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DREAMAI_MAX_STEPS", "999")
+    monkeypatch.setenv("DREAMAI_ANIMATION_SPEED", "99")
+
+    settings = load_settings()
+
+    assert "DREAMAI_MAX_STEPS" in settings.clamped_fields
+    assert "DREAMAI_ANIMATION_SPEED" in settings.clamped_fields
+
+
+def test_a_clean_environment_reports_no_capped_values(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in ("DREAMAI_MAX_STEPS", "DREAMAI_MAX_RETRIES", "DREAMAI_ANIMATION_SPEED"):
+        monkeypatch.delenv(name, raising=False)
+
+    assert load_settings().clamped_fields == ()
+
+
+def test_cli_overrides_keep_the_capped_field_report(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DREAMAI_MAX_STEPS", "999")
+    settings = load_settings()
+    args = argparse.Namespace(
+        provider=None,
+        model="other",
+        base_url=None,
+        api_key=None,
+        no_animation=False,
+    )
+
+    updated = _apply_overrides(settings, args)
+
+    assert updated.clamped_fields == settings.clamped_fields
+
+
 def test_small_limits_are_kept(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("DREAMAI_MAX_STEPS", "7")
     monkeypatch.setenv("DREAMAI_MAX_RETRIES", "3")
