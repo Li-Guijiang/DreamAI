@@ -267,8 +267,29 @@ class DreamAIAgent:
         """Serializable metadata for every registered tool."""
         return self.tools.schemas()
 
+    @staticmethod
+    def safe_tool_arguments(arguments: dict[str, Any] | None) -> dict[str, Any]:
+        """Drop reserved names before expanding arguments with ``**``.
+
+        ``confirmed`` is a parameter of :meth:`execute_tool`, so including it
+        in a model-generated or hand-typed argument dict raises ``TypeError``
+        before the method body runs. It is removed rather than honoured: the
+        caller owns the confirmation decision, and tool arguments must never
+        approve a state change on their own.
+        """
+        if not arguments:
+            return {}
+        return {key: value for key, value in arguments.items() if key != "confirmed"}
+
     def execute_tool(self, name: str, confirmed: bool = False, **kwargs: Any) -> str:
-        """Run a registered tool, enforcing the confirmation gate for state changes."""
+        """Run a registered tool, enforcing the confirmation gate for state changes.
+
+        Callers must strip reserved names such as ``confirmed`` from the
+        argument dictionary before expanding it with ``**``; Python binds
+        keyword arguments before this function is entered, so a duplicate
+        raises ``TypeError`` here and cannot be defended inside the body.
+        Use :meth:`safe_tool_arguments` to prepare such dictionaries.
+        """
         tool = self.tools.get(name)
         if tool.requires_confirmation and not confirmed:
             raise ToolConfirmationRequired(
@@ -286,7 +307,8 @@ class DreamAIAgent:
         """Parse and execute every tool call found in ``text``."""
         results: list[tuple[ToolCall, str]] = []
         for call in self.tool_calls_from_text(text):
-            result = self.execute_tool(call.name, confirmed=confirmed, **call.arguments)
+            safe_args = self.safe_tool_arguments(call.arguments)
+            result = self.execute_tool(call.name, confirmed=confirmed, **safe_args)
             results.append((call, result))
         return results
 
