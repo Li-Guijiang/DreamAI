@@ -64,6 +64,10 @@ class Settings:
     autonomy_verbose: bool = False
     animations_enabled: bool = True
     animation_speed: float = 1.0
+    # Environment names whose supplied value was outside the supported range
+    # and was replaced by a boundary at load time. Printed at CLI startup so a
+    # typo such as an extra nine is noticed instead of silently capped.
+    clamped_fields: tuple[str, ...] = ()
 
     @property
     def hosted_configured(self) -> bool:
@@ -141,6 +145,23 @@ def _default_data_dir() -> Path:
     return Path.home() / ".dream_ai"
 
 
+def _exceeds_ceiling(raw: str, ceiling: int) -> bool:
+    """Whether a numeric setting was clamped down to a boundary."""
+    try:
+        return int(raw) > ceiling
+    except ValueError:
+        return False
+
+
+def _speed_out_of_range(raw: str) -> bool:
+    """Whether an animation speed was clamped or rejected."""
+    try:
+        value = float(raw)
+    except ValueError:
+        return True
+    return not 0.25 <= value <= 4.0
+
+
 def load_settings() -> Settings:
     """Build :class:`Settings` from the environment / `.env` file."""
     _load_dotenv()
@@ -155,6 +176,17 @@ def load_settings() -> Settings:
 
     raw_workspace = os.getenv("DREAMAI_WORKSPACE_DIR", "").strip()
     workspace_dir = Path(raw_workspace) if raw_workspace else data_dir / "workspace"
+
+    clamped: list[str] = []
+    raw_steps = os.getenv("DREAMAI_MAX_STEPS", "10").strip()
+    raw_retries = os.getenv("DREAMAI_MAX_RETRIES", "2").strip()
+    raw_speed = os.getenv("DREAMAI_ANIMATION_SPEED", "1.0").strip()
+    if _exceeds_ceiling(raw_steps, MAX_STEP_LIMIT):
+        clamped.append("DREAMAI_MAX_STEPS")
+    if _exceeds_ceiling(raw_retries, MAX_RETRY_LIMIT):
+        clamped.append("DREAMAI_MAX_RETRIES")
+    if _speed_out_of_range(raw_speed):
+        clamped.append("DREAMAI_ANIMATION_SPEED")
 
     return Settings(
         provider=provider,
@@ -173,5 +205,6 @@ def load_settings() -> Settings:
         max_retries=_nonnegative_int(os.getenv("DREAMAI_MAX_RETRIES", "2"), 2),
         autonomy_verbose=_truthy(os.getenv("DREAMAI_AUTONOMY_VERBOSE", "false")),
         animations_enabled=_truthy(os.getenv("DREAMAI_ANIMATIONS", "auto")),
-        animation_speed=_animation_speed(os.getenv("DREAMAI_ANIMATION_SPEED", "1.0")),
+        animation_speed=_animation_speed(raw_speed),
+        clamped_fields=tuple(clamped),
     )
