@@ -46,3 +46,20 @@ def test_the_arithmetic_agrees(model, prompt, completion, cached):
     assert local_estimate(model, prompt, completion, cached=cached) == web_estimate(
         model, prompt, completion, cached=cached
     )
+
+
+@pytest.mark.parametrize(
+    ("prompt", "completion"),
+    [(-100, 200), (100, -200), (-100, -200), (100, 0), (0, 200)],
+)
+def test_negative_counts_cannot_reduce_the_bill(prompt, completion):
+    model = "gpt-4o"
+    result = local_estimate(model, prompt, completion)
+    assert result == web_estimate(model, prompt, completion)
+    assert result >= 0
+
+
+def test_a_negative_completion_is_treated_as_zero():
+    model = "gpt-4o"
+    assert local_estimate(model, 1000, -500) == local_estimate(model, 1000, 0)
+    assert web_estimate(model, 1000, -500) == web_estimate(model, 1000, 0)
