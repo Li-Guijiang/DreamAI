@@ -153,11 +153,15 @@ def compress_history(
     Returns the kept messages and a digest of what was folded away. The digest is
     empty when nothing was dropped.
     """
-    if len(messages) <= keep_turns:
+    keep = max(0, int(keep_turns))
+    if keep == 0:
+        # messages[-0:] is the whole list in Python, not an empty tail.
+        return [], build_digest(list(messages), max_chars)
+    if len(messages) <= keep:
         return list(messages), ""
 
-    tail = list(messages)[-keep_turns:]
-    head = list(messages)[:-keep_turns]
+    tail = list(messages)[-keep:]
+    head = list(messages)[:-keep]
     total = sum(len(m.get("content") or "") for m in tail)
     if total <= max_chars:
         return list(messages), ""
