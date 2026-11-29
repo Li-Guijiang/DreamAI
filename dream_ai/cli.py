@@ -315,6 +315,14 @@ def main(argv: list[str] | None = None) -> int:
         agent.provider_name == "local-echo",
     )
     ui.line(f"Welcome to {ui.accent('Dream AI')} — type /help for commands, /quit to exit.")
+    if settings.clamped_fields:
+        ui.line(
+            ui.warn(
+                "Configuration values outside the supported range were capped: "
+                + ", ".join(settings.clamped_fields)
+                + "."
+            )
+        )
     ui.blank()
 
     if agent.provider_name == "local-echo":
