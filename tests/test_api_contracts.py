@@ -128,6 +128,20 @@ def test_usage_shows_zero_for_a_new_day(client, monkeypatch):
     assert data["daily"]["date"] != "2020-01-01"
 
 
+def test_daily_snapshot_does_not_mutate_the_internal_counter(monkeypatch):
+    import importlib
+
+    main = importlib.import_module("app.main")
+    monkeypatch.setitem(main._daily_state, "date", "2020-01-01")
+    monkeypatch.setitem(main._daily_state, "count", 7)
+
+    before = dict(main._daily_state)
+    result = main.daily_snapshot()
+    result["count"] = 999
+
+    assert main._daily_state == before
+
+
 def test_health_shows_the_full_remaining_quota_on_a_new_day(client, monkeypatch):
     import importlib
 
