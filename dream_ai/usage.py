@@ -18,6 +18,10 @@ from collections.abc import Mapping
 from .finish import is_truncated
 from .pricing import estimate_cost
 
+# Keep the per-model table bounded, matching the web service's statistics.
+MAX_TRACKED_MODELS = 64
+OTHER_MODEL = "other"
+
 
 def _counts(usage: Mapping[str, int] | None) -> dict[str, int] | None:
     """Normalise one turn's counts, or None when the provider said nothing."""
@@ -53,6 +57,19 @@ class SessionUsage:
         """Whether the total accounts for every turn, rather than a subset."""
         return self.unmeasured == 0 and self.unpriced == 0
 
+    def _bucket(self, model: str) -> str:
+        """Which model name to count under, capped like the web statistics.
+
+        A session that switches models repeatedly must not grow the table
+        without bound. One slot is reserved for the overflow bucket.
+        """
+        name = model or "unknown"
+        if name != OTHER_MODEL and name not in self.models:
+            named = sum(1 for key in self.models if key != OTHER_MODEL)
+            if named >= MAX_TRACKED_MODELS - 1:
+                return OTHER_MODEL
+        return name
+
     def record(self, model: str, usage: Mapping[str, int] | None, finish: str = "") -> None:
         """Add one model turn, priced if the model is known.
 
@@ -61,7 +78,8 @@ class SessionUsage:
         but a session view that hides it looks more complete than it is.
         """
         self.turns += 1
-        self.models[model] = self.models.get(model, 0) + 1
+        bucket = self._bucket(model)
+        self.models[bucket] = self.models.get(bucket, 0) + 1
         if is_truncated(finish):
             self.truncated += 1
         counts = _counts(usage)
