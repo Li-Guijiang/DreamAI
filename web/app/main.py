@@ -816,7 +816,7 @@ async def health() -> JSONResponse:
             "breaker": breaker,
             "cache": _cache.stats(),
             "dailyLimit": settings.daily_limit,
-            "freeRemaining": max(0, settings.daily_limit - _daily_state["count"])
+            "freeRemaining": max(0, settings.daily_limit - daily_snapshot()["count"])
             if settings.daily_limit > 0
             else None,
             "rateLimit": settings.rate_limit,
