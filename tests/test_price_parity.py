@@ -59,6 +59,21 @@ def test_negative_counts_cannot_reduce_the_bill(prompt, completion):
     assert result >= 0
 
 
+def test_the_model_table_limits_are_identical():
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "web"))
+    from app.stats import DEFAULT_MAX_TRACKED_MODELS as WEB_MODELS
+    from app.stats import OTHER_MODEL as WEB_OTHER
+
+    from dream_ai.usage import MAX_TRACKED_MODELS as LOCAL_MODELS
+    from dream_ai.usage import OTHER_MODEL as LOCAL_OTHER
+
+    assert LOCAL_MODELS == WEB_MODELS
+    assert LOCAL_OTHER == WEB_OTHER
+
+
 def test_a_negative_completion_is_treated_as_zero():
     model = "gpt-4o"
     assert local_estimate(model, 1000, -500) == local_estimate(model, 1000, 0)
