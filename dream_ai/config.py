@@ -101,22 +101,28 @@ def _truthy(raw: str) -> bool:
     return raw.strip().lower() not in _FALSE_VALUES
 
 
-def _positive_int(raw: str, default: int) -> int:
+# An unbounded step or retry count is a resource-exhaustion footgun: a typo
+# like an extra nine turns one autonomous run into a very long bill.
+MAX_STEP_LIMIT = 100
+MAX_RETRY_LIMIT = 20
+
+
+def _positive_int(raw: str, default: int, ceiling: int = MAX_STEP_LIMIT) -> int:
     """Parse a positive integer, falling back to ``default`` when invalid."""
     try:
         value = int(raw.strip())
     except ValueError:
         return default
-    return value if value > 0 else default
+    return min(value, ceiling) if value > 0 else default
 
 
-def _nonnegative_int(raw: str, default: int) -> int:
+def _nonnegative_int(raw: str, default: int, ceiling: int = MAX_RETRY_LIMIT) -> int:
     """Parse a non-negative integer, falling back to ``default`` when invalid."""
     try:
         value = int(raw.strip())
     except ValueError:
         return default
-    return value if value >= 0 else default
+    return min(value, ceiling) if value >= 0 else default
 
 
 def _animation_speed(raw: str, default: float = 1.0) -> float:
