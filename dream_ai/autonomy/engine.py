@@ -129,7 +129,15 @@ class AutonomyEngine:
                 )
 
                 try:
-                    safe_args = DreamAIAgent.safe_tool_arguments(step.arguments)
+                    # Drop reserved names before ** expansion: Python binds
+                    # keywords before execute_tool runs, so a duplicate
+                    # `confirmed` would raise TypeError. The confirmation
+                    # decision belongs here, never in the step arguments.
+                    safe_args = {
+                        key: value
+                        for key, value in (step.arguments or {}).items()
+                        if key != "confirmed"
+                    }
                     output = self._agent.execute_tool(step.tool, confirmed=True, **safe_args)
                     step.observation = output
                     success = True
