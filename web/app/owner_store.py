@@ -22,6 +22,9 @@ PROFILE_ENV = "DREAMAI_OWNER_PROFILE"
 DEFAULT_PROFILE = Path.home() / ".dream_ai" / "owner-profile.json"
 MAX_NOTES = 80
 MAX_NOTE_CHARS = 1200
+# A hand-edited or corrupted dossier must not put an absurd age into the
+# model prompt. Anything above a human lifetime is noise, not identity.
+MAX_AGE = 150
 
 
 def profile_path() -> Path:
@@ -62,10 +65,13 @@ class OwnerProfile:
             value = raw[item.name]
             if item.name in {"interests", "situation", "notes"}:
                 if isinstance(value, list):
-                    values[item.name] = [str(part).strip() for part in value if str(part).strip()]
+                    parts = [str(part).strip() for part in value if str(part).strip()]
+                    if item.name == "notes":
+                        parts = [part[:MAX_NOTE_CHARS] for part in parts][-MAX_NOTES:]
+                    values[item.name] = parts
             elif item.name == "age":
                 try:
-                    values[item.name] = max(0, int(value))
+                    values[item.name] = min(MAX_AGE, max(0, int(value)))
                 except (TypeError, ValueError):
                     values[item.name] = 0
             else:
