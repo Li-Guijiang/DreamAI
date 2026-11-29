@@ -30,6 +30,10 @@ from fastapi.testclient import TestClient  # noqa: E402
             "取值不在允许范围内",
         ),
         ({"type": "missing", "msg": "Field required"}, "缺少必填字段"),
+        ({"type": "float_parsing", "msg": "Input should be a valid number"}, "需要填写数字"),
+        ({"type": "int_parsing", "msg": "Input should be a valid integer"}, "需要填写整数"),
+        ({"type": "string_type", "msg": "Input should be a valid string"}, "需要填写文本"),
+        ({"type": "json_invalid", "msg": "Invalid JSON"}, "JSON 格式不正确"),
     ],
 )
 def test_pydantic_types_become_short_chinese_phrases(error, expected):
@@ -44,6 +48,12 @@ def test_a_custom_validator_message_is_kept_without_the_prefix():
 
 def test_an_unknown_error_still_has_a_readable_fallback():
     assert validation_reason({}) == "字段不合法"
+
+
+def test_an_unmapped_english_message_is_not_shown_to_a_chinese_reader():
+    error = {"type": "date_parsing", "msg": "Input should be a valid date"}
+
+    assert validation_reason(error) == "字段不合法"
 
 
 def _post(body: dict, monkeypatch):
