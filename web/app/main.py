@@ -349,6 +349,19 @@ def stream_queue() -> asyncio.Queue:
     return asyncio.Queue(maxsize=settings.stream_queue_size)
 
 
+def daily_snapshot() -> dict:
+    """Today's quota as a copy, so a new day reads as zero before any chat.
+
+    The counter is reset when a request spends it. Reading the usage page in
+    the morning used to show yesterday's count until somebody tried to chat.
+    Returning a copy also keeps the internal `warned` flag out of the API.
+    """
+    today = time.strftime("%Y-%m-%d")
+    if _daily_state["date"] != today:
+        return {"date": today, "count": 0}
+    return {"date": _daily_state["date"], "count": _daily_state["count"]}
+
+
 async def consume_daily_budget() -> bool:
     """Global per-process daily request budget (protects the API key)."""
     if settings.daily_limit <= 0:
@@ -860,7 +873,7 @@ async def usage() -> JSONResponse:
             "truncationRate": totals["truncationRate"],
             "truncatedByTier": totals["truncatedByTier"],
             "byFinish": totals["byFinish"],
-            "daily": _daily_state,
+            "daily": daily_snapshot(),
             "dailyLimit": settings.daily_limit,
             "usagePersisted": bool(settings.usage_state),
             "usageState": dict(_snapshot_state),
