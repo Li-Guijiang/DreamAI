@@ -74,6 +74,18 @@ Pydantic validation errors with unmapped types returned English parser text to
 a Chinese reader. The common parsing types now have Chinese phrases, and an
 unknown English message falls back to `字段不合法` instead of being shown.
 
+## Decision 5 — Read paths must roll over too
+
+`/api/usage` and `/api/health` read `_daily_state` directly. The counter only
+rolled over when a chat spent it, so the morning after, both endpoints showed
+zero remaining quota until somebody tried to chat. `daily_snapshot()` now
+returns today's numbers as a copy; both endpoints use it, and the internal
+`warned` flag no longer leaks through the API.
+
+The session usage ledger had no per-model table ceiling while the web service
+caps at 64 names. A session that switches models repeatedly now folds extra
+names into `other`, matching the server.
+
 ## Consequences
 
 - A malformed tool argument can no longer terminate the CLI session.
