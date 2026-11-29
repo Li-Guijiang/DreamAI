@@ -627,6 +627,10 @@ capped`，说明有环境变量超出上限。当前上限：`DREAMAI_MAX_STEPS`
 `DREAMAI_MAX_RETRIES` 20、`DREAMAI_ANIMATION_SPEED` 0.25–4.0。
 被裁剪后程序仍会运行，但行为与所写的值不同，须修正配置而不是忽略提示。
 
+本地会话统计与服务端用量统计一样，把模型名表限制在 64 项；超出的模型
+归入 `other`。`/stats` 中看到 `other` 不必视为异常，它只表示会话中
+使用过较多不同模型名。
+
 ## 18. 用量快照的健康状态
 
 `/api/usage.usageState` 是快照持久化的状态，不再只能靠日志判断：
