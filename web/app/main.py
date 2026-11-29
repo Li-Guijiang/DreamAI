@@ -1268,7 +1268,13 @@ async def chat(payload: ChatRequest, request: Request) -> Response:
                         # hears about the failure. Exceptions are data here.
                         await queue.put(exc)
                     finally:
-                        await queue.put(None)
+                        # The request loop may already have stopped reading
+                        # when the client disconnects. A blocking put on a full
+                        # queue would leave this task pending forever.
+                        try:
+                            queue.put_nowait(None)
+                        except asyncio.QueueFull:
+                            pass
 
                 pump = asyncio.create_task(_pump())
                 try:
@@ -1351,6 +1357,12 @@ async def chat(payload: ChatRequest, request: Request) -> Response:
             message = final_message(exc.status_code, upstream.label, exc.message)
             yield sse("error", error_payload(message, status=exc.status_code))
         except asyncio.CancelledError:
+            cancelled = True
+            raise
+        except GeneratorExit:
+            # The visitor closed the connection while the upstream was still
+            # producing. Without this flag the outer finally would count the
+            # turn as successful, close the breaker and cache the half answer.
             cancelled = True
             raise
         except Exception:  # noqa: BLE001 - never leak internals to the client
