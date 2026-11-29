@@ -58,6 +58,14 @@ def test_safe_arguments_keeps_other_keys():
     assert result == {"a": 1, "b": 2}
 
 
+def test_safe_arguments_does_not_remove_nested_confirmed_keys():
+    arguments = {"payload": {"confirmed": True, "path": "x"}}
+
+    result = DreamAIAgent.safe_tool_arguments(arguments)
+
+    assert result == {"payload": {"confirmed": True, "path": "x"}}
+
+
 def test_execute_tool_accepts_filtered_arguments():
     agent, tools = agent_with(Tool())
 
