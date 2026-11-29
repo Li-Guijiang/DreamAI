@@ -115,6 +115,15 @@ def _print_tools(agent: DreamAIAgent, ui: Console) -> None:
     ui.blank()
 
 
+def is_run_command(command: str) -> bool:
+    """Whether a REPL line is the autonomous-run command.
+
+    Matching the bare command or the command followed by a space prevents
+    lookalikes such as ``/runner`` from starting an autonomous run.
+    """
+    return command == "/run" or command.startswith("/run ")
+
+
 def _run_tool(agent: DreamAIAgent, rest: str, ui: Console) -> None:
     rest = rest.strip()
     if not rest:
@@ -364,7 +373,7 @@ def main(argv: list[str] | None = None) -> int:
             ui.blank()
             continue
 
-        if command.startswith("/run"):
+        if is_run_command(command):
             _, _, rest = user_input.partition(" ")
             _run_autonomous(agent, settings, rest.strip(), ui)
             continue
