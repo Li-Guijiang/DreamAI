@@ -54,10 +54,14 @@ def estimate_cost(
         return None
     input_price, output_price = price
     prompt = max(0, int(prompt_tokens or 0))
+    # A negative completion count must not cancel out the prompt charge. The
+    # prompt side is already clamped; leaving this side raw let a bad upstream
+    # usage payload under-report the cost of a turn.
+    completion = max(0, int(completion_tokens or 0))
     cached = min(max(0, int(cached or 0)), prompt)
     cached_price = CACHE_PRICES.get(model, input_price)
     prompt_cost = (prompt - cached) * input_price + cached * cached_price
-    return round(prompt_cost / 1_000_000 + completion_tokens / 1_000_000 * output_price, 6)
+    return round(prompt_cost / 1_000_000 + completion / 1_000_000 * output_price, 6)
 
 
 def format_cost(total: float | None) -> str:
