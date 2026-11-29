@@ -142,3 +142,24 @@ def test_cli_without_overrides_returns_the_same_object() -> None:
 def test_cli_rejects_unknown_provider_argument() -> None:
     with pytest.raises(SystemExit):
         _parse_args(["--provider", "nope"])
+
+
+def test_an_enormous_step_limit_is_capped(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DREAMAI_MAX_STEPS", "999999999")
+
+    assert load_settings().max_steps == config.MAX_STEP_LIMIT
+
+
+def test_an_enormous_retry_limit_is_capped(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DREAMAI_MAX_RETRIES", "999999999")
+
+    assert load_settings().max_retries == config.MAX_RETRY_LIMIT
+
+
+def test_small_limits_are_kept(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DREAMAI_MAX_STEPS", "7")
+    monkeypatch.setenv("DREAMAI_MAX_RETRIES", "3")
+
+    settings = load_settings()
+    assert settings.max_steps == 7
+    assert settings.max_retries == 3
