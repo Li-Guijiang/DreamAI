@@ -19,6 +19,11 @@
   sides. `compress_history(..., keep_turns=0)` no longer keeps everything.
 - Validation errors now show Chinese phrases for common Pydantic types instead
   of raw English parser messages.
+- `/api/usage` and `/api/health` showed yesterday's quota until the first chat
+  of a new day. Both now read a fresh daily snapshot and no longer expose the
+  internal `warned` flag.
+- The CLI session ledger caps its per-model table at 64 names, matching the web
+  statistics; extra models are folded into `other`.
 
 ### Crawler files, identity and link reader
 
