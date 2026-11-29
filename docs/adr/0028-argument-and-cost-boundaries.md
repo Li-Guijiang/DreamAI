@@ -54,11 +54,32 @@ The pump sentinel uses `put_nowait(None)`; a full queue means the request loop
 is gone, so the sentinel is no longer needed. The task exits instead of
 blocking.
 
+## Decision 4 — Bound operator-supplied and stored values
+
+Three more inputs lacked upper bounds:
+
+- `DREAMAI_MAX_STEPS` and `DREAMAI_MAX_RETRIES` were parsed as positive
+  integers with no ceiling. A typo could turn one autonomous run into a very
+  long bill. Both are now capped (100 and 20) and the CLI prints the names of
+  any capped settings at startup via `Settings.clamped_fields`.
+- `OwnerProfile.from_dict()` accepted any age and any number of notes from a
+  hand-edited dossier, all of which entered the model prompt. Age is capped at
+  150; notes are capped at 80 entries of 1200 characters. Both the CLI and web
+  parsers apply the same limits, with a parity test.
+- `compress_history(..., keep_turns=0)` used `messages[-0:]`, which is the
+  whole list rather than an empty tail. Zero now digests the whole history and
+  keeps nothing, in both implementations.
+
+Pydantic validation errors with unmapped types returned English parser text to
+a Chinese reader. The common parsing types now have Chinese phrases, and an
+unknown English message falls back to `字段不合法` instead of being shown.
+
 ## Consequences
 
 - A malformed tool argument can no longer terminate the CLI session.
 - A bad upstream usage field cannot lower the reported cost.
 - A visitor leaving early cannot leave a truncated answer in the shared cache
   or falsely end an incident.
-- Tests cover the reserved-key path, the negative-cost path and the
-  disconnect guards.
+- Capped settings are visible instead of silently changed.
+- A corrupted dossier cannot inject unbounded text into a prompt.
+- Tests cover each boundary and the parity between the two implementations.
