@@ -47,3 +47,27 @@ def test_the_digest_is_bounded_and_labels_the_speaker():
 
     assert digest.startswith("- 用户：")
     assert len(digest) <= 100
+
+
+def test_keeping_zero_turns_digests_everything():
+    messages = [{"role": "user", "content": f"第 {n} 条消息"} for n in range(10)]
+
+    kept, digest = compress_history(messages, max_chars=400, keep_turns=0)
+
+    assert kept == []
+    assert "第 0 条消息" in digest
+    assert "第 9 条消息" in digest
+
+
+def test_keeping_zero_turns_matches_the_web_implementation():
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "web"))
+    from app.quality import compress_history as web_compress
+
+    messages = [{"role": "user", "content": f"m{n}"} for n in range(8)]
+
+    assert compress_history(messages, 300, keep_turns=0) == web_compress(
+        messages, 300, keep_turns=0
+    )
