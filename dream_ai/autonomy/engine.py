@@ -129,7 +129,8 @@ class AutonomyEngine:
                 )
 
                 try:
-                    output = self._agent.execute_tool(step.tool, confirmed=True, **step.arguments)
+                    safe_args = DreamAIAgent.safe_tool_arguments(step.arguments)
+                    output = self._agent.execute_tool(step.tool, confirmed=True, **safe_args)
                     step.observation = output
                     success = True
                     break
