@@ -622,6 +622,11 @@ python web/tools/check_sitemap.py     # sitemap 覆盖全部可索引页面、ro
 API 错误响应统一为 `{"error": "...", "code": "..."}`。前端按 `error`
 显示文案；`code` 供客户端分支判断，新增错误路径时须保持该结构。
 
+CLI 启动时若打印 `Configuration values outside the supported range were
+capped`，说明有环境变量超出上限。当前上限：`DREAMAI_MAX_STEPS` 100、
+`DREAMAI_MAX_RETRIES` 20、`DREAMAI_ANIMATION_SPEED` 0.25–4.0。
+被裁剪后程序仍会运行，但行为与所写的值不同，须修正配置而不是忽略提示。
+
 ## 18. 用量快照的健康状态
 
 `/api/usage.usageState` 是快照持久化的状态，不再只能靠日志判断：
