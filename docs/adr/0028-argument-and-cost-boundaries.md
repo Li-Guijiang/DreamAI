@@ -84,7 +84,8 @@ returns today's numbers as a copy; both endpoints use it, and the internal
 
 The session usage ledger had no per-model table ceiling while the web service
 caps at 64 names. A session that switches models repeatedly now folds extra
-names into `other`, matching the server.
+names into `other`, matching the server. A parity test locks the two limits and
+the overflow bucket name together.
 
 ## Consequences
 
