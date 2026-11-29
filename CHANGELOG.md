@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### Argument, cost and configuration boundaries
+
+- Fixed a CLI crash: a `confirmed` key in `/tool` arguments or a model-generated
+  tool call raised `TypeError` and ended the session. Reserved keys are now
+  stripped before expansion, and a model-supplied argument cannot approve a
+  state change.
+- Fixed cost under-reporting: a negative `completion_tokens` value from an
+  upstream usage payload reduced the charge. Both pricing implementations now
+  clamp it to zero.
+- Fixed a disconnect path: `GeneratorExit` used to bypass the cancellation
+  handler, caching a half answer and falsely closing the breaker. The stream
+  pump's end sentinel no longer blocks on a full queue.
+- Capped `DREAMAI_MAX_STEPS` / `DREAMAI_MAX_RETRIES` and reported capped
+  settings at CLI startup. Dossiers now clamp ages and note counts on both
+  sides. `compress_history(..., keep_turns=0)` no longer keeps everything.
+- Validation errors now show Chinese phrases for common Pydantic types instead
+  of raw English parser messages.
+
 ### Crawler files, identity and link reader
 
 - Fixed `/api/read`, which returned 502 for every request because the
