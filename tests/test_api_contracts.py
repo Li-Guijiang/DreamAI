@@ -115,6 +115,25 @@ def test_unknown_api_routes_return_a_structured_404(client):
     assert response.json()["code"] == "not_found"
 
 
+def test_usage_shows_zero_for_a_new_day(client, monkeypatch):
+    import importlib
+
+    main = importlib.import_module("app.main")
+    monkeypatch.setitem(main._daily_state, "date", "2020-01-01")
+    monkeypatch.setitem(main._daily_state, "count", 99)
+
+    data = client.get("/api/usage").json()
+
+    assert data["daily"]["count"] == 0
+    assert data["daily"]["date"] != "2020-01-01"
+
+
+def test_usage_does_not_expose_the_internal_warned_flag(client):
+    data = client.get("/api/usage").json()
+
+    assert "warned" not in data["daily"]
+
+
 def test_documented_error_codes_are_all_implemented():
     docs = (Path(__file__).resolve().parent.parent / "docs" / "API.md").read_text(encoding="utf-8")
     source = (Path(__file__).resolve().parent.parent / "web" / "app" / "main.py").read_text(
