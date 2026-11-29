@@ -107,9 +107,13 @@ Open `.env` and fill in:
 - `DREAMAI_AUTONOMY_ENABLED`: `true` (default) enables `/run` autonomous
   tasks; `false` disables the multi-step loop entirely.
 - `DREAMAI_MAX_STEPS`: maximum number of tool actions per autonomous run
-  (default `10`). The loop stops when this budget is exhausted.
+  (default `10`, capped at `100`). The loop stops when this budget is exhausted.
 - `DREAMAI_MAX_RETRIES`: extra retries after a tool failure, per plan step
-  (default `2`; `0` disables retries).
+  (default `2`, capped at `20`; `0` disables retries).
+
+Values above the cap are clamped, and the CLI prints the names of clamped
+settings at startup. A typo such as an extra nine no longer turns one run into
+an unbounded job.
 - `DREAMAI_AUTONOMY_VERBOSE`: `false` (default). When `true`, every
   think/act/observe/reflect event is printed live while a task runs.
 
