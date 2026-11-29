@@ -208,6 +208,22 @@ def test_engine_completes_safe_multi_step_plan(tmp_path: Path) -> None:
     assert "2 + 3" in result.steps[1].observation
 
 
+def test_a_reserved_key_in_step_arguments_does_not_crash(tmp_path: Path) -> None:
+    agent = _agent(_settings(tmp_path))
+    plan = [
+        PlanStep(
+            title="Evaluate.",
+            tool="calculator",
+            arguments={"expression": "2 + 3", "confirmed": True},
+        ),
+    ]
+
+    result = agent.autonomous_task("Compute 2 + 3.", plan=plan)
+
+    assert result.status is RunStatus.COMPLETED
+    assert "5" in result.steps[0].observation
+
+
 def test_result_is_serializable(tmp_path: Path) -> None:
     agent = _agent(_settings(tmp_path))
     result = agent.autonomous_task("What time is it now?")
