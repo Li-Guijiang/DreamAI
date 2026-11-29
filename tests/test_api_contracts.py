@@ -128,6 +128,23 @@ def test_usage_shows_zero_for_a_new_day(client, monkeypatch):
     assert data["daily"]["date"] != "2020-01-01"
 
 
+def test_health_shows_the_full_remaining_quota_on_a_new_day(client, monkeypatch):
+    import importlib
+
+    main = importlib.import_module("app.main")
+    monkeypatch.setitem(main._daily_state, "date", "2020-01-01")
+    monkeypatch.setitem(main._daily_state, "count", 99)
+    import dataclasses
+
+    monkeypatch.setattr(
+        main, "settings", dataclasses.replace(main.settings, daily_limit=20)
+    )
+
+    data = client.get("/api/health").json()
+
+    assert data["freeRemaining"] == 20
+
+
 def test_usage_does_not_expose_the_internal_warned_flag(client):
     data = client.get("/api/usage").json()
 
