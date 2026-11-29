@@ -140,6 +140,7 @@ def _run_tool(agent: DreamAIAgent, rest: str, ui: Console) -> None:
             return
         arguments = parsed
 
+    arguments = DreamAIAgent.safe_tool_arguments(arguments)
     try:
         with ui.status(f"running tool {ui.accent(name)}"):
             result = agent.execute_tool(name, confirmed=False, **arguments)
