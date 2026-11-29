@@ -136,9 +136,7 @@ def test_health_shows_the_full_remaining_quota_on_a_new_day(client, monkeypatch)
     monkeypatch.setitem(main._daily_state, "count", 99)
     import dataclasses
 
-    monkeypatch.setattr(
-        main, "settings", dataclasses.replace(main.settings, daily_limit=20)
-    )
+    monkeypatch.setattr(main, "settings", dataclasses.replace(main.settings, daily_limit=20))
 
     data = client.get("/api/health").json()
 
