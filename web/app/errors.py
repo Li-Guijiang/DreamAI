@@ -131,16 +131,32 @@ VALIDATION_HINTS = {
     "too_short": "条目太少",
     "literal_error": "取值不在允许范围内",
     "missing": "缺少必填字段",
+    "float_parsing": "需要填写数字",
+    "int_parsing": "需要填写整数",
+    "bool_parsing": "需要填写 true 或 false",
+    "string_type": "需要填写文本",
+    "list_type": "需要填写列表",
+    "dict_type": "需要填写对象",
+    "model_type": "字段格式不正确",
+    "enum": "取值不在允许范围内",
+    "json_invalid": "JSON 格式不正确",
 }
 
 
 def validation_reason(error: dict) -> str:
-    """One readable phrase for the first validation error."""
+    """One readable Chinese phrase for the first validation error.
+
+    Pydantic's own ``msg`` is English and varies between versions. Only reuse
+    it when it is already Chinese; otherwise fall back to a stable phrase so a
+    visitor never sees a raw parser message in a Chinese interface.
+    """
     hint = VALIDATION_HINTS.get(error.get("type", ""))
     if hint:
         return hint
     raw = (error.get("msg") or "").strip().removeprefix("Value error, ")
-    return raw or "字段不合法"
+    if raw and any("\u4e00" <= char <= "\u9fff" for char in raw):
+        return raw
+    return "字段不合法"
 
 
 def usable_detail(raw: str, limit: int = 160) -> bool:
