@@ -52,8 +52,10 @@ UpstreamError 的代码。
 | `thinking` | 布尔值 |
 
 校验失败返回 HTTP 400，响应体为
-`{"error": 中文句子（含字段位置）, "code": "invalid_body"}`，
-不使用 FastAPI 默认的 422 与 pydantic 错误数组。
+`{"error": 中文句子（含字段位置）, "code": "invalid_body"}`。
+常见 Pydantic 类型映射为固定中文短语；未映射的英文解析器消息不会透传给
+访客，统一兜底为「字段不合法」。不使用 FastAPI 默认的 422 与 pydantic
+错误数组。
 
 ### 2.2 时序配置
 
