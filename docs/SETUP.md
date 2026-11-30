@@ -104,6 +104,11 @@ Open `.env` and fill in:
 - `DREAMAI_WORKSPACE_DIR`: sandbox directory for file tools. Defaults to
   `<data_dir>/workspace`.
 
+Tool inputs are bounded: the calculator accepts at most 500 characters, 200
+AST nodes and an exponent of 1000; web search accepts a 300-character query
+and a response of at most 2 MiB. Exceeding a limit returns a clear tool error
+rather than a truncated result.
+
 ### Autonomy settings
 
 - `DREAMAI_AUTONOMY_ENABLED`: `true` (default) enables `/run` autonomous
