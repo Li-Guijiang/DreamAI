@@ -69,6 +69,10 @@ now `isAppOrigin()` in `desktop/electron/navigation.js`, which parses both URLs
 and compares origins. Paths on the official site remain allowed; a different
 scheme, port or host is refused and opened in the system browser.
 
+The exported `probeRedirect()` now repeats the same host and protocol check
+instead of relying on its caller having used `parseDeepLink()` first. A public
+helper must not assume its input was validated upstream.
+
 ## Decision 5 — Wait for the stream pump
 
 `pump.cancel()` only requests cancellation. The request loop now awaits the
