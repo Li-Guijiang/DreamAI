@@ -52,6 +52,9 @@ bucket.
 - Every command is appended to `dreamai-commands.log` inside the project.
 - Dev servers are tracked and killed on app quit; the user can stop them at any time.
 - The window refuses to navigate away from the official site; external links go to the system browser.
+- Navigation is checked by comparing parsed URL origins, not string prefixes:
+  `https://liguijiang.com.evil.example` and `https://liguijiang.com@evil.example`
+  are both refused. Setting `DREAMAI_URL` changes the accepted origin.
 
 ## Data location
 
