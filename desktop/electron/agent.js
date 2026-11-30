@@ -223,7 +223,14 @@ function stopServer(id) {
   const entry = servers.get(id);
   if (!entry) return { missing: true };
   try {
-    spawn("taskkill", ["/PID", String(entry.pid), "/T", "/F"], { windowsHide: true, stdio: "ignore" });
+    const killer = spawn("taskkill", ["/PID", String(entry.pid), "/T", "/F"], {
+      windowsHide: true,
+      stdio: "ignore",
+    });
+    // spawn reports a missing executable or a permission failure as an async
+    // 'error' event. Without a listener Electron treats it as unhandled and
+    // the whole app exits while the user is only trying to stop a dev server.
+    killer.on("error", () => {});
   } catch {
     /* ignore */
   }
@@ -234,7 +241,13 @@ function stopServer(id) {
 function killCurrentCommand() {
   if (currentCommand) {
     try {
-      exec(`taskkill /PID ${currentCommand.pid} /T /F`, { windowsHide: true, stdio: "ignore" });
+      // A callback is required: exec reports a failed kill through it, and
+      // without one the error is raised on the next tick with no handler.
+      exec(
+        `taskkill /PID ${parseInt(currentCommand.pid, 10)} /T /F`,
+        { windowsHide: true, stdio: "ignore" },
+        () => {},
+      );
     } catch {
       /* ignore */
     }
