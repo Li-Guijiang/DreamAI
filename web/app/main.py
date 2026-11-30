@@ -1156,6 +1156,8 @@ async def chat(payload: ChatRequest, request: Request) -> Response:
         # fallback must not be stored under that name: once the primary
         # recovers, the same question would replay a different model's words.
         used_fallback = False
+        # Price and attribute the turn to the model that actually answered.
+        answered_model = model
         usage_payload: dict | None = None
         # Empty means the provider never said why it stopped. "length" means the
         # answer was cut off at the token budget; both are reported, never mixed
@@ -1267,8 +1269,9 @@ async def chat(payload: ChatRequest, request: Request) -> Response:
 
                 def _chain():
                     def _mark_fallback() -> None:
-                        nonlocal used_fallback
+                        nonlocal used_fallback, answered_model
                         used_fallback = True
+                        answered_model = settings.fallback_model
                         _stats.record_fallback()
 
                     if settings.fallback_configured:
@@ -1404,7 +1407,9 @@ async def chat(payload: ChatRequest, request: Request) -> Response:
                 # Part of the prompt that the provider served from its own cache;
                 # it is billed at a lower rate, so it is passed to both calls.
                 cached_tokens = int(usage_payload.get("cached_tokens") or 0)
-                cost = estimate_cost(model, prompt_tokens, completion_tokens, cached=cached_tokens)
+                cost = estimate_cost(
+                    answered_model, prompt_tokens, completion_tokens, cached=cached_tokens
+                )
                 _stats.record_usage(
                     model, prompt_tokens, completion_tokens, cost, cached=cached_tokens
                 )
@@ -1416,7 +1421,7 @@ async def chat(payload: ChatRequest, request: Request) -> Response:
                 _stats.record_cancelled(model)
             else:
                 _stats.record_turn(
-                    model,
+                    answered_model,
                     tier=tier,
                     intent=intent,
                     provider=upstream.provider.id,
@@ -1443,7 +1448,7 @@ async def chat(payload: ChatRequest, request: Request) -> Response:
                     "requestId": request_id,
                     "chars": produced,
                     "elapsed": round(time.monotonic() - started, 2),
-                    "model": model,
+                    "model": answered_model,
                     "truncated": truncated,
                 }
                 if finish_reason:
@@ -1460,7 +1465,7 @@ async def chat(payload: ChatRequest, request: Request) -> Response:
                         ttft=(first_token_at - started) if first_token_at else 0.0,
                         total=time.monotonic() - started,
                         chars=produced,
-                        model=model,
+                        model=answered_model,
                         cache="miss",
                         cached_tokens=cached_tokens,
                         finish=finish_reason,
