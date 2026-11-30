@@ -198,6 +198,23 @@ def test_an_empty_tree_reports_missing_files_without_crashing(tmp_path):
     assert any("missing file" in item for item in result["issues"])
 
 
+def test_a_stale_desktop_version_in_the_readme_is_reported(tmp_path):
+    root = make_tree(tmp_path)
+    (root / "README.md").write_text(
+        "| Windows desktop app | [`desktop/`](./desktop) | `9.9.9` |\n", encoding="utf-8"
+    )
+    (root / "docs").mkdir(exist_ok=True)
+    (root / "docs" / "README.md").write_text(
+        "| Windows desktop app | `desktop/package.json` → `version` | `9.9.9` |\n",
+        encoding="utf-8",
+    )
+
+    result = check_versions.check(root)
+
+    assert any("README.md desktop row" in item for item in result["issues"])
+    assert any("docs/README.md desktop row" in item for item in result["issues"])
+
+
 def test_the_cli_passes_for_the_published_tree():
     done = subprocess.run([sys.executable, str(TOOL)], capture_output=True, text=True, check=False)
 
