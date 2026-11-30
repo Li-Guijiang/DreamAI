@@ -16,7 +16,7 @@ the environment comes from `web/requirements.txt`, and some scripts additionally
 | `make_assets.py` | Generate the site icons (favicon, PWA icons, social card) from the brand assets | After a brand change, to rebuild `web/web/assets/img/` |
 | `check_assets.py` | Verify every local CSS/JS reference exists and all pages pin the same version | Before publishing; also runs in CI through `check_site.py` |
 | `check_site.py` | Check page links, `#anchor` targets, the download manifest and all asset references | Before publishing; also runs in CI |
-| `check_env_docs.py` | Verify that every server environment variable is documented | After adding a setting; also runs in CI |
+| `check_env_docs.py` | Verify that server and CLI environment variables are documented | After adding a setting; also runs in CI |
 | `check_docs_index.py` | Verify that every ADR and top-level document appears in its index | After adding a document; also runs in CI |
 | `check_meta.py` | Verify head metadata and Open Graph tags on every page | After editing a page head; also runs in CI |
 | `check_versions.py` | Keep server, service worker, installer and changelog versions coherent | Before a release; also runs in CI |
