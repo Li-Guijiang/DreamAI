@@ -16,6 +16,11 @@
   8 MiB are treated as absent and failed writes clean up their temp file.
 - `check_env_docs.py` now also verifies that CLI settings are documented in
   `SETUP.md`.
+- Punctuation-only replies such as `。。。` are no longer treated as usable
+  answers, on either surface.
+- A code fence opened with four backticks was counted as two fences and could
+  not be closed by the stream repair. Fence detection now matches the opening
+  marker, and inline backticks inside code no longer count as fences.
 
 ### Argument, cost and configuration boundaries
 
