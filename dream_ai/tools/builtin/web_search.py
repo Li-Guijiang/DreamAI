@@ -18,6 +18,8 @@ from ..base import Tool
 
 _TIMEOUT = 10
 _ENDPOINT = "https://api.duckduckgo.com/"
+MAX_QUERY_CHARS = 300
+MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 
 
 class WebSearchTool(Tool):
@@ -57,6 +59,8 @@ class WebSearchTool(Tool):
         return self._format(text, payload)
 
     def _fetch(self, query: str) -> dict[str, Any]:
+        if len(query) > MAX_QUERY_CHARS:
+            raise ToolError(f"Search query must be at most {MAX_QUERY_CHARS} characters.")
         params = urllib.parse.urlencode(
             {"q": query, "format": "json", "no_html": "1", "t": "dreamai"}
         )
@@ -64,7 +68,10 @@ class WebSearchTool(Tool):
         request = urllib.request.Request(url, headers={"User-Agent": f"DreamAI/{__version__}"})
         try:
             with urllib.request.urlopen(request, timeout=_TIMEOUT) as response:
-                data = json.loads(response.read().decode("utf-8"))
+                raw = response.read(MAX_RESPONSE_BYTES + 1)
+                if len(raw) > MAX_RESPONSE_BYTES:
+                    raise ToolError("Search response was too large to use.")
+                data = json.loads(raw.decode("utf-8"))
         except Exception as exc:  # network, timeout, or decode failure
             raise ToolError(f"Web search is currently unavailable: {exc}") from exc
         return data if isinstance(data, dict) else {}
