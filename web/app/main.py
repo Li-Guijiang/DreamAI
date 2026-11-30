@@ -1337,6 +1337,14 @@ async def chat(payload: ChatRequest, request: Request) -> Response:
                         yield sse("reasoning" if kind == "reasoning" else "delta", {"t": text})
                 finally:
                     pump.cancel()
+                    # Awaiting inside a finally is only safe on the normal or
+                    # cancelled path. During GeneratorExit an await would make
+                    # the async generator ignore the close and raise
+                    # RuntimeError, so let cancel() take effect on its own.
+                    import sys
+
+                    if not isinstance(sys.exc_info()[1], GeneratorExit):
+                        await asyncio.gather(pump, return_exceptions=True)
                 # The last chance to repair the answer: after this point the
                 # stream is closed and the text is already rendered. Appending a
                 # delta keeps the cached copy and the client's copy identical.
