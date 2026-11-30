@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Failover attribution and tool resource bounds
+
+- A turn answered by the fallback model was cached under the primary model's
+  name and priced at the primary rate. Failover turns now keep their own
+  attribution and are never cached under the primary name.
+- Stopping a dev server could terminate the Electron main process through an
+  unhandled `taskkill` error. Both stop paths now handle failures, and the
+  tracked server table is bounded.
+- The calculator now caps expression length, AST nodes, exponent size and
+  result magnitude; `9**9**9` no longer hangs the process.
+- Web search caps query length and response size; local memory files above
+  8 MiB are treated as absent and failed writes clean up their temp file.
+- `check_env_docs.py` now also verifies that CLI settings are documented in
+  `SETUP.md`.
+
 ### Argument, cost and configuration boundaries
 
 - Fixed a CLI crash: a `confirmed` key in `/tool` arguments or a model-generated
