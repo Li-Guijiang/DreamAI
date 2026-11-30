@@ -76,6 +76,8 @@ Open `.env` and fill in:
 - `DREAMAI_API_KEY`: your provider API key.
 - `DREAMAI_BASE_URL`: the provider endpoint (defaults to DeepSeek).
 - `DREAMAI_MODEL`: the model name.
+- `DREAMAI_PROVIDER`: the provider id (default `deepseek`). Used by the CLI
+  override helper; the web service has its own provider registry.
 - `DREAMAI_SYSTEM_PROMPT`: the assistant persona.
 
 > Leave `DREAMAI_API_KEY` empty to run offline demo mode. The agent still
@@ -116,6 +118,13 @@ settings at startup. A typo such as an extra nine no longer turns one run into
 an unbounded job.
 - `DREAMAI_AUTONOMY_VERBOSE`: `false` (default). When `true`, every
   think/act/observe/reflect event is printed live while a task runs.
+
+### Terminal animation
+
+- `DREAMAI_ANIMATIONS`: `auto` (default) follows the `prefers-reduced-motion`
+  setting; `true` and `false` force the switch.
+- `DREAMAI_ANIMATION_SPEED`: multiplier for typing and spinner effects
+  (default `1.0`, clamped to `0.25`–`4.0`).
 
 ## 5. Run Dream AI
 
