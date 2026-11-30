@@ -239,12 +239,15 @@ SSE。pump 捕获的异常会作为一条数据放入同一队列，由主协程
 `error` 事件并计入 `blocked`，不触发熔断器。SSE 心跳的等待时长来自
 `DREAMAI_HEARTBEAT_SECONDS`。`llm.stream_with_retry()` 与
 `stream_with_fallback()` 的可选回调把额外上游尝试写入 `UsageStats`；
-它们与 `requests` 分开计数，因为访客只发起了一轮对话。
+它们与 `requests` 分开计数，因为访客只发起了一轮对话。降级轮次由
+`answered_model` 记录：成本、按模型统计、`done` 事件与日志都指向真正回答的
+模型，且该答案不写入主模型的缓存。`meta` 事件仍报告访客请求的模型。
 
 交付守卫是发布链路的一部分，不属于运行时：`check_assets.py` 按路径分组
 扫描所有页面的 `?v=` 版本，`check_site.py` 复用它并检查页面链接、锚点、
 标记、元信息、CSS 本地引用、service worker 缓存版本与下载清单。
-`check_env_docs.py` 核对服务端 44 个环境变量的文档覆盖与数值默认值，
+`check_env_docs.py` 核对服务端环境变量的文档覆盖与数值默认值，并确认
+CLI 的 `os.getenv` 变量都写在 `SETUP.md` 中，
 `check_docs_index.py` 核对 ADR 与文档索引。页面交付层还有
 `check_meta.py`（head 元数据、Open Graph、图标、manifest）与
 `check_versions.py`（服务端 / SW / 安装包 / CLI 的版本关系），
