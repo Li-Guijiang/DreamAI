@@ -35,11 +35,18 @@ def dedupe_sentences(text: str) -> str:
 
 
 def looks_empty(text: str) -> bool:
-    """True when a reply carries no usable content."""
+    """True when a reply carries no usable content.
+
+    A run of punctuation such as "。。。" passes a bare length check but is no
+    more useful than an empty reply. Require at least one letter, digit or
+    Han character, plus the known refusal phrases which do carry meaning.
+    """
     body = (text or "").strip()
     if len(body) < 2:
         return True
-    return body in {"。", "…", "...", "抱歉，我无法回答。", "我无法回答这个问题。"}
+    if body in {"抱歉，我无法回答。", "我无法回答这个问题。"}:
+        return False
+    return not any(char.isalnum() for char in body)
 
 
 # --- Reply sizing ---------------------------------------------------------
