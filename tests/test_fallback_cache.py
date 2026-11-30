@@ -31,3 +31,14 @@ def test_the_flag_is_initialised_per_request(source):
     assert source.index("used_fallback = False") < source.index(
         "if cache_key and answered and not truncated and not used_fallback"
     )
+
+
+def test_cost_uses_the_answering_model(source):
+    assert "answered_model = model" in source
+    assert "answered_model = settings.fallback_model" in source
+    assert "estimate_cost(\n                    answered_model," in source
+
+
+def test_turn_statistics_use_the_answering_model(source):
+    assert "_stats.record_turn(\n                    answered_model," in source
+    assert '"model": answered_model,' in source
