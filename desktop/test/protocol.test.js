@@ -46,4 +46,15 @@ assert.strictEqual(parsed.searchParams.get("dreamai"), "1");
 assert.strictEqual(parsed.searchParams.get("version"), "1.4.0");
 assert.strictEqual(parsed.searchParams.get("latest"), "1.5.0");
 
+// 8. The redirect builder refuses an unchecked off-site address even though
+//    its usual caller has already validated the URL.
+assert.throws(
+  () => protocol.probeRedirect("https://liguijiang.com.evil.example", { version: "1.4.0" }),
+  /official site/,
+);
+assert.throws(
+  () => protocol.probeRedirect("not a url", { version: "1.4.0" }),
+  /Invalid return URL/,
+);
+
 console.log("protocol tests passed");
