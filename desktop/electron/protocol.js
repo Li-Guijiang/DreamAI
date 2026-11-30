@@ -55,7 +55,17 @@ function parseDeepLink(raw) {
  * @param {{ version: string, latest?: string | null }} info
  */
 function probeRedirect(returnUrl, info) {
-  const target = new URL(returnUrl);
+  let target;
+  try {
+    target = new URL(String(returnUrl));
+  } catch {
+    throw new Error("Invalid return URL");
+  }
+  // parseDeepLink() already checks this, but this function is exported and may
+  // be called with an unchecked address. Never build a redirect off-site.
+  if (target.protocol !== "https:" || !ALLOWED_HOSTS.has(target.hostname)) {
+    throw new Error("Return URL must be on the official site");
+  }
   target.searchParams.set("dreamai", "1");
   target.searchParams.set("version", info.version);
   if (info.latest) target.searchParams.set("latest", info.latest);
