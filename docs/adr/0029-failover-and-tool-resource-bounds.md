@@ -48,7 +48,19 @@ because that is what the visitor asked for.
   callback to `exec`, and keeps at most 32 tracked dev servers, discarding
   the oldest exited ones.
 
-## Decision 3 — Wait for the stream pump
+## Decision 3 — Match the fence that was opened
+
+Code-fence detection counted raw three-backtick substrings. A four-backtick
+delimiter contains that pattern twice, so a block opened with four backticks
+looked balanced. It also meant the stream repair wrote three backticks to close a
+four-backtick block, leaving the answer rendered as code forever.
+
+Both implementations now scan line-leading backtick runs and remember the
+opening marker. `open_fence_marker()` returns the exact delimiter to append;
+the stream repair uses it instead of a hard-coded three backticks. Inline
+triple backticks inside code are no longer mistaken for fences.
+
+## Decision 4 — Wait for the stream pump
 
 `pump.cancel()` only requests cancellation. The request loop now awaits the
 pump with `return_exceptions=True` before recording the turn, except during
