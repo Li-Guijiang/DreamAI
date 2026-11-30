@@ -48,9 +48,9 @@ from .quality import (
     compress_history,
     dedupe_messages,
     needs_context,
+    open_fence_marker,
     plan_generation,
     respect_cap,
-    unclosed_fence,
 )
 from .routing import choose_model, describe_routing, unknown_targets
 from .safety import classify_injection, harden_system_prompt
@@ -1348,8 +1348,11 @@ async def chat(payload: ChatRequest, request: Request) -> Response:
                 # The last chance to repair the answer: after this point the
                 # stream is closed and the text is already rendered. Appending a
                 # delta keeps the cached copy and the client's copy identical.
-                if not failed and unclosed_fence("".join(answered)):
-                    patch = "\n```"
+                pending_fence = open_fence_marker("".join(answered))
+                if not failed and pending_fence:
+                    # Match the marker the model actually opened with: a
+                    # four-backtick block cannot be closed by three backticks.
+                    patch = "\n" + pending_fence
                     answered.append(patch)
                     produced += len(patch)
                     yield sse("delta", {"t": patch})
