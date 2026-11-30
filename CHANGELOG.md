@@ -23,7 +23,9 @@
   marker, and inline backticks inside code no longer count as fences.
 - The desktop navigation guard used a string prefix, which also accepted
   lookalike hosts such as `liguijiang.com.evil.example`. It now compares
-  parsed origins; the new rule has its own test in CI.
+  parsed origins; the new rule has its own test in CI. The exported deep-link
+  redirect builder now checks the return host itself instead of relying on its
+  caller to have validated the URL.
 
 ### Argument, cost and configuration boundaries
 
