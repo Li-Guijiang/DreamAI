@@ -171,13 +171,32 @@ def compress_history(
 _FENCE = "```"
 
 
+def open_fence_marker(text: str) -> str:
+    """The delimiter of an unclosed fence, or an empty string.
+
+    Counting raw ````` `` substrings is wrong for a four-backtick delimiter,
+    which contains the three-backtick pattern twice. Only line-leading runs
+    are fences, and a closing fence must be at least as long as the opening.
+    """
+    open_marker = ""
+    for line in (text or "").splitlines():
+        match = re.match(r"`{3,}", line.strip())
+        if not match:
+            continue
+        marker = match.group(0)
+        if not open_marker:
+            open_marker = marker
+        elif len(marker) >= len(open_marker):
+            open_marker = ""
+    return open_marker
+
+
 def close_fences(text: str) -> str:
     """Close a code fence the model left open, so the rest of the answer renders."""
     if not text:
         return text
-    if text.count(_FENCE) % 2 == 1:
-        return text.rstrip() + "\n```"
-    return text
+    marker = open_fence_marker(text)
+    return text.rstrip() + "\n" + marker if marker else text
 
 
 def dedupe_sentences(text: str) -> str:
@@ -266,4 +285,4 @@ def unclosed_fence(text: str) -> bool:
     still be appended before the connection closes. Counting fences is enough:
     an inline triple backtick pair inside prose still leaves an even count.
     """
-    return (text or "").count("```") % 2 == 1
+    return bool(open_fence_marker(text))
