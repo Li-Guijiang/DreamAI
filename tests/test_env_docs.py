@@ -119,6 +119,31 @@ def test_the_cli_succeeds_for_the_published_reference():
     assert "env docs: OK" in done.stdout
 
 
+def test_an_undocumented_cli_variable_is_reported(tmp_path):
+    config = tmp_path / "cli_config.py"
+    document = tmp_path / "SETUP.md"
+    config.write_text('os.getenv("DREAMAI_NEW_SWITCH", "false")\n', encoding="utf-8")
+    document.write_text("no settings listed\n", encoding="utf-8")
+
+    result = check_env_docs.check_cli_docs(config, document)
+
+    assert result["ok"] is False
+    assert "DREAMAI_NEW_SWITCH" in result["cliMissing"]
+
+
+def test_a_documented_cli_variable_passes(tmp_path):
+    config = tmp_path / "cli_config.py"
+    document = tmp_path / "SETUP.md"
+    config.write_text('os.getenv("DREAMAI_NEW_SWITCH", "false")\n', encoding="utf-8")
+    document.write_text("`DREAMAI_NEW_SWITCH` is described.\n", encoding="utf-8")
+
+    assert check_env_docs.check_cli_docs(config, document)["ok"] is True
+
+
+def test_the_published_cli_settings_are_all_documented():
+    assert check_env_docs.check_cli_docs()["ok"] is True
+
+
 def test_the_cli_emits_parseable_json(tmp_path):
     config, doc = make_files(tmp_path, 'DREAMAI_A = _env("DREAMAI_A")\n', HEADER + "`DREAMAI_A`\n")
 
