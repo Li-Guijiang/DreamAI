@@ -141,6 +141,21 @@ def check(root: Path = ROOT) -> dict:
     if installer and package and installer != package:
         issues.append(f"installer manifest {installer} differs from desktop package {package}")
 
+    # The overview tables quote the published desktop version. A release that
+    # bumps package.json but forgets these two tables sends visitors to an
+    # installer that does not match the advertised version.
+    if package:
+        readme = root / "README.md"
+        docs_readme = root / "docs" / "README.md"
+        expected_row = f"[`desktop/`](./desktop) | `{package}` |"
+        if readme.is_file() and expected_row not in readme.read_text(encoding="utf-8"):
+            issues.append(f"README.md desktop row does not show {package}")
+        if docs_readme.is_file() and (
+            f"`desktop/package.json` → `version` | `{package}` |"
+            not in docs_readme.read_text(encoding="utf-8")
+        ):
+            issues.append(f"docs/README.md desktop row does not show {package}")
+
     # The changelog records whole-product milestones, which are not the same
     # scale as the installer build number. It only has to mention the server
     # release so a deployed version has matching release notes.
