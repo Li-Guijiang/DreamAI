@@ -70,3 +70,25 @@ def test_unclosed_fence_is_repaired_on_the_way_out():
     )
 
     assert agent.chat("写一行").rstrip().endswith("```")
+
+
+def test_punctuation_only_replies_count_as_empty():
+    for text in ("。。。", "！！！", "——", "...", "😂😂"):
+        assert looks_empty(text) is True
+
+
+def test_a_short_real_reply_is_not_empty():
+    assert looks_empty("好的。") is False
+    assert looks_empty("答案是42") is False
+    assert looks_empty("抱歉，我无法回答。") is False
+
+
+def test_empty_detection_matches_the_web_service():
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "web"))
+    from app.quality import looks_empty as web_looks_empty
+
+    for text in ("", "。", "。。。", "好的。", "答案是42", "😂😂"):
+        assert looks_empty(text) == web_looks_empty(text), text
