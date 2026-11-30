@@ -50,7 +50,7 @@ jobs:
           for file in desktop/electron/semver.js desktop/electron/update.js \
                       desktop/electron/update-schedule.js desktop/electron/update-feed.js \
                       desktop/electron/update-service.js desktop/electron/installer.js \
-                      desktop/electron/protocol.js; do
+                      desktop/electron/protocol.js desktop/electron/navigation.js; do
             node --check "$file"
           done
           node desktop/test/update.test.js
@@ -58,6 +58,7 @@ jobs:
           node desktop/test/update-feed.test.js
           node desktop/test/update-service.test.js
           node desktop/test/protocol.test.js
+          node desktop/test/navigation.test.js
 
       - name: Check the release manifest against the build
         run: python web/tools/make_downloads.py --check
