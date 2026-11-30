@@ -1152,6 +1152,10 @@ async def chat(payload: ChatRequest, request: Request) -> Response:
         failed = False
         cancelled = False
         admission_refused = False
+        # The cache key names the primary model. An answer produced by the
+        # fallback must not be stored under that name: once the primary
+        # recovers, the same question would replay a different model's words.
+        used_fallback = False
         usage_payload: dict | None = None
         # Empty means the provider never said why it stopped. "length" means the
         # answer was cut off at the token budget; both are reported, never mixed
@@ -1262,11 +1266,16 @@ async def chat(payload: ChatRequest, request: Request) -> Response:
                         yield item
 
                 def _chain():
+                    def _mark_fallback() -> None:
+                        nonlocal used_fallback
+                        used_fallback = True
+                        _stats.record_fallback()
+
                     if settings.fallback_configured:
                         return llm.stream_with_fallback(
                             _primary,
                             _secondary,
-                            on_fallback=_stats.record_fallback,
+                            on_fallback=_mark_fallback,
                         )
                     return llm.stream_with_retry(_primary, on_retry=_stats.record_retry)
 
@@ -1426,7 +1435,7 @@ async def chat(payload: ChatRequest, request: Request) -> Response:
                 # A reply cut off at the token budget must never be cached: the
                 # exact same question would then replay a half answer until the
                 # TTL expired, with no way for the visitor to get the rest.
-                if cache_key and answered and not truncated:
+                if cache_key and answered and not truncated and not used_fallback:
                     _cache.put(cache_key, "".join(answered))
                 done_payload = {
                     "tier": tier,
