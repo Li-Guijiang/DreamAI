@@ -38,6 +38,13 @@ _ALLOWED_FUNCTIONS = {
     "sqrt": math.sqrt,
 }
 
+# Without these guards a single model-generated expression such as 9**9**9
+# can consume the whole process before any answer is returned.
+MAX_EXPRESSION_CHARS = 500
+MAX_AST_NODES = 200
+MAX_EXPONENT = 1000
+MAX_RESULT = 10**300
+
 
 class CalculatorTool(Tool):
     """Evaluate a numeric arithmetic expression."""
@@ -70,6 +77,8 @@ class CalculatorTool(Tool):
         text = (expression or "").strip()
         if not text:
             raise ToolError("calculator requires a non-empty 'expression' argument.")
+        if len(text) > MAX_EXPRESSION_CHARS:
+            raise ToolError(f"Expression must be at most {MAX_EXPRESSION_CHARS} characters.")
 
         value = self._evaluate(text)
         return f"{text} = {self._format(value)}"
@@ -79,6 +88,8 @@ class CalculatorTool(Tool):
             tree = ast.parse(expression, mode="eval")
         except SyntaxError as exc:
             raise ToolError(f"Invalid arithmetic expression: {expression!r}") from exc
+        if sum(1 for _ in ast.walk(tree)) > MAX_AST_NODES:
+            raise ToolError(f"Expression has too many terms (limit {MAX_AST_NODES}).")
         return self._visit(tree.body)  # type: ignore[no-any-return]
 
     def _visit(self, node: ast.AST) -> float:
@@ -90,6 +101,16 @@ class CalculatorTool(Tool):
         if isinstance(node, ast.BinOp) and type(node.op) in _ALLOWED_BIN_OPS:
             left = self._visit(node.left)
             right = self._visit(node.right)
+            if type(node.op) is ast.Pow:
+                # 9**9**9 used to hang the process: Python computes the inner
+                # exponent first, then tries to build an astronomically large
+                # integer. Cap the exponent and the result magnitude.
+                if abs(right) > MAX_EXPONENT:
+                    raise ToolError(f"Exponent must be at most {MAX_EXPONENT}.")
+                result = operator.pow(left, right)
+                if isinstance(result, (int, float)) and abs(result) > MAX_RESULT:
+                    raise ToolError("Result is too large for the calculator.")
+                return result
             return _ALLOWED_BIN_OPS[type(node.op)](left, right)
 
         if isinstance(node, ast.UnaryOp) and type(node.op) in _ALLOWED_UNARY_OPS:
