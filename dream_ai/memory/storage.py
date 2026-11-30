@@ -17,13 +17,18 @@ def ensure_parent(path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
 
 
+# A memory file should stay small. A truncated or externally corrupted file
+# must not be loaded into memory wholesale on the next start.
+MAX_MEMORY_FILE_BYTES = 8 * 1024 * 1024
+
+
 def read_json(path: Path, default: Any) -> Any:
     """Read JSON from ``path``; return ``default`` when missing or malformed."""
-    if not path.exists():
-        return default
     try:
+        if path.stat().st_size > MAX_MEMORY_FILE_BYTES:
+            return default
         return json.loads(path.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError):
+    except (json.JSONDecodeError, OSError, ValueError):
         return default
 
 
@@ -31,8 +36,17 @@ def write_json_atomic(path: Path, payload: Any) -> None:
     """Write ``payload`` as UTF-8 JSON atomically via a temporary file."""
     ensure_parent(path)
     temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
-    os.replace(temporary, path)
+    try:
+        temporary.write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        os.replace(temporary, path)
+    except (OSError, TypeError, ValueError):
+        # A half-written temp file is not a memory file, but leaving it behind
+        # is confusing during recovery and may hold stale private data.
+        try:
+            temporary.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
