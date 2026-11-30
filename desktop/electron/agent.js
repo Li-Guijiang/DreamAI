@@ -210,6 +210,18 @@ function startServer(project, cmd, { env = {} } = {}) {
     entry.code = code;
   });
   servers.set(id, entry);
+  // A work session can start dozens of dev servers. Entries that already
+  // exited are only kept for their last output; drop the oldest of those
+  // before the table grows without bound.
+  const MAX_SERVERS = 32;
+  if (servers.size > MAX_SERVERS) {
+    const removable = [...servers.values()]
+      .filter((item) => item.exited)
+      .sort((a, b) => a.id.localeCompare(b.id));
+    for (const item of removable.slice(0, servers.size - MAX_SERVERS)) {
+      servers.delete(item.id);
+    }
+  }
   return { id, pid: child.pid };
 }
 
