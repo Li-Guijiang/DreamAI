@@ -19,6 +19,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 CONFIG = ROOT / "web" / "app" / "config.py"
 DOCUMENT = ROOT / "docs" / "CONFIGURATION.md"
+CLI_CONFIG = ROOT / "dream_ai" / "config.py"
+CLI_DOCUMENT = ROOT / "docs" / "SETUP.md"
 ENV_NAME = re.compile(r"DREAMAI_[A-Z0-9_]+")
 ENV_DEFAULT = re.compile(
     r'_env(?:_int|_float)?\(\s*"(DREAMAI_[A-Z0-9_]+)"\s*,\s*'
@@ -79,6 +81,7 @@ def check(config: Path = CONFIG, document: Path = DOCUMENT) -> dict:
     # A code variable mentioned only in the out-of-scope section is confusing.
     misplaced += sorted((code_names & after) - before)
 
+    cli = check_cli_docs()
     return {
         "config": str(config),
         "document": str(document),
@@ -88,14 +91,39 @@ def check(config: Path = CONFIG, document: Path = DOCUMENT) -> dict:
         "missing": missing,
         "defaultDrift": drifted,
         "misplaced": sorted(set(misplaced)),
-        "ok": not missing and not misplaced and not drifted,
+        "cliVariables": cli["cliVariables"],
+        "cliMissing": cli["cliMissing"],
+        "ok": not missing and not misplaced and not drifted and cli["ok"],
+    }
+
+
+def check_cli_docs(
+    config: Path = CLI_CONFIG, document: Path = CLI_DOCUMENT
+) -> dict:
+    """The CLI's environment variables must be listed in SETUP.md.
+
+    CONFIGURATION.md explicitly places these out of scope, so without this
+    check they can be added to config.py and never documented anywhere.
+    """
+    if not config.is_file() or not document.is_file():
+        return {"cliVariables": 0, "cliMissing": ["configuration files not found"], "ok": False}
+    names = set(
+        re.findall(r'os\.getenv\(\s*"(DREAMAI_[A-Z0-9_]+)"', config.read_text(encoding="utf-8"))
+    )
+    documented = set(ENV_NAME.findall(document.read_text(encoding="utf-8")))
+    missing = sorted(names - documented)
+    return {
+        "cliVariables": len(names),
+        "cliMissing": missing,
+        "ok": not missing,
     }
 
 
 def _format(result: dict) -> str:
     lines = [
         f"env docs: {result['variables']} server variables, "
-        f"{result['documented']} documented, {result['outOfScope']} out of scope"
+        f"{result['documented']} documented, {result['outOfScope']} out of scope; "
+        f"{result.get('cliVariables', 0)} CLI variables"
     ]
     for name in result["missing"]:
         lines.append(f"  UNDOCUMENTED: {name}")
@@ -103,6 +131,8 @@ def _format(result: dict) -> str:
         lines.append(f"  DEFAULT DRIFT: {item}")
     for name in result["misplaced"]:
         lines.append(f"  OUT OF PLACE: {name}")
+    for name in result.get("cliMissing", []):
+        lines.append(f"  CLI UNDOCUMENTED: {name}")
     lines.append("env docs: OK" if result["ok"] else "env docs: FAILED")
     return "\n".join(lines)
 
