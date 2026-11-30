@@ -97,9 +97,7 @@ def check(config: Path = CONFIG, document: Path = DOCUMENT) -> dict:
     }
 
 
-def check_cli_docs(
-    config: Path = CLI_CONFIG, document: Path = CLI_DOCUMENT
-) -> dict:
+def check_cli_docs(config: Path = CLI_CONFIG, document: Path = CLI_DOCUMENT) -> dict:
     """The CLI's environment variables must be listed in SETUP.md.
 
     CONFIGURATION.md explicitly places these out of scope, so without this
