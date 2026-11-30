@@ -21,6 +21,9 @@
 - A code fence opened with four backticks was counted as two fences and could
   not be closed by the stream repair. Fence detection now matches the opening
   marker, and inline backticks inside code no longer count as fences.
+- The desktop navigation guard used a string prefix, which also accepted
+  lookalike hosts such as `liguijiang.com.evil.example`. It now compares
+  parsed origins; the new rule has its own test in CI.
 
 ### Argument, cost and configuration boundaries
 
