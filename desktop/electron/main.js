@@ -9,6 +9,7 @@ const agent = require("./agent");
 const { createUpdateService } = require("./update-service");
 const installer = require("./installer");
 const protocol = require("./protocol");
+const { isAppOrigin } = require("./navigation");
 
 const APP_URL = process.env.DREAMAI_URL || "https://liguijiang.com";
 const PRODUCT = "Dream AI";
@@ -53,8 +54,7 @@ function createWindow() {
     return { action: "deny" };
   });
   mainWindow.webContents.on("will-navigate", (event, url) => {
-    const allowed = url.startsWith(APP_URL);
-    if (!allowed) {
+    if (!isAppOrigin(url, APP_URL)) {
       event.preventDefault();
       if (/^https?:\/\//i.test(url)) shell.openExternal(url);
     }
