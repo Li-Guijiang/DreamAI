@@ -92,3 +92,33 @@ def test_empty_detection_matches_the_web_service():
 
     for text in ("", "。", "。。。", "好的。", "答案是42", "😂😂"):
         assert looks_empty(text) == web_looks_empty(text), text
+
+
+def test_a_four_backtick_fence_is_closed_with_the_same_marker():
+    text = "````python\nx = 1\n"
+
+    assert close_fences(text).endswith("\n````")
+
+
+def test_an_inline_triple_backtick_is_not_a_fence():
+    text = '```py\nprint("```")\n```'
+
+    assert close_fences(text) == text
+
+
+def test_fence_repair_matches_the_web_service():
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "web"))
+    from app.quality import close_fences as web_close
+
+    cases = (
+        "看：\n```python\nprint(1)",
+        "````python\nx = 1\n",
+        '```py\nprint("```")\n',
+        "````a\n```\n",
+        "```a\n````\n",
+    )
+    for text in cases:
+        assert close_fences(text) == web_close(text), text
