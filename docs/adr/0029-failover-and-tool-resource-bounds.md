@@ -60,7 +60,16 @@ opening marker. `open_fence_marker()` returns the exact delimiter to append;
 the stream repair uses it instead of a hard-coded three backticks. Inline
 triple backticks inside code are no longer mistaken for fences.
 
-## Decision 4 — Wait for the stream pump
+## Decision 4 — Compare origins, not string prefixes
+
+The desktop window's navigation guard used `url.startsWith(APP_URL)`. With an
+app origin of `https://liguijiang.com`, both `https://liguijiang.com.evil.example`
+and `https://liguijiang.com@evil.example` start with that string. The guard is
+now `isAppOrigin()` in `desktop/electron/navigation.js`, which parses both URLs
+and compares origins. Paths on the official site remain allowed; a different
+scheme, port or host is refused and opened in the system browser.
+
+## Decision 5 — Wait for the stream pump
 
 `pump.cancel()` only requests cancellation. The request loop now awaits the
 pump with `return_exceptions=True` before recording the turn, except during
