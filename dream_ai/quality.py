@@ -13,11 +13,31 @@ _FENCE = "```"
 
 
 def close_fences(text: str) -> str:
-    """Close a code fence the model left open, so the rest renders as code."""
+    """Close a code fence the model left open, so the rest renders as code.
+
+    Count whole fence lines instead of raw substring occurrences: a four
+    backtick delimiter contains `` ``` `` twice, so ``text.count("```")``
+    reports an even number for a single open fence.
+    """
     if not text:
         return text
-    if text.count(_FENCE) % 2 == 1:
-        return text.rstrip() + "\n```"
+    open_fence = ""
+    for line in text.splitlines():
+        stripped = line.strip()
+        marker = ""  # a run of three or more backticks at the start of a line
+        match = re.match(r"`{3,}", stripped)
+        if match:
+            marker = match.group(0)
+        if not marker:
+            continue
+        # Closing with a different-length fence leaves the block open in
+        # Markdown, so remember what this particular block started with.
+        if not open_fence:
+            open_fence = marker
+        elif marker[0] == open_fence[0] and len(marker) >= len(open_fence):
+            open_fence = ""
+    if open_fence:
+        return text.rstrip() + "\n" + open_fence
     return text
 
 
