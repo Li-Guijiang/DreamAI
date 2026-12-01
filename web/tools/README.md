@@ -18,6 +18,7 @@ the environment comes from `web/requirements.txt`, and some scripts additionally
 | `check_site.py` | Check page links, `#anchor` targets, the download manifest and all asset references | Before publishing; also runs in CI |
 | `check_env_docs.py` | Verify that server and CLI environment variables are documented | After adding a setting; also runs in CI |
 | `check_docs_index.py` | Verify that every ADR and top-level document appears in its index | After adding a document; also runs in CI |
+| `check_copy.py` | Keep delivery copy free of banned wording and pictographs | After editing docs or CLI messages; also runs in CI |
 | `check_meta.py` | Verify head metadata and Open Graph tags on every page | After editing a page head; also runs in CI |
 | `check_versions.py` | Keep server, service worker, installer and changelog versions coherent | Before a release; also runs in CI |
 | `check_dom_refs.py` | Verify that literal id selectors in site scripts have matching nodes | After editing JS or page markup; also runs in CI |
