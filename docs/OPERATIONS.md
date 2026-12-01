@@ -578,7 +578,9 @@ service worker 缓存版本与下载清单。
 `docs/CONFIGURATION.md` 是否覆盖全部服务端变量，并核对表中写成纯数字的
 默认值；它还会检查 `dream_ai/config.py` 中 `os.getenv` 读取的 CLI 变量
 是否出现在 `docs/SETUP.md`。`python web/tools/check_docs_index.py` 会检查 ADR 与文档索引，
-以及 ADR 编号是否连续、是否重复。两者均在 CI 中运行。
+以及 ADR 编号是否连续、是否重复。`python web/tools/check_copy.py` 检查交付
+文档、README 与 CLI 提示文案中是否出现禁用措辞或表情符号；终端动画帧与
+排版箭头不在检查范围内。三者均在 CI 中运行。
 
 ## 20. 元数据与版本的发布前检查
 
