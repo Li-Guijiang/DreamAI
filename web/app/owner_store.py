@@ -225,5 +225,13 @@ def mask_contacts(text: str, profile: OwnerProfile | None = None) -> str:
     import re
 
     masked = re.sub(r"1[3-9]\d{9}", "〔已隐藏〕", masked)
-    masked = re.sub(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", "〔已隐藏〕", masked)
+    # Unbounded "+" on two overlapping character classes makes the engine
+    # retry from every position of a long non-email string. Skip text without
+    # "@" and bound the parts to RFC lengths so this stays linear.
+    if "@" in masked:
+        masked = re.sub(
+            r"[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,255}\.[A-Za-z]{2,63}",
+            "〔已隐藏〕",
+            masked,
+        )
     return masked
