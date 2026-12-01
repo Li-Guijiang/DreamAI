@@ -64,6 +64,31 @@ def test_many_forged_identities_do_not_bypass_the_limiter(main_module):
     assert seen == {"203.0.113.7"}
 
 
+def test_a_trusted_proxy_cannot_forward_a_non_address(main_module, monkeypatch):
+    monkeypatch.setattr(
+        main_module,
+        "settings",
+        dataclasses.replace(main_module.settings, trusted_proxies=("127.0.0.1",)),
+    )
+
+    for bad in ("unknown", "1.2.3.4:5678", "example.com", ""):
+        request = make_request("127.0.0.1", {"X-Real-IP": bad})
+        assert main_module.client_ip(request) == "127.0.0.1", bad
+
+
+def test_an_invalid_real_ip_falls_back_to_forwarded_for(main_module, monkeypatch):
+    monkeypatch.setattr(
+        main_module,
+        "settings",
+        dataclasses.replace(main_module.settings, trusted_proxies=("127.0.0.1",)),
+    )
+
+    request = make_request(
+        "127.0.0.1", {"X-Real-IP": "unknown", "X-Forwarded-For": "198.51.100.8"}
+    )
+    assert main_module.client_ip(request) == "198.51.100.8"
+
+
 def test_a_trusted_proxy_header_is_honoured(main_module, monkeypatch):
     monkeypatch.setattr(
         main_module,
