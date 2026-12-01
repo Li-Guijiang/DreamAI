@@ -1028,6 +1028,16 @@ Node 遇到无监听的 `error` 会直接退出主进程。用户只是想关一
 必须用时间预算测试，而不是只测正确性。加 `"@" in text` 预检与
 RFC 有界量词后，50 KB 输入从 2.4 秒降到 1 毫秒以内。
 
+### 26.3 同一个坏值会抛不同的异常
+
+`int(float("nan"))` 抛 `ValueError`，`int(float("inf"))` 抛
+`OverflowError`。档案解析原本只捕获 `TypeError` 与 `ValueError`，于是
+`age: NaN` 安静变成 0，`age: Infinity` 却让整个档案加载崩溃。
+
+这提示不要靠「补一个 except 分支」逐案修：应该在转换前用
+`math.isfinite()` 判定，让所有非有限值走同一条路径。异常类型只是
+症状，数值是否有限才是判据。
+
 动手验证：
 
 ```bash
