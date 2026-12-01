@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Untrusted numbers and inputs
+
+- `NaN` / `Infinity` in an upstream usage chunk crashed the SSE stream; they
+  now resolve to zero or the configured default in the adapters, both pricing
+  modules, both usage ledgers and both configuration parsers.
+- Contact masking used unbounded overlapping regexes: a 50 KB answer took
+  2.4 s. It now skips text without `@` and uses RFC-bounded quantifiers,
+  dropping that case below 1 ms on both surfaces.
+- An upstream SSE line without a newline is capped at 256 KiB before JSON
+  parsing.
+- A restored usage snapshot now bounds the number of map entries and model
+  rows; an oversized snapshot is rejected without partially restoring.
+- Trusted-proxy `X-Real-IP` must be a real IP literal, and
+  `X-Forwarded-Proto` must be `http` or `https`.
+
 ### Failover attribution and tool resource bounds
 
 - A turn answered by the fallback model was cached under the primary model's
