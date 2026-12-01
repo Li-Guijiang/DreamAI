@@ -140,11 +140,11 @@ def _run_tool(agent: DreamAIAgent, rest: str, ui: Console) -> None:
         try:
             parsed = json.loads(args_text)
         except json.JSONDecodeError as exc:
-            ui.line(ui.error(f"⚠ Invalid tool arguments: {exc}"))
+            ui.line(ui.error(f"Invalid tool arguments: {exc}"))
             ui.blank()
             return
         if not isinstance(parsed, dict):
-            ui.line(ui.error("⚠ Tool arguments must be a JSON object."))
+            ui.line(ui.error("Tool arguments must be a JSON object."))
             ui.blank()
             return
         arguments = parsed
@@ -163,11 +163,11 @@ def _run_tool(agent: DreamAIAgent, rest: str, ui: Console) -> None:
             with ui.status(f"running tool {ui.accent(name)}"):
                 result = agent.execute_tool(name, confirmed=True, **arguments)
         except ToolError as tool_exc:
-            ui.line(ui.error(f"⚠ Tool error: {tool_exc}"))
+            ui.line(ui.error(f"Tool error: {tool_exc}"))
             ui.blank()
             return
     except ToolError as exc:
-        ui.line(ui.error(f"⚠ Tool error: {exc}"))
+        ui.line(ui.error(f"Tool error: {exc}"))
         ui.blank()
         return
 
@@ -180,7 +180,7 @@ def _run_tool(agent: DreamAIAgent, rest: str, ui: Console) -> None:
 
 def _confirm_action(step: PlanStep, tool_name: str, arguments: dict[str, Any]) -> bool:
     """Interactive approval gate for protected autonomous actions."""
-    print(f"⚠ Protected action '{tool_name}' {arguments}")
+    print(f"Confirmation required: '{tool_name}' {arguments}")
     answer = input("Confirm this action? [y/N] ").strip().lower()
     return answer in {"y", "yes"}
 
@@ -202,7 +202,7 @@ def _print_steps(steps: list[PlanStep], ui: Console) -> None:
 
 def _run_autonomous(agent: DreamAIAgent, settings: Settings, objective: str, ui: Console) -> None:
     if not settings.autonomy_enabled:
-        ui.line(ui.error("⚠ Autonomous mode is disabled (DREAMAI_AUTONOMY_ENABLED=false)."))
+        ui.line(ui.error("Autonomous mode is disabled (DREAMAI_AUTONOMY_ENABLED=false)."))
         ui.blank()
         return
     if not objective:
@@ -221,7 +221,7 @@ def _run_autonomous(agent: DreamAIAgent, settings: Settings, objective: str, ui:
             on_event=on_event,
         )
     except ConfigurationError as exc:
-        ui.line(ui.error(f"⚠ {exc}"))
+        ui.line(ui.error(f"Configuration error: {exc}"))
         ui.blank()
         return
 
@@ -470,7 +470,7 @@ def main(argv: list[str] | None = None) -> int:
             with ui.status("thinking"):
                 reply = agent.chat(user_input)
         except ProviderError as exc:
-            ui.line(ui.error(f"⚠ Provider error: {exc}"))
+            ui.line(ui.error(f"Provider error: {exc}"))
             ui.blank()
             continue
 
