@@ -34,6 +34,7 @@ extra dependency::
 from __future__ import annotations
 
 import json
+import math
 import os
 import shutil
 import time
@@ -94,8 +95,13 @@ class OwnerProfile:
                         parts = [part[:MAX_NOTE_CHARS] for part in parts][-MAX_NOTES:]
                     values[item.name] = parts
             elif item.name == "age":
+                # int(float("inf")) raises OverflowError, not ValueError, so
+                # a hand-edited dossier must be checked for finiteness first.
                 try:
-                    values[item.name] = min(MAX_AGE, max(0, int(value)))
+                    number = float(value)
+                    values[item.name] = (
+                        min(MAX_AGE, max(0, int(number))) if math.isfinite(number) else 0
+                    )
                 except (TypeError, ValueError):
                     values[item.name] = 0
             else:
