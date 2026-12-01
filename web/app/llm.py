@@ -22,6 +22,11 @@ logger = logging.getLogger("dreamai.llm")
 
 _client: httpx.AsyncClient | None = None
 
+# A malformed upstream can stream a single line without ever sending a newline.
+# Bounding the line before json.loads() stops the response body from being
+# amplified into a second, much larger object graph.
+MAX_SSE_LINE_CHARS = 256 * 1024
+
 _STATUS_HINTS = {
     400: "请求格式有误，请调整输入后重试。",
     401: "API Key 无效或已过期，请在服务端 .env 中更新 DREAMAI_API_KEY。",
@@ -224,6 +229,8 @@ async def _stream_raw(
 
             event_name = ""
             async for line in response.aiter_lines():
+                if len(line) > MAX_SSE_LINE_CHARS:
+                    raise LLMError("上游返回了过长的响应行，已中断本次回答。", 502)
                 if not line:
                     event_name = ""
                     continue
