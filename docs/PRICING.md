@@ -4,8 +4,8 @@
 
 <sub>[Back to the documentation index](./README.md)</sub>
 
-> ⚠️ **These plans are a long-term vision only. Nothing is sold or available
-> today.** Dream AI is free and open-source under the MIT License. This
+> **Note:** These plans are a long-term vision only. Nothing is sold or available
+> today. Dream AI is free and open-source under the MIT License. This
 > document records the intended direction so the community can give feedback.
 
 ## Principles
@@ -25,19 +25,19 @@
 
 | Capability | **Free** | **Pro** | **Team** | **Enterprise** |
 |---|:---:|:---:|:---:|:---:|
-| Open-source code & self-hosting | ✅ | ✅ | ✅ | ✅ |
-| Local CLI / offline mode | ✅ | ✅ | ✅ | ✅ |
+| Open-source code & self-hosting | Included | Included | Included | Included |
+| Local CLI / offline mode | Included | Included | Included | Included |
 | Conversation history | Session only | Persistent | Persistent | Persistent |
-| Long-term memory | — | ✅ | ✅ | ✅ |
-| Built-in tools (search, files, calculator) | Basic | ✅ | ✅ | ✅ |
-| Priority hosted model access | — | ✅ | ✅ | ✅ |
-| Higher usage limits | — | ✅ | ✅ | Custom |
-| Shared team workspaces | — | — | ✅ | ✅ |
-| Shared knowledge base | — | — | ✅ | ✅ |
-| Admin & member management | — | — | ✅ | ✅ |
-| Priority support | — | ✅ | ✅ | Dedicated |
-| SSO / advanced security | — | — | — | ✅ |
-| SLA and custom deployment | — | — | — | ✅ |
+| Long-term memory | — | Included | Included | Included |
+| Built-in tools (search, files, calculator) | Basic | Included | Included | Included |
+| Priority hosted model access | — | Included | Included | Included |
+| Higher usage limits | — | Included | Included | Custom |
+| Shared team workspaces | — | — | Included | Included |
+| Shared knowledge base | — | — | Included | Included |
+| Admin & member management | — | — | Included | Included |
+| Priority support | — | Included | Included | Dedicated |
+| SSO / advanced security | — | — | — | Included |
+| SLA and custom deployment | — | — | — | Included |
 
 ## Plan Definitions
 
