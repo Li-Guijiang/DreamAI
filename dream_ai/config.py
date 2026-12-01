@@ -6,6 +6,7 @@ file). No secret is ever committed to the repository — see `.env.example`.
 
 from __future__ import annotations
 
+import math
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -130,12 +131,14 @@ def _nonnegative_int(raw: str, default: int, ceiling: int = MAX_RETRY_LIMIT) -> 
 
 
 def _animation_speed(raw: str, default: float = 1.0) -> float:
-    """Parse a positive animation-speed multiplier, clamped to 0.25–4.0."""
+    """Parse a positive finite animation-speed multiplier, clamped to 0.25–4.0."""
     try:
         value = float(raw.strip())
     except ValueError:
         return default
-    if value <= 0:
+    # float("nan") raises no exception and every comparison against it is
+    # False, so it used to slip through the checks and land on the upper bound.
+    if not math.isfinite(value) or value <= 0:
         return default
     return max(0.25, min(4.0, value))
 
