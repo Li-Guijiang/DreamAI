@@ -34,9 +34,7 @@ def test_an_oversized_counter_map_is_rejected():
 
 def test_an_oversized_model_table_is_rejected():
     data = valid_counters()
-    data["_by_model"] = {
-        f"model-{i}": {"requests": 1} for i in range(MAX_SNAPSHOT_MODELS + 1)
-    }
+    data["_by_model"] = {f"model-{i}": {"requests": 1} for i in range(MAX_SNAPSHOT_MODELS + 1)}
 
     assert UsageStats().import_counters(data) is False
 
