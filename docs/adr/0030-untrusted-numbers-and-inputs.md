@@ -55,6 +55,19 @@ ledgers keep parity tests so the two copies cannot drift.
 `X-Forwarded-For` when `X-Real-IP` is not an address.
 `forwarded_proto()` accepts only `http` or `https`, case-insensitively.
 
+## Decision 4 — Owners' dossiers and copy
+
+Both `OwnerProfile.from_dict()` implementations caught `TypeError` and
+`ValueError` when parsing `age`, but `int(float("inf"))` raises
+`OverflowError`. A hand-edited dossier could abort profile loading on either
+surface. Both now check `math.isfinite()` first, with a parity test.
+
+The CLI's user-facing lines and the pricing vision document used pictographs
+(`⚠`, `✅`) as emphasis. They now use plain text labels, and
+`web/tools/check_copy.py` guards documents and CLI messages against those
+symbols and against conversational filler wording. Functional terminal spinner
+glyphs and arrow characters are deliberately outside the guard's scope.
+
 ## Consequences
 
 - A malformed upstream, a mistyped environment variable, a corrupted snapshot
