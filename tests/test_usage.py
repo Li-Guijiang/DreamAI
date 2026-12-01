@@ -134,6 +134,32 @@ def test_no_finish_reason_is_not_a_truncation():
     assert usage.snapshot()["truncated"] == 0
 
 
+def test_non_finite_counts_are_treated_as_zero():
+    usage = SessionUsage()
+    usage.record(
+        "m",
+        {
+            "prompt_tokens": float("nan"),
+            "completion_tokens": float("inf"),
+            "cached_tokens": float("nan"),
+        },
+    )
+
+    assert usage.snapshot()["promptTokens"] == 0
+    assert usage.snapshot()["completionTokens"] == 0
+    assert usage.snapshot()["cachedTokens"] == 0
+
+
+def test_a_finite_turn_is_still_counted_alongside_a_bad_one():
+    usage = SessionUsage()
+    usage.record("m", {"prompt_tokens": 10, "completion_tokens": 4})
+    usage.record("m", {"completion_tokens": float("nan")})
+
+    assert usage.turns == 2
+    assert usage.snapshot()["promptTokens"] == 10
+    assert usage.snapshot()["completionTokens"] == 4
+
+
 def test_the_model_table_is_bounded():
     usage = SessionUsage()
     for index in range(MAX_TRACKED_MODELS + 20):
