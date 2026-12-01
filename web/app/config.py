@@ -13,6 +13,7 @@ file at the project root. Real environment variables always win.
 
 from __future__ import annotations
 
+import math
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -203,21 +204,28 @@ def _parse_tier_map(raw: str) -> dict[str, str]:
 
 
 def _env_optional_float(name: str) -> float | None:
-    """Read an optional float, treating blank or unparsable values as unset."""
+    """Read an optional finite float, treating blank or bad values as unset.
+
+    ``float("nan")`` and ``float("inf")`` do not raise, so without the finite
+    check a mistyped environment variable silently reaches the upstream request
+    or an ``asyncio.wait_for`` timeout.
+    """
     raw = os.getenv(name, "").strip()
     if not raw:
         return None
     try:
-        return float(raw)
+        value = float(raw)
     except ValueError:
         return None
+    return value if math.isfinite(value) else None
 
 
 def _env_float(name: str, default: float) -> float:
     try:
-        return float(_env(name, str(default)))
+        value = float(_env(name, str(default)))
     except ValueError:
         return default
+    return value if math.isfinite(value) else default
 
 
 @dataclass(frozen=True)
