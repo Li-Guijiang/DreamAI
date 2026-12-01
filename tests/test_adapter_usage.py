@@ -173,3 +173,17 @@ def test_zero_cached_tokens_are_not_reported():
     )
 
     assert "cached_tokens" not in usage_from_chunk("openai", chunk)
+
+
+def test_nan_token_counts_are_ignored_instead_of_crashing():
+    # json.loads accepts NaN/Infinity tokens by default; int() raises on them.
+    nan = '{"usage": {"prompt_tokens": NaN, "completion_tokens": 4}}'
+    infinity = '{"usage": {"completion_tokens": Infinity}}'
+
+    assert usage_from_chunk("openai", nan) == {"completion_tokens": 4}
+    assert usage_from_chunk("openai", infinity) is None
+
+
+def test_non_finite_counts_are_ignored_in_every_wire_format():
+    assert usage_from_chunk("anthropic", '{"usage": {"input_tokens": NaN}}') is None
+    assert usage_from_chunk("google", '{"usageMetadata": {"promptTokenCount": NaN}}') is None
