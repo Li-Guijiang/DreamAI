@@ -202,7 +202,16 @@ def mask_contacts(text: str) -> str:
     # A model can invent a number or copy one from a stale conversation even
     # when the private dossier is absent. Mask the common contact shapes too.
     masked = re.sub(r"1[3-9]\d{9}", REDACTED, masked)
-    masked = re.sub(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", REDACTED, masked)
+    # The two character classes overlap on "." and "-", so an unbounded "+"
+    # makes the engine retry from every position in a long non-email string.
+    # Skipping text without "@" and using RFC-bounded quantifiers keeps the
+    # substitution linear even for a 50 KB model answer.
+    if "@" in masked:
+        masked = re.sub(
+            r"[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,255}\.[A-Za-z]{2,63}",
+            REDACTED,
+            masked,
+        )
     return masked
 
 
@@ -211,10 +220,16 @@ def leaks_contact(text: str) -> bool:
     value = text or ""
     if any(secret and secret in value for secret in _private_strings()):
         return True
-    return bool(
-        re.search(r"1[3-9]\d{9}", value)
-        or re.search(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", value)
-    )
+    if re.search(r"1[3-9]\d{9}", value):
+        return True
+    if "@" in value:
+        return bool(
+            re.search(
+                r"[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,255}\.[A-Za-z]{2,63}",
+                value,
+            )
+        )
+    return False
 
 
 #: Questions about who owns the assistant. Matched before any model call: a
