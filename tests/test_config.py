@@ -189,6 +189,21 @@ def test_cli_overrides_keep_the_capped_field_report(monkeypatch: pytest.MonkeyPa
     assert updated.clamped_fields == settings.clamped_fields
 
 
+def test_non_finite_animation_speed_falls_back(monkeypatch: pytest.MonkeyPatch) -> None:
+    from dream_ai.config import _animation_speed
+
+    for bad in ("nan", "inf", "-inf", "NaN"):
+        assert _animation_speed(bad) == 1.0
+
+
+def test_a_finite_animation_speed_is_clamped(monkeypatch: pytest.MonkeyPatch) -> None:
+    from dream_ai.config import _animation_speed
+
+    assert _animation_speed("2") == 2.0
+    assert _animation_speed("0.1") == 0.25
+    assert _animation_speed("99") == 4.0
+
+
 def test_small_limits_are_kept(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("DREAMAI_MAX_STEPS", "7")
     monkeypatch.setenv("DREAMAI_MAX_RETRIES", "3")
