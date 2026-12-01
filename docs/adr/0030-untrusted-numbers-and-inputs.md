@@ -66,7 +66,9 @@ The CLI's user-facing lines and the pricing vision document used warning and
 check-mark pictographs as emphasis. They now use plain text labels, and
 `web/tools/check_copy.py` guards documents and CLI messages against those
 symbols and against conversational filler wording. Functional terminal spinner
-glyphs and arrow characters are deliberately outside the guard's scope.
+glyphs and arrow characters are deliberately outside the guard's scope. The
+guard also scans frontend JavaScript and HTML for banned wording, but not for
+status glyphs: those are interface elements rather than emphasis in prose.
 
 ## Consequences
 
