@@ -13,6 +13,7 @@ price, both make the total a lower bound, and a session view that quietly shows
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping
 
 from .finish import is_truncated
@@ -23,15 +24,29 @@ MAX_TRACKED_MODELS = 64
 OTHER_MODEL = "other"
 
 
+def _token_count(value: object) -> int:
+    """A non-negative finite count; NaN/Infinity are treated as zero.
+
+    Providers may serialise usage with ``NaN`` or ``Infinity`` (Python's
+    ``json.loads`` accepts both) and ``int()`` raises on them. A bad count
+    must not abort the session's accounting.
+    """
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return 0
+    if not math.isfinite(value):
+        return 0
+    return max(0, int(value))
+
+
 def _counts(usage: Mapping[str, int] | None) -> dict[str, int] | None:
     """Normalise one turn's counts, or None when the provider said nothing."""
     if not usage:
         return None
-    prompt = max(0, int(usage.get("prompt_tokens") or 0))
-    completion = max(0, int(usage.get("completion_tokens") or 0))
+    prompt = _token_count(usage.get("prompt_tokens"))
+    completion = _token_count(usage.get("completion_tokens"))
     # A cached count is a subset of the prompt; a provider that reports it larger
     # than the prompt is clamped rather than believed.
-    cached = min(max(0, int(usage.get("cached_tokens") or 0)), prompt)
+    cached = min(_token_count(usage.get("cached_tokens")), prompt)
     return {"prompt": prompt, "completion": completion, "cached": cached}
 
 
