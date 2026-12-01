@@ -44,6 +44,15 @@ CACHE_PRICES: dict[str, float] = {
 }
 
 
+def _count(value: object) -> int:
+    """Non-negative finite token count; NaN/Infinity become zero."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return 0
+    if not math.isfinite(value):
+        return 0
+    return max(0, int(value))
+
+
 def estimate_cost(
     model: str,
     prompt_tokens: int,
@@ -63,9 +72,9 @@ def estimate_cost(
     if price is None:
         return None
     input_price, output_price = price
-    prompt = max(0, int(prompt_tokens or 0))
-    completion = max(0, int(completion_tokens or 0))
-    cached = min(max(0, int(cached or 0)), prompt)
+    prompt = _count(prompt_tokens)
+    completion = _count(completion_tokens)
+    cached = min(_count(cached), prompt)
     cached_price = CACHE_PRICES.get(model, input_price)
     prompt_cost = (prompt - cached) * input_price + cached * cached_price
     return round(prompt_cost / 1_000_000 + completion / 1_000_000 * output_price, 6)
