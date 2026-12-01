@@ -62,8 +62,8 @@ Both `OwnerProfile.from_dict()` implementations caught `TypeError` and
 `OverflowError`. A hand-edited dossier could abort profile loading on either
 surface. Both now check `math.isfinite()` first, with a parity test.
 
-The CLI's user-facing lines and the pricing vision document used pictographs
-(`⚠`, `✅`) as emphasis. They now use plain text labels, and
+The CLI's user-facing lines and the pricing vision document used warning and
+check-mark pictographs as emphasis. They now use plain text labels, and
 `web/tools/check_copy.py` guards documents and CLI messages against those
 symbols and against conversational filler wording. Functional terminal spinner
 glyphs and arrow characters are deliberately outside the guard's scope.
