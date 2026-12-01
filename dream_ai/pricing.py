@@ -11,6 +11,8 @@ rather than a fabricated number.
 
 from __future__ import annotations
 
+import math
+
 #: USD per 1M tokens: (input, output). Snapshot 2026-11, list prices.
 PRICES: dict[str, tuple[float, float]] = {
     "glm-4-flash": (0.0, 0.0),
@@ -41,6 +43,15 @@ CACHE_PRICES: dict[str, float] = {
 }
 
 
+def _count(value: object) -> int:
+    """Non-negative finite token count; NaN/Infinity become zero."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return 0
+    if not math.isfinite(value):
+        return 0
+    return max(0, int(value))
+
+
 def estimate_cost(
     model: str,
     prompt_tokens: int,
@@ -53,12 +64,11 @@ def estimate_cost(
     if price is None:
         return None
     input_price, output_price = price
-    prompt = max(0, int(prompt_tokens or 0))
-    # A negative completion count must not cancel out the prompt charge. The
-    # prompt side is already clamped; leaving this side raw let a bad upstream
-    # usage payload under-report the cost of a turn.
-    completion = max(0, int(completion_tokens or 0))
-    cached = min(max(0, int(cached or 0)), prompt)
+    prompt = _count(prompt_tokens)
+    # A negative completion count must not cancel out the prompt charge. Both
+    # sides go through the same finite, non-negative conversion.
+    completion = _count(completion_tokens)
+    cached = min(_count(cached), prompt)
     cached_price = CACHE_PRICES.get(model, input_price)
     prompt_cost = (prompt - cached) * input_price + cached * cached_price
     return round(prompt_cost / 1_000_000 + completion / 1_000_000 * output_price, 6)
