@@ -78,3 +78,18 @@ def test_a_negative_completion_is_treated_as_zero():
     model = "gpt-4o"
     assert local_estimate(model, 1000, -500) == local_estimate(model, 1000, 0)
     assert web_estimate(model, 1000, -500) == web_estimate(model, 1000, 0)
+
+
+def test_non_finite_counts_are_zero_on_both_sides():
+    model = "gpt-4o"
+    for value in (float("nan"), float("inf"), float("-inf")):
+        for estimate in (local_estimate, web_estimate):
+            assert estimate(model, value, 100) == estimate(model, 0, 100)
+            assert estimate(model, 100, value) == estimate(model, 100, 0)
+            assert estimate(model, 100, 10, cached=value) == estimate(model, 100, 10)
+
+
+def test_a_bool_is_never_a_token_count():
+    model = "gpt-4o"
+    for estimate in (local_estimate, web_estimate):
+        assert estimate(model, True, 10) == estimate(model, 0, 10)
