@@ -35,9 +35,7 @@ def test_a_pictograph_is_reported(tmp_path: Path):
 
 def test_banned_wording_in_frontend_copy_is_reported(tmp_path: Path):
     (tmp_path / "web" / "web").mkdir(parents=True)
-    (tmp_path / "web" / "web" / "app.js").write_text(
-        'toast("保姆级教程");\n', encoding="utf-8"
-    )
+    (tmp_path / "web" / "web" / "app.js").write_text('toast("保姆级教程");\n', encoding="utf-8")
 
     result = check_copy.check(tmp_path)
 
