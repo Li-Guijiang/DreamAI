@@ -83,9 +83,7 @@ def _valid_model_map(value: object) -> bool:
     return (
         isinstance(value, dict)
         and len(value) <= MAX_SNAPSHOT_MODELS
-        and all(
-            isinstance(model, str) and _valid_map(slot) for model, slot in value.items()
-        )
+        and all(isinstance(model, str) and _valid_map(slot) for model, slot in value.items())
     )
 
 
