@@ -35,9 +35,13 @@ BANNED_PICTOGRAPHS = frozenset("⚠✅❌🎉💡🔔🚀📌❗😀😁😂🤣
 DOCUMENT_DIRS = ("docs",)
 DOCUMENT_FILES = ("README.md", "CHANGELOG.md", "SECURITY.md")
 SOURCE_FILES = ("dream_ai/cli.py",)
+# Frontend copy is checked for wording only. Status glyphs in the UI are
+# deliberate design elements, not decorative emphasis in prose.
+FRONTEND_DIRS = ("web/web", "desktop/electron")
+FRONTEND_SUFFIXES = (".js", ".html")
 
 
-def _targets(root: Path) -> list[Path]:
+def _documents(root: Path) -> list[Path]:
     paths: list[Path] = []
     for name in DOCUMENT_FILES:
         candidate = root / name
@@ -54,22 +58,40 @@ def _targets(root: Path) -> list[Path]:
     return paths
 
 
+def _frontend(root: Path) -> list[Path]:
+    paths: list[Path] = []
+    for directory in FRONTEND_DIRS:
+        base = root / directory
+        if not base.is_dir():
+            continue
+        for suffix in FRONTEND_SUFFIXES:
+            paths.extend(sorted(base.rglob(f"*{suffix}")))
+    return paths
+
+
 def check(root: Path = ROOT) -> dict:
     findings: list[dict] = []
-    for path in _targets(root):
+    documents = _documents(root)
+    frontend = _frontend(root)
+    for path in documents + frontend:
         text = path.read_text(encoding="utf-8")
         rel = str(path.relative_to(root))
         for word in BANNED_WORDS:
             for match in re.finditer(re.escape(word), text):
                 line = text.count("\n", 0, match.start()) + 1
                 findings.append({"file": rel, "line": line, "kind": "word", "value": word})
-        for index, line_text in enumerate(text.splitlines(), start=1):
-            for char in line_text:
-                if char in BANNED_PICTOGRAPHS:
-                    findings.append(
-                        {"file": rel, "line": index, "kind": "pictograph", "value": char}
-                    )
-    return {"files": len(_targets(root)), "findings": findings, "ok": not findings}
+        if path in documents:
+            for index, line_text in enumerate(text.splitlines(), start=1):
+                for char in line_text:
+                    if char in BANNED_PICTOGRAPHS:
+                        findings.append(
+                            {"file": rel, "line": index, "kind": "pictograph", "value": char}
+                        )
+    return {
+        "files": len(documents) + len(frontend),
+        "findings": findings,
+        "ok": not findings,
+    }
 
 
 def _format(result: dict) -> str:
