@@ -38,3 +38,11 @@ def test_the_limits_are_identical():
     assert local_store.MAX_AGE == web_store.MAX_AGE
     assert local_store.MAX_NOTES == web_store.MAX_NOTES
     assert local_store.MAX_NOTE_CHARS == web_store.MAX_NOTE_CHARS
+
+
+@pytest.mark.parametrize("age", [float("inf"), float("-inf"), float("nan")])
+def test_non_finite_ages_are_zero_on_both_sides(age):
+    # int(float("inf")) raises OverflowError, which the old except clause
+    # did not catch, so a hand-edited dossier could abort profile loading.
+    assert local_store.OwnerProfile.from_dict({"age": age}).age == 0
+    assert web_store.OwnerProfile.from_dict({"age": age}).age == 0
