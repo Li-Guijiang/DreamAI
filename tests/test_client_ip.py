@@ -83,9 +83,7 @@ def test_an_invalid_real_ip_falls_back_to_forwarded_for(main_module, monkeypatch
         dataclasses.replace(main_module.settings, trusted_proxies=("127.0.0.1",)),
     )
 
-    request = make_request(
-        "127.0.0.1", {"X-Real-IP": "unknown", "X-Forwarded-For": "198.51.100.8"}
-    )
+    request = make_request("127.0.0.1", {"X-Real-IP": "unknown", "X-Forwarded-For": "198.51.100.8"})
     assert main_module.client_ip(request) == "198.51.100.8"
 
 
