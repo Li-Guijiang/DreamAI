@@ -16,6 +16,11 @@
   rows; an oversized snapshot is rejected without partially restoring.
 - Trusted-proxy `X-Real-IP` must be a real IP literal, and
   `X-Forwarded-Proto` must be `http` or `https`.
+- A non-finite `age` in an owner dossier raised `OverflowError` on both
+  surfaces; both parsers now treat it as zero.
+- CLI messages and the pricing document now use plain text labels instead of
+  pictographs. `check_copy.py` guards documents and CLI messages against those
+  symbols and against conversational filler wording, both in CI.
 
 ### Failover attribution and tool resource bounds
 
