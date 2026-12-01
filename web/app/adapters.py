@@ -8,6 +8,7 @@ formats testable without a key.
 from __future__ import annotations
 
 import json
+import math
 from urllib.parse import quote
 
 from .providers import Provider
@@ -162,8 +163,15 @@ def parse_chunk(kind: str, event: str, data: str) -> list[tuple[str, str]]:
 
 
 def _count(value: object) -> int | None:
-    """Token counts are non-negative numbers; a bool is not a count."""
+    """Token counts are non-negative finite numbers; a bool is not a count.
+
+    ``json.loads`` accepts ``NaN`` and ``Infinity`` by default, and ``int()``
+    raises on both. A malformed upstream usage chunk must not take the stream
+    down, so reject non-finite values before conversion.
+    """
     if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    if not math.isfinite(value):
         return None
     return max(0, int(value))
 
