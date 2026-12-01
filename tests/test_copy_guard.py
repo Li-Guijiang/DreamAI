@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -50,6 +52,22 @@ def test_a_frontend_status_glyph_is_not_a_finding(tmp_path: Path):
     )
 
     assert check_copy.check(tmp_path)["ok"] is True
+
+
+def test_the_cli_emits_parseable_json():
+    tool = ROOT / "web" / "tools" / "check_copy.py"
+
+    done = subprocess.run(
+        [sys.executable, str(tool), "--json"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    payload = json.loads(done.stdout)
+    assert done.returncode == 0
+    assert payload["ok"] is True
+    assert payload["files"] > 0
 
 
 def test_functional_terminal_glyphs_are_allowed(tmp_path: Path):
