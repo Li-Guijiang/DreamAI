@@ -34,25 +34,47 @@ def peer_is_trusted(peer: str, trusted_proxies: tuple[str, ...]) -> bool:
     return False
 
 
+def _ip_literal(value: str) -> str | None:
+    """A plain IP address, or None for a port, a hostname or junk."""
+    candidate = value.strip()
+    try:
+        ipaddress.ip_address(candidate)
+    except ValueError:
+        return None
+    return candidate
+
+
 def forwarded_ip(
     peer: str, headers: dict[str, str], trusted_proxies: tuple[str, ...]
 ) -> str | None:
-    """The client IP from headers, only when the peer is a trusted proxy."""
+    """The client IP from headers, only when the peer is a trusted proxy.
+
+    A trusted proxy can still forward a value the client supplied, such as
+    ``unknown`` or ``1.2.3.4:5678``. Those are not addresses: using them as a
+    rate-limiter key creates a bucket nobody else can share.
+    """
     if not peer_is_trusted(peer, trusted_proxies):
         return None
     real = headers.get("x-real-ip")
     if real:
-        return real.strip()
+        parsed = _ip_literal(real)
+        if parsed:
+            return parsed
     forwarded = headers.get("x-forwarded-for")
     if forwarded:
-        return forwarded.split(",")[0].strip()
+        return _ip_literal(forwarded.split(",")[0])
     return None
 
 
 def forwarded_proto(
     peer: str, headers: dict[str, str], trusted_proxies: tuple[str, ...]
 ) -> str | None:
-    """The forwarded scheme, only when the peer is a trusted proxy."""
+    """The forwarded scheme, only when the peer is a trusted proxy.
+
+    Unknown schemes are ignored so they cannot change the cookie's Secure flag
+    into anything other than the two values the caller understands.
+    """
     if not peer_is_trusted(peer, trusted_proxies):
         return None
-    return headers.get("x-forwarded-proto")
+    value = (headers.get("x-forwarded-proto") or "").strip().lower()
+    return value if value in {"http", "https"} else None
