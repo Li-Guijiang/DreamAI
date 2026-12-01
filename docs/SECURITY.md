@@ -42,6 +42,12 @@ Only the proxy's own address belongs here, not the addresses of visitors.
 When unset behind a proxy, all visitors share the proxy's single rate-limit
 bucket.
 
+Even from a trusted proxy, the forwarded value is re-validated: `X-Real-IP`
+and the first `X-Forwarded-For` entry must parse as an IP literal, otherwise
+the direct peer address is used. `X-Forwarded-Proto` is accepted only as
+`http` or `https` (case-insensitive). Values such as `unknown` or
+`1.2.3.4:5678` cannot become rate-limit keys.
+
 ## Desktop boundaries
 
 - `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`.
