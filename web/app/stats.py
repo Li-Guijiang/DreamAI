@@ -64,15 +64,28 @@ def _finite(value: object) -> bool:
     )
 
 
+# A snapshot is read from disk at startup. Without a ceiling a truncated or
+# hand-edited file can declare millions of keys and exhaust the process before
+# the first request is served.
+MAX_SNAPSHOT_MAP_ITEMS = 4096
+MAX_SNAPSHOT_MODELS = 1024
+
+
 def _valid_map(value: object) -> bool:
-    return isinstance(value, dict) and all(
-        isinstance(key, str) and _finite(count) for key, count in value.items()
+    return (
+        isinstance(value, dict)
+        and len(value) <= MAX_SNAPSHOT_MAP_ITEMS
+        and all(isinstance(key, str) and _finite(count) for key, count in value.items())
     )
 
 
 def _valid_model_map(value: object) -> bool:
-    return isinstance(value, dict) and all(
-        isinstance(model, str) and _valid_map(slot) for model, slot in value.items()
+    return (
+        isinstance(value, dict)
+        and len(value) <= MAX_SNAPSHOT_MODELS
+        and all(
+            isinstance(model, str) and _valid_map(slot) for model, slot in value.items()
+        )
     )
 
 
