@@ -41,3 +41,4 @@ New decisions should be added as numbered Markdown files, e.g.
 | [0027](./0027-crawler-and-client-identity.md) | Crawler files and client identity |
 | [0028](./0028-argument-and-cost-boundaries.md) | Argument and cost boundaries |
 | [0029](./0029-failover-and-tool-resource-bounds.md) | Failover and tool resource bounds |
+| [0030](./0030-untrusted-numbers-and-inputs.md) | Untrusted numbers and inputs |
