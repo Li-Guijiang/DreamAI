@@ -61,7 +61,23 @@ class PreferenceMemory:
         if self._file is None:
             return []
         data = read_json(self._file, {})
-        return [str(item) for item in data.get("preferences", []) if str(item).strip()]
+        if not isinstance(data, dict):
+            return []
+        saved = data.get("preferences", [])
+        if not isinstance(saved, list):
+            return []
+        notes: list[str] = []
+        for item in saved:
+            # Only strings are preferences. A hand-edited file could otherwise
+            # place millions of entries in the system prompt on every turn.
+            if not isinstance(item, str):
+                continue
+            note = " ".join(item.split())
+            if note and note not in notes:
+                notes.append(note)
+            if len(notes) >= self.MAX_NOTES:
+                break
+        return notes
 
     def _save(self) -> None:
         if self._file is None:
