@@ -163,8 +163,19 @@ class OpenAICompatProvider(LLMProvider):
         self._last_usage = usage_from_response(response)
         self._last_finish = finish_from_response(response)
 
-        choice = response.choices[0]
-        content = choice.message.content
+        # A compatible gateway may return a plain dict rather than an SDK
+        # object (usage_from_response already accepts both), and an empty
+        # choices list is a provider failure, not an index error.
+        choices = (
+            response.get("choices")
+            if isinstance(response, dict)
+            else getattr(response, "choices", None)
+        )
+        if not choices:
+            raise ProviderError("The provider returned no choices.")
+        first = choices[0]
+        message = first.get("message") if isinstance(first, dict) else getattr(first, "message", None)
+        content = message.get("content") if isinstance(message, dict) else getattr(message, "content", None)
         if content is None:
             raise ProviderError("The provider returned an empty response.")
-        return content.strip()
+        return str(content).strip()
