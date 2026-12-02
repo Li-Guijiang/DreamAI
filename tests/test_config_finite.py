@@ -33,6 +33,19 @@ def test_a_valid_float_is_kept(monkeypatch):
     assert _env_optional_float("DREAMAI_FINITE_PROBE") == 0.7
 
 
+def test_trusted_proxy_entries_are_bounded(monkeypatch):
+    from app.config import MAX_TRUSTED_PROXIES, MAX_TRUSTED_PROXY_CHARS
+
+    monkeypatch.setenv(
+        "DREAMAI_TRUSTED_PROXIES",
+        ",".join(f"10.0.0.{i}" for i in range(MAX_TRUSTED_PROXIES + 10)),
+    )
+    assert len(load_settings().trusted_proxies) == MAX_TRUSTED_PROXIES
+
+    monkeypatch.setenv("DREAMAI_TRUSTED_PROXIES", "a" * (MAX_TRUSTED_PROXY_CHARS + 1))
+    assert load_settings().trusted_proxies == ()
+
+
 def test_heartbeat_and_top_p_are_finite_after_a_bad_environment(monkeypatch):
     monkeypatch.setenv("DREAMAI_HEARTBEAT_SECONDS", "nan")
     monkeypatch.setenv("DREAMAI_TOP_P", "inf")
