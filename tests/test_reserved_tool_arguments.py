@@ -130,6 +130,20 @@ def test_the_cli_tool_command_filters_reserved_keys(monkeypatch, capsys):
     assert tools.calls == [("calculator", {"expression": "2+3"})]
 
 
+def test_the_cli_rejects_oversized_arguments(capsys):
+    from dream_ai import cli
+    from dream_ai.tools.parser import MAX_TOOL_CALL_CHARS
+
+    agent, tools = agent_with(Tool())
+    ui = cli.Console()
+    huge = "x" * (MAX_TOOL_CALL_CHARS + 1)
+
+    cli._run_tool(agent, f'calculator {{"x":"{huge}"}}', ui)
+
+    assert tools.calls == []
+    assert "character limit" in capsys.readouterr().out
+
+
 def test_the_cli_still_reports_invalid_json(capsys):
     from dream_ai import cli
 
