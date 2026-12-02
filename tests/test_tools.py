@@ -155,7 +155,7 @@ def test_file_write_rejects_content_over_the_limit(tmp_path: Path) -> None:
     with pytest.raises(ToolError) as error:
         FileWriteTool(workspace).run(path="huge.txt", content="a" * (_MAX_WRITE_CHARS + 1))
 
-    assert "character limit" in str(error.value)
+    assert "character tool limit" in str(error.value)
     assert not (workspace / "huge.txt").exists()
 
 
