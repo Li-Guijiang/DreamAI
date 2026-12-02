@@ -4,6 +4,9 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+import pytest
+
+from dream_ai.exceptions import ProviderError
 from dream_ai.providers.openai_compat import (  # noqa: E402
     OpenAICompatProvider,
     finish_from_response,
@@ -101,3 +104,28 @@ def test_a_fresh_provider_has_no_finish_reason():
     provider = OpenAICompatProvider(model="m", api_key="k", base_url="http://x")
 
     assert provider.last_finish == ""
+
+
+def _provider_returning(response) -> OpenAICompatProvider:
+    provider = OpenAICompatProvider(model="m", api_key="k", base_url="http://x")
+    provider._client = SimpleNamespace(
+        chat=SimpleNamespace(completions=SimpleNamespace(create=lambda **_: response))
+    )
+    return provider
+
+
+def test_generate_reads_a_mapping_response():
+    response = {"choices": [{"message": {"content": "  ok  "}}], "usage": {}}
+
+    assert _provider_returning(response).generate([]) == "ok"
+
+
+@pytest.mark.parametrize("response", [{"choices": []}, SimpleNamespace(choices=[])])
+def test_generate_reports_no_choices_as_a_provider_error(response):
+    with pytest.raises(ProviderError, match="no choices"):
+        _provider_returning(response).generate([])
+
+
+def test_generate_reports_a_message_without_content():
+    with pytest.raises(ProviderError, match="empty response"):
+        _provider_returning({"choices": [{"message": {}}]}).generate([])
