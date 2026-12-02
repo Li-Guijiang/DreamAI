@@ -115,6 +115,16 @@ def build_request(
     return f"{provider.base_url.rstrip('/')}/chat/completions", headers, payload
 
 
+def _as_dict(value: object) -> dict:
+    """A mapping from upstream, or an empty one when the shape is wrong."""
+    return value if isinstance(value, dict) else {}
+
+
+def _as_list(value: object) -> list:
+    """A sequence from upstream, or an empty one when the shape is wrong."""
+    return value if isinstance(value, list) else []
+
+
 def parse_chunk(kind: str, event: str, data: str) -> list[tuple[str, str]]:
     """Turn one SSE event into zero or more ``(content|reasoning, text)`` items."""
     if not data or data == "[DONE]":
@@ -129,20 +139,22 @@ def parse_chunk(kind: str, event: str, data: str) -> list[tuple[str, str]]:
     if kind == "anthropic":
         if event != "content_block_delta":
             return []
-        delta = chunk.get("delta") or {}
+        delta = _as_dict(chunk.get("delta"))
         if delta.get("type") == "thinking_delta" and delta.get("thinking"):
-            return [("reasoning", delta["thinking"])]
+            return [("reasoning", str(delta["thinking"]))]
         if delta.get("type") == "text_delta" and delta.get("text"):
-            return [("content", delta["text"])]
+            return [("content", str(delta["text"]))]
         return []
 
     if kind == "google":
         items: list[tuple[str, str]] = []
-        for candidate in chunk.get("candidates") or []:
-            for part in (candidate.get("content") or {}).get("parts") or []:
-                text = part.get("text")
+        for candidate in _as_list(chunk.get("candidates")):
+            content = _as_dict(_as_dict(candidate).get("content"))
+            for part in _as_list(content.get("parts")):
+                piece = _as_dict(part)
+                text = piece.get("text")
                 if text:
-                    items.append(("reasoning" if part.get("thought") else "content", text))
+                    items.append(("reasoning" if piece.get("thought") else "content", str(text)))
         return items
 
     error = chunk.get("error")
@@ -150,11 +162,11 @@ def parse_chunk(kind: str, event: str, data: str) -> list[tuple[str, str]]:
         message = error.get("message") if isinstance(error, dict) else str(error)
         raise ValueError(message or "模型服务返回错误")
 
-    choices = chunk.get("choices") or []
+    choices = _as_list(chunk.get("choices"))
     if not choices:
         return []
-    delta = choices[0].get("delta") or {}
-    items = []
+    delta = _as_dict(_as_dict(choices[0]).get("delta"))
+    items: list[tuple[str, str]] = []
     if isinstance(delta.get("reasoning_content"), str) and delta["reasoning_content"]:
         items.append(("reasoning", delta["reasoning_content"]))
     if isinstance(delta.get("content"), str) and delta["content"]:
