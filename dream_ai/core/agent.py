@@ -284,9 +284,7 @@ class DreamAIAgent:
         if not arguments:
             return {}
         return {
-            key: value
-            for key, value in arguments.items()
-            if key not in _RESERVED_TOOL_ARGUMENTS
+            key: value for key, value in arguments.items() if key not in _RESERVED_TOOL_ARGUMENTS
         }
 
     def execute_tool(self, name: str, confirmed: bool = False, **kwargs: Any) -> str:
