@@ -15,6 +15,9 @@ from ...exceptions import ToolError
 from ..base import Tool
 
 _MAX_READ_CHARS = 2000
+# A model can emit a very long string in one tool call. Without a ceiling a
+# single write can fill the disk; with one, the tool returns a clear error.
+_MAX_WRITE_CHARS = 1_000_000
 
 
 class _SandboxedFileTool(Tool):
@@ -70,7 +73,10 @@ class FileReadTool(_SandboxedFileTool):
         if not target.is_file():
             raise ToolError(f"File not found: {path}")
 
-        content = target.read_text(encoding="utf-8", errors="replace")
+        # Text-mode read(n) takes a character count, so ask for one extra
+        # character to detect truncation without loading a multi-gigabyte file.
+        with target.open("r", encoding="utf-8", errors="replace") as handle:
+            content = handle.read(_MAX_READ_CHARS + 1)
         if len(content) > _MAX_READ_CHARS:
             content = content[:_MAX_READ_CHARS] + "\n...[truncated]"
         return f"--- {path} ---\n{content}"
@@ -114,6 +120,12 @@ class FileWriteTool(_SandboxedFileTool):
 
     def run(self, path: str | None = None, content: str = "", **kwargs: Any) -> str:
         target = self._resolve(path)
+        body = str(content)
+        if len(body) > _MAX_WRITE_CHARS:
+            raise ToolError(
+                f"Content exceeds the {_MAX_WRITE_CHARS}-character tool limit; "
+                "write the file in smaller parts."
+            )
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(str(content), encoding="utf-8")
-        return f"Wrote {len(str(content))} characters to {path}."
+        target.write_text(body, encoding="utf-8")
+        return f"Wrote {len(body)} characters to {path}."
