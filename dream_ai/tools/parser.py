@@ -21,6 +21,11 @@ from ..exceptions import ToolError
 
 _BLOCK_PATTERN = re.compile(r"<<TOOL\s*(\{.*?\})\s*>>", re.DOTALL)
 
+#: One tool call is a short JSON object, not an arbitrary document. Bounding
+#: the payload keeps a malformed model reply from being parsed into a huge
+#: object graph before the agent can reject it.
+MAX_TOOL_CALL_CHARS = 64 * 1024
+
 
 @dataclass(frozen=True)
 class ToolCall:
@@ -37,6 +42,10 @@ def parse_tool_calls(text: str) -> list[ToolCall]:
     for match in _BLOCK_PATTERN.finditer(text or ""):
         raw = match.group(0)
         payload = match.group(1)
+        if len(payload) > MAX_TOOL_CALL_CHARS:
+            raise ToolError(
+                f"Tool call arguments exceed the {MAX_TOOL_CALL_CHARS}-character limit."
+            )
         try:
             data = json.loads(payload)
         except json.JSONDecodeError as exc:
