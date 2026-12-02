@@ -36,6 +36,16 @@ def mask_ip(value: str) -> str:
     return raw
 
 
+def _field(value: object) -> str:
+    """Flatten a log value to one line.
+
+    The log is a fixed key=value format read by grep. A newline or control
+    character from an upstream-supplied field could start a second, forged
+    line; folding them into spaces keeps one turn on exactly one line.
+    """
+    return "".join(" " if char.isspace() or ord(char) < 32 else char for char in str(value))
+
+
 def format_turn_log(
     request_id: str,
     *,
@@ -54,13 +64,14 @@ def format_turn_log(
 ) -> str:
     """Render the single line written when a turn finishes."""
     return (
-        f"chat {outcome} id={request_id} tier={tier} intent={intent} "
-        f"ttft={ttft:.2f}s total={total:.2f}s chars={chars} model={model}"
-        + (f" cache={cache}" if cache else "")
+        f"chat {_field(outcome)} id={_field(request_id)} tier={_field(tier)} "
+        f"intent={_field(intent)} "
+        f"ttft={ttft:.2f}s total={total:.2f}s chars={chars} model={_field(model)}"
+        + (f" cache={_field(cache)}" if cache else "")
         # The cached share explains a cost that looks too low for the model;
         # without it the next reader suspects a bug in the price table.
         + (f" cachedTokens={cached_tokens}" if cached_tokens else "")
-        + (f" finish={finish}" if finish else "")
+        + (f" finish={_field(finish)}" if finish else "")
         + (f" cost=${cost:.4f}" if cost is not None else "")
         # Last, and only on failures: the status is what distinguishes a slow
         # upstream (408/504) from a bad key (401) in a grep of the log.
