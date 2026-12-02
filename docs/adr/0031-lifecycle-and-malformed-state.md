@@ -83,6 +83,10 @@ field before assembling its `key=value` line. An upstream-supplied field
 containing a newline could otherwise forge a second log entry and corrupt the
 turn statistics derived from that file.
 
+`DREAMAI_TRUSTED_PROXIES` is capped at 64 entries of at most 128 characters.
+Every request walks this allowlist, so an unbounded environment value would
+turn a cheap IP check into a linear scan.
+
 ## Consequences
 
 - A retried plan runs again; reserved model arguments and malformed chunks
