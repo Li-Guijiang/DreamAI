@@ -20,6 +20,8 @@
 - Tool-call payloads are capped at 64 KiB, both in model replies and in the
   CLI's `/tool` command. A non-finite animation speed now falls back to the
   default instead of becoming the 4.0 upper bound.
+- Structured turn logs fold whitespace and control characters in every string
+  field, so an upstream value cannot forge a second log line.
 
 ### Untrusted numbers and inputs
 
