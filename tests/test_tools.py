@@ -217,6 +217,14 @@ def test_parser_rejects_non_object_arguments() -> None:
         parse_tool_calls('<<TOOL {"name": "clock", "arguments": [1, 2]}>>')
 
 
+def test_parser_rejects_an_oversized_payload() -> None:
+    from dream_ai.tools.parser import MAX_TOOL_CALL_CHARS
+
+    huge = "x" * (MAX_TOOL_CALL_CHARS + 1)
+    with pytest.raises(ToolError, match="character limit"):
+        parse_tool_calls(f'<<TOOL {{"name":"clock","arguments":{{"x":"{huge}"}}}}>>')
+
+
 # --- Agent integration -------------------------------------------------------
 
 
