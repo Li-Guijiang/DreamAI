@@ -94,4 +94,6 @@ def test_topic_text_is_bounded():
     )
 
     assert len([line for line in result.splitlines() if line.startswith("- ")]) == 3
-    assert all(len(line) <= MAX_TOPIC_CHARS + 2 for line in result.splitlines() if line.startswith("- "))
+    assert all(
+        len(line) <= MAX_TOPIC_CHARS + 2 for line in result.splitlines() if line.startswith("- ")
+    )
