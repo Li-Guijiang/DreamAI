@@ -221,6 +221,38 @@ def test_factory_restores_session_and_preferences(tmp_path: Path) -> None:
     assert "I like cycling" in restored.system_prompt
 
 
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "[]",
+        '"hello"',
+        '{"messages":"oops"}',
+        '{"messages":[1,2]}',
+        '{"messages":[{"role":1,"content":[1]}]}',
+        '{"messages":[{"role":"user","content":null}]}',
+    ],
+)
+def test_a_damaged_history_does_not_prevent_startup(tmp_path: Path, raw: str) -> None:
+    path = tmp_path / "session.json"
+    path.write_text(raw, encoding="utf-8")
+
+    memory = PersistentSessionMemory("base", path)
+
+    assert [message["role"] for message in memory.messages()] == ["system"]
+
+
+def test_valid_turns_survive_alongside_bad_entries(tmp_path: Path) -> None:
+    path = tmp_path / "session.json"
+    path.write_text(
+        '{"messages":[1,{"role":"user","content":"kept"},{"role":"assistant","content":[]}]}',
+        encoding="utf-8",
+    )
+
+    memory = PersistentSessionMemory("base", path)
+
+    assert [message["content"] for message in memory.messages()] == ["base", "kept"]
+
+
 def test_factory_without_persistence_writes_nothing_to_disk(tmp_path: Path) -> None:
     settings = _settings(tmp_path, persistence=False)
     agent = build_agent(settings)
