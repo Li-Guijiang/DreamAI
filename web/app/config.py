@@ -433,6 +433,23 @@ def _clamp(value: float, low: float, high: float, name: str, clamped: list[str])
     return result
 
 
+#: Every request walks this tuple until it finds a match. An unbounded list
+#: from a mistyped environment variable would turn each IP lookup into a scan.
+MAX_TRUSTED_PROXIES = 64
+MAX_TRUSTED_PROXY_CHARS = 128
+
+
+def _trusted_proxies(raw: str) -> tuple[str, ...]:
+    entries = []
+    for item in (raw or "").split(","):
+        value = item.strip()
+        if value and len(value) <= MAX_TRUSTED_PROXY_CHARS:
+            entries.append(value)
+        if len(entries) >= MAX_TRUSTED_PROXIES:
+            break
+    return tuple(entries)
+
+
 def load_settings() -> Settings:
     _load_env_file()
     clamped: list[str] = []
@@ -527,8 +544,6 @@ def load_settings() -> Settings:
         or "让每一个想法，都被认真对待",
         repo_url=_env("DREAMAI_REPO_URL", "https://github.com/Li-Guijiang/DreamAI")
         or "https://github.com/Li-Guijiang/DreamAI",
-        trusted_proxies=tuple(
-            item.strip() for item in _env("DREAMAI_TRUSTED_PROXIES", "").split(",") if item.strip()
-        ),
+        trusted_proxies=_trusted_proxies(_env("DREAMAI_TRUSTED_PROXIES", "")),
         clamped_fields=tuple(clamped),
     )
