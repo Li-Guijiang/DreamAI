@@ -44,6 +44,9 @@ from ..tools import ToolCall, ToolRegistry, parse_tool_calls
 from ..usage import SessionUsage
 from .conversation import Conversation
 
+#: Names bound by ``execute_tool`` itself; never forward them as tool arguments.
+_RESERVED_TOOL_ARGUMENTS = frozenset({"name", "confirmed"})
+
 
 class DreamAIAgent:
     """The assistant: a provider wrapped with session memory and a tool slot."""
@@ -269,17 +272,22 @@ class DreamAIAgent:
 
     @staticmethod
     def safe_tool_arguments(arguments: dict[str, Any] | None) -> dict[str, Any]:
-        """Drop reserved names before expanding arguments with ``**``.
+        """Drop every reserved name before expanding arguments with ``**``.
 
-        ``confirmed`` is a parameter of :meth:`execute_tool`, so including it
-        in a model-generated or hand-typed argument dict raises ``TypeError``
-        before the method body runs. It is removed rather than honoured: the
-        caller owns the confirmation decision, and tool arguments must never
-        approve a state change on their own.
+        ``confirmed`` and ``name`` are parameters of :meth:`execute_tool`. A
+        model-generated argument dict containing either raises ``TypeError``
+        at the call site, before the method body can normalise it, and an
+        autonomous run would abort with an unhandled exception instead of a
+        recorded step failure. Reserved names are removed rather than honoured:
+        the caller owns both the tool selection and the confirmation decision.
         """
         if not arguments:
             return {}
-        return {key: value for key, value in arguments.items() if key != "confirmed"}
+        return {
+            key: value
+            for key, value in arguments.items()
+            if key not in _RESERVED_TOOL_ARGUMENTS
+        }
 
     def execute_tool(self, name: str, confirmed: bool = False, **kwargs: Any) -> str:
         """Run a registered tool, enforcing the confirmation gate for state changes.
