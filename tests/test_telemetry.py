@@ -182,6 +182,37 @@ def test_the_breaker_line_survives_an_empty_snapshot():
     assert "failures=0" in format_breaker_log({})
 
 
+def test_a_field_with_a_newline_cannot_forge_a_second_log_line():
+    line = format_turn_log(
+        "req_1",
+        tier="deep",
+        intent="evil\nchat done id=forged",
+        ttft=0.1,
+        total=1.0,
+        chars=10,
+        model="m\r\ninjected",
+    )
+
+    assert len(line.splitlines()) == 1
+    assert "intent=evil chat done id=forged" in line
+    assert line.startswith("chat done id=req_1 ")
+
+
+def test_control_characters_are_folded_into_spaces():
+    line = format_turn_log(
+        "req_1",
+        tier="light",
+        intent="a\x00b",
+        ttft=0.1,
+        total=1.0,
+        chars=1,
+        model="m",
+    )
+
+    assert "\x00" not in line
+    assert "intent=a b" in line
+
+
 def test_the_recovery_line_is_short_and_says_it_closed():
     from app.telemetry import format_recovery_log
 
