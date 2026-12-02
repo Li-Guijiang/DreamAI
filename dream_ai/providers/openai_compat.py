@@ -174,8 +174,14 @@ class OpenAICompatProvider(LLMProvider):
         if not choices:
             raise ProviderError("The provider returned no choices.")
         first = choices[0]
-        message = first.get("message") if isinstance(first, dict) else getattr(first, "message", None)
-        content = message.get("content") if isinstance(message, dict) else getattr(message, "content", None)
+        message = (
+            first.get("message") if isinstance(first, dict) else getattr(first, "message", None)
+        )
+        content = (
+            message.get("content")
+            if isinstance(message, dict)
+            else getattr(message, "content", None)
+        )
         if content is None:
             raise ProviderError("The provider returned an empty response.")
         return str(content).strip()
