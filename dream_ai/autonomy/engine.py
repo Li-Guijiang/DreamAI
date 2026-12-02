@@ -144,15 +144,11 @@ class AutonomyEngine:
                 )
 
                 try:
-                    # Drop reserved names before ** expansion: Python binds
-                    # keywords before execute_tool runs, so a duplicate
-                    # `confirmed` would raise TypeError. The confirmation
-                    # decision belongs here, never in the step arguments.
-                    safe_args = {
-                        key: value
-                        for key, value in (step.arguments or {}).items()
-                        if key != "confirmed"
-                    }
+                    # Let the agent drop every reserved name before the **
+                    # expansion. Keeping a second filter here used to miss
+                    # `name` and let one bad argument abort the whole run with
+                    # an unhandled TypeError.
+                    safe_args = self._agent.safe_tool_arguments(step.arguments)
                     output = self._agent.execute_tool(step.tool, confirmed=True, **safe_args)
                     step.observation = output
                     success = True
