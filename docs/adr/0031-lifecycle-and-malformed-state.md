@@ -67,6 +67,17 @@ formats in `parse_chunk()` route every upstream value through `_as_dict()` or
 `_as_list()` before calling methods on it; bad siblings are skipped while
 valid content is kept.
 
+## Decision 5 — Bound tool calls and animation settings
+
+`MAX_TOOL_CALL_CHARS` (64 KiB) caps both a parsed `<<TOOL ...>>` payload and the
+arguments typed after `/tool`. A malformed reply or a pasted blob is rejected
+before `json.loads()` builds a large object graph.
+
+`MotionSettings.from_values()` now treats a non-finite speed as unset rather
+than letting every comparison against `NaN` fail and produce the 4.0 upper
+bound. This is the same rule already applied to the environment parser, now
+enforced at the public helper as well.
+
 ## Consequences
 
 - A retried plan runs again; reserved model arguments and malformed chunks
