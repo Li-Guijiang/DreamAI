@@ -22,6 +22,7 @@
   default instead of becoming the 4.0 upper bound.
 - Structured turn logs fold whitespace and control characters in every string
   field, so an upstream value cannot forge a second log line.
+- `DREAMAI_TRUSTED_PROXIES` caps at 64 entries of 128 characters each.
 
 ### Untrusted numbers and inputs
 
