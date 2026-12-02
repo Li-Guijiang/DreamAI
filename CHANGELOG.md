@@ -17,6 +17,9 @@
 - The hosted provider accepts dict responses and reports empty choices as an
   error. Malformed SSE chunks from all three wire formats are skipped rather
   than crashing the stream.
+- Tool-call payloads are capped at 64 KiB, both in model replies and in the
+  CLI's `/tool` command. A non-finite animation speed now falls back to the
+  default instead of becoming the 4.0 upper bound.
 
 ### Untrusted numbers and inputs
 
