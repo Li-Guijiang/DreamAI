@@ -9,6 +9,7 @@ steps, and asks for approval before protected actions.
 from __future__ import annotations
 
 from collections.abc import Callable
+from copy import copy
 from typing import TYPE_CHECKING, Any
 
 from ..exceptions import ToolConfirmationRequired, ToolError
@@ -55,7 +56,21 @@ class AutonomyEngine:
     def run(self, objective: str, plan: list[PlanStep] | None = None) -> ExecutionResult:
         """Execute ``objective`` and return an explainable :class:`ExecutionResult`."""
         self._trace = []
-        steps = list(plan or self._planner.decompose(objective))
+        # A caller may reuse the same plan for a second attempt. Running on the
+        # original objects kept attempts, status and observations from the
+        # previous run, so a retried plan could execute zero actions and still
+        # report the old failure. Work on fresh copies and start each step at
+        # its initial state; the caller's plan is never mutated.
+        source = plan or self._planner.decompose(objective)
+        steps: list[PlanStep] = []
+        for step in source:
+            fresh = copy(step)
+            fresh.status = StepStatus.PENDING
+            fresh.observation = ""
+            fresh.error = ""
+            fresh.attempts = 0
+            fresh.reflection = ""
+            steps.append(fresh)
 
         self._log(None, Phase.PLAN, f"Built a plan with {len(steps)} step(s).")
         for index, step in enumerate(steps):
