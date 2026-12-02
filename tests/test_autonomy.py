@@ -296,6 +296,24 @@ def test_engine_fails_after_retries_are_spent(tmp_path: Path) -> None:
     assert tool.attempts == 2
 
 
+def test_a_reserved_name_argument_does_not_abort_the_run(tmp_path: Path) -> None:
+    tool = FlakyTool(result="reserved names stripped")
+    agent = _agent(_settings(tmp_path), tool)
+    plan = [
+        PlanStep(
+            title="Reserved name.",
+            tool="flaky",
+            arguments={"name": "other", "confirmed": True, "value": "kept"},
+        )
+    ]
+
+    result = agent.autonomous_task("Reserved names.", plan=plan)
+
+    assert result.status is RunStatus.COMPLETED
+    assert result.steps[0].observation == "reserved names stripped"
+    assert tool.attempts == 1
+
+
 def test_a_reused_plan_runs_again_from_a_clean_state(tmp_path: Path) -> None:
     tool = FlakyTool(fail_times=99)
     agent = _agent(_settings(tmp_path), tool)
