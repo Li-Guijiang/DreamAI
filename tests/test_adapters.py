@@ -192,6 +192,32 @@ def test_no_system_prompt_means_no_empty_block():
     assert "system" not in payload
 
 
+@pytest.mark.parametrize(
+    ("kind", "event", "chunk"),
+    [
+        ("anthropic", "content_block_delta", {"delta": ["bad"]}),
+        ("google", "", {"candidates": ["bad"]}),
+        ("google", "", {"candidates": [{"content": ["bad"]}]}),
+        ("google", "", {"candidates": [{"content": {"parts": ["bad"]}}]}),
+        ("openai", "", {"choices": ["bad"]}),
+        ("openai", "", {"choices": [{"delta": ["bad"]}]}),
+    ],
+)
+def test_a_malformed_chunk_is_ignored_instead_of_crashing(kind, event, chunk):
+    assert parse_chunk(kind, event, json.dumps(chunk)) == []
+
+
+def test_a_good_part_survives_bad_siblings_in_a_google_chunk():
+    chunk = {
+        "candidates": [
+            "bad",
+            {"content": {"parts": ["bad", {"text": "kept", "thought": True}]}},
+        ]
+    }
+
+    assert parse_chunk("google", "", json.dumps(chunk)) == [("reasoning", "kept")]
+
+
 def test_only_anthropic_needs_to_be_asked_for_a_cache():
     for provider_id in ("deepseek", "google"):
         _, _, payload = build(provider_id)
