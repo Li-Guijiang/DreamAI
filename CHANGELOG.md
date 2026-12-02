@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### Lifecycle and malformed state
+
+- Reusing an autonomous plan executed zero actions on the second run because
+  step state leaked from the first. Runs now work on fresh copies and leave the
+  caller's plan untouched.
+- A tool argument named `name` raised an unhandled `TypeError` and aborted an
+  autonomous run. All reserved names are now dropped by one shared filter.
+- `file_read` loaded the whole file before truncating, and `file_write` had no
+  ceiling. Reads fetch only the needed characters; writes cap at 1,000,000.
+- Web search now caps the abstract and topic text forwarded to the model.
+- Damaged or hand-edited session, preference and owner-profile files no longer
+  crash startup; invalid entries are skipped and profile files are capped at 1 MiB.
+- The hosted provider accepts dict responses and reports empty choices as an
+  error. Malformed SSE chunks from all three wire formats are skipped rather
+  than crashing the stream.
+
 ### Untrusted numbers and inputs
 
 - `NaN` / `Infinity` in an upstream usage chunk crashed the SSE stream; they
