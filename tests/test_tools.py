@@ -133,6 +133,32 @@ def test_file_read_missing_file_raises(tmp_path: Path) -> None:
         FileReadTool(workspace).run(path="nope.txt")
 
 
+def test_file_read_truncates_without_loading_the_whole_file(tmp_path: Path) -> None:
+    from dream_ai.tools.builtin.files import _MAX_READ_CHARS
+
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    (workspace / "big.txt").write_text("x" * 100_000, encoding="utf-8")
+
+    result = FileReadTool(workspace).run(path="big.txt")
+
+    assert result.endswith("[truncated]")
+    assert len(result) < _MAX_READ_CHARS + 100
+
+
+def test_file_write_rejects_content_over_the_limit(tmp_path: Path) -> None:
+    from dream_ai.tools.builtin.files import _MAX_WRITE_CHARS
+
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+
+    with pytest.raises(ToolError) as error:
+        FileWriteTool(workspace).run(path="huge.txt", content="a" * (_MAX_WRITE_CHARS + 1))
+
+    assert "character limit" in str(error.value)
+    assert not (workspace / "huge.txt").exists()
+
+
 # --- Registry and permission switches ---------------------------------------
 
 
