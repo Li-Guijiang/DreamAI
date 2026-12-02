@@ -241,6 +241,42 @@ def test_a_damaged_history_does_not_prevent_startup(tmp_path: Path, raw: str) ->
     assert [message["role"] for message in memory.messages()] == ["system"]
 
 
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "[]",
+        '"hello"',
+        '{"preferences":"oops"}',
+        '{"preferences":[1,2]}',
+        '{"preferences":[null,{},true]}',
+    ],
+)
+def test_a_damaged_preference_file_does_not_prevent_startup(tmp_path: Path, raw: str) -> None:
+    path = tmp_path / "preferences.json"
+    path.write_text(raw, encoding="utf-8")
+
+    assert PreferenceMemory(path).list() == []
+
+
+def test_loading_preferences_enforces_the_same_cap(tmp_path: Path) -> None:
+    path = tmp_path / "preferences.json"
+    path.write_text(
+        json.dumps({"preferences": [f"note {i}" for i in range(1000)]}),
+        encoding="utf-8",
+    )
+
+    notes = PreferenceMemory(path).list()
+
+    assert len(notes) == PreferenceMemory.MAX_NOTES
+
+
+def test_loading_preferences_deduplicates_and_trims(tmp_path: Path) -> None:
+    path = tmp_path / "preferences.json"
+    path.write_text('{"preferences":[" a ","a","b"]}', encoding="utf-8")
+
+    assert PreferenceMemory(path).list() == ["a", "b"]
+
+
 def test_valid_turns_survive_alongside_bad_entries(tmp_path: Path) -> None:
     path = tmp_path / "session.json"
     path.write_text(
