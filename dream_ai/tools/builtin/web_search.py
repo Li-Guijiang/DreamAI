@@ -20,6 +20,10 @@ _TIMEOUT = 10
 _ENDPOINT = "https://api.duckduckgo.com/"
 MAX_QUERY_CHARS = 300
 MAX_RESPONSE_BYTES = 2 * 1024 * 1024
+# The body is bounded, but a 2 MB abstract would still be forwarded to the
+# model as one tool result and consume the whole reply budget.
+MAX_ABSTRACT_CHARS = 800
+MAX_TOPIC_CHARS = 200
 
 
 class WebSearchTool(Tool):
@@ -80,14 +84,17 @@ class WebSearchTool(Tool):
     def _format(query: str, payload: dict[str, Any]) -> str:
         lines = [f"Search: {query}"]
 
-        abstract = str(payload.get("AbstractText") or "").strip()
+        abstract = str(payload.get("AbstractText") or "").strip()[:MAX_ABSTRACT_CHARS]
         if abstract:
             lines.append(f"Answer: {abstract}")
 
+        topics = payload.get("RelatedTopics") or []
+        if not isinstance(topics, list):
+            topics = []
         summaries: list[str] = []
-        for topic in payload.get("RelatedTopics") or []:
+        for topic in topics:
             if isinstance(topic, dict) and topic.get("Text"):
-                summaries.append("- " + str(topic["Text"])[:200])
+                summaries.append("- " + str(topic["Text"])[:MAX_TOPIC_CHARS])
             if len(summaries) == 3:
                 break
         lines.extend(summaries)
