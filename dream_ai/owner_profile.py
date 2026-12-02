@@ -48,6 +48,8 @@ MAX_NOTE_CHARS = 1200
 # A hand-edited or corrupted dossier must not put an absurd age into the
 # model prompt. Anything above a human lifetime is noise, not identity.
 MAX_AGE = 150
+# A dossier above this size is corrupt or hostile; never parse it into memory.
+MAX_PROFILE_BYTES = 1024 * 1024
 
 
 def profile_path() -> Path:
@@ -128,7 +130,7 @@ def load_profile() -> OwnerProfile | None:
     """Read the dossier, or return ``None`` when it has not been provisioned."""
     path = profile_path()
     try:
-        if not path.is_file():
+        if not path.is_file() or path.stat().st_size > MAX_PROFILE_BYTES:
             return None
         with path.open("r", encoding="utf-8-sig") as handle:
             raw = json.load(handle)
