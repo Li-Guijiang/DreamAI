@@ -21,6 +21,7 @@ from .config import Settings, load_settings
 from .core import DreamAIAgent
 from .exceptions import ConfigurationError, ProviderError, ToolConfirmationRequired, ToolError
 from .pricing import format_cost
+from .tools.parser import MAX_TOOL_CALL_CHARS
 from .ui import Console, prepare_output
 
 HELP_TEXT = """\
@@ -137,6 +138,10 @@ def _run_tool(agent: DreamAIAgent, rest: str, ui: Console) -> None:
 
     arguments: dict[str, Any] = {}
     if args_text:
+        if len(args_text) > MAX_TOOL_CALL_CHARS:
+            ui.line(ui.error(f"Tool arguments exceed the {MAX_TOOL_CALL_CHARS}-character limit."))
+            ui.blank()
+            return
         try:
             parsed = json.loads(args_text)
         except json.JSONDecodeError as exc:
