@@ -40,6 +40,19 @@ def test_the_limits_are_identical():
     assert local_store.MAX_NOTE_CHARS == web_store.MAX_NOTE_CHARS
 
 
+def test_the_profile_size_limit_is_identical():
+    assert local_store.MAX_PROFILE_BYTES == web_store.MAX_PROFILE_BYTES
+
+
+def test_an_oversized_profile_is_ignored_on_both_sides(monkeypatch, tmp_path):
+    path = tmp_path / "owner-profile.json"
+    path.write_text("x" * (local_store.MAX_PROFILE_BYTES + 1), encoding="utf-8")
+    monkeypatch.setenv("DREAMAI_OWNER_PROFILE", str(path))
+
+    assert local_store.load_profile() is None
+    assert web_store.load_profile() is None
+
+
 @pytest.mark.parametrize("age", [float("inf"), float("-inf"), float("nan")])
 def test_non_finite_ages_are_zero_on_both_sides(age):
     # int(float("inf")) raises OverflowError, which the old except clause
