@@ -50,13 +50,28 @@ class PersistentSessionMemory(Memory):
         self._core.set_system_prompt(system_prompt)
 
     def _restore(self) -> None:
-        """Load previously saved user/assistant turns from disk."""
+        """Load previously saved user/assistant turns from disk.
+
+        A file can be truncated, hand-edited or written by another version of
+        the tool. Invalid shapes are skipped rather than raising during
+        startup: a damaged history must not make the CLI unusable.
+        """
         if self._file is None:
             return
         data = read_json(self._file, {})
-        for message in data.get("messages", []):
+        if not isinstance(data, dict):
+            return
+        messages = data.get("messages", [])
+        if not isinstance(messages, list):
+            return
+        for message in messages:
+            if not isinstance(message, dict):
+                continue
             role = message.get("role")
-            content = (message.get("content") or "").strip()
+            raw = message.get("content")
+            if not isinstance(role, str) or not isinstance(raw, str):
+                continue
+            content = raw.strip()
             if role in {"user", "assistant"} and content and not _is_demo_reply(message):
                 self._core.append(role, content)
 
