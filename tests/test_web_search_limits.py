@@ -68,3 +68,30 @@ def test_a_normal_response_is_formatted(tool, monkeypatch):
 
     assert "short answer" in result
     assert "topic one" in result
+
+
+def test_an_oversized_abstract_is_truncated():
+    from dream_ai.tools.builtin.web_search import MAX_ABSTRACT_CHARS
+
+    result = web_search.WebSearchTool._format("q", {"AbstractText": "x" * 100_000})
+
+    assert len(result) < MAX_ABSTRACT_CHARS + 20
+    assert "[truncated]" not in result  # a plain cut, with no misleading marker
+
+
+def test_a_malformed_topic_list_cannot_expand_the_result():
+    result = web_search.WebSearchTool._format("q", {"RelatedTopics": "x" * 100_000})
+
+    assert len(result) < 200
+    assert "No instant answer" in result
+
+
+def test_topic_text_is_bounded():
+    from dream_ai.tools.builtin.web_search import MAX_TOPIC_CHARS
+
+    result = web_search.WebSearchTool._format(
+        "q", {"RelatedTopics": [{"Text": "y" * 5000} for _ in range(10)]}
+    )
+
+    assert len([line for line in result.splitlines() if line.startswith("- ")]) == 3
+    assert all(len(line) <= MAX_TOPIC_CHARS + 2 for line in result.splitlines() if line.startswith("- "))
