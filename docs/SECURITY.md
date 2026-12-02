@@ -62,6 +62,16 @@ the direct peer address is used. `X-Forwarded-Proto` is accepted only as
   `https://liguijiang.com.evil.example` and `https://liguijiang.com@evil.example`
   are both refused. Setting `DREAMAI_URL` changes the accepted origin.
 
+## Local file and tool boundaries
+
+The CLI's session and preference files, and the owner dossier on both surfaces,
+are treated as untrusted input on load. Invalid shapes are skipped rather than
+aborting startup; profile files larger than 1 MiB are not read. The file tools
+confine paths to the configured workspace and cap reads at 2,000 characters
+and writes at 1,000,000 characters. Tool arguments named `name` or `confirmed`
+are dropped before the call, so model output cannot select a different tool or
+approve its own state change.
+
 ## Data location
 
 | Data | Where |
