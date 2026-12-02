@@ -296,6 +296,22 @@ def test_engine_fails_after_retries_are_spent(tmp_path: Path) -> None:
     assert tool.attempts == 2
 
 
+def test_a_reused_plan_runs_again_from_a_clean_state(tmp_path: Path) -> None:
+    tool = FlakyTool(fail_times=99)
+    agent = _agent(_settings(tmp_path), tool)
+    plan = [PlanStep(title="Always fails.", tool="flaky", arguments={})]
+
+    first = agent.autonomous_task("First attempt.", plan=plan, max_retries=1)
+    second = agent.autonomous_task("Second attempt.", plan=plan, max_retries=1)
+
+    assert first.steps[0].attempts == 2
+    assert second.steps[0].attempts == 2
+    # The caller's plan must stay reusable: no status or attempt leak.
+    assert plan[0].attempts == 0
+    assert plan[0].status is StepStatus.PENDING
+    assert plan[0].error == ""
+
+
 # --- Confirmation gate -------------------------------------------------------
 
 
