@@ -105,6 +105,19 @@ def test_animation_speed_is_clamped(monkeypatch):
     assert load_settings().animation_speed == pytest.approx(4.0)
 
 
+@pytest.mark.parametrize("speed", [float("nan"), float("inf"), float("-inf")])
+def test_motion_settings_fall_back_for_non_finite_speed(speed):
+    settings = motion_module.MotionSettings.from_values(True, speed)
+
+    assert settings.speed == pytest.approx(1.0)
+    assert settings.enabled is True
+
+
+def test_a_finite_motion_speed_is_still_clamped():
+    assert motion_module.MotionSettings.from_values(True, 0.1).speed == pytest.approx(0.25)
+    assert motion_module.MotionSettings.from_values(True, 2).speed == pytest.approx(2.0)
+
+
 def test_no_animation_argument_overrides_settings():
     settings = load_settings()
     args = _parse_args(["--no-animation"])
