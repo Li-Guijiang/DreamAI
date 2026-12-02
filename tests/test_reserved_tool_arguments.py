@@ -58,6 +58,23 @@ def test_safe_arguments_keeps_other_keys():
     assert result == {"a": 1, "b": 2}
 
 
+def test_safe_arguments_drops_name_as_well():
+    result = DreamAIAgent.safe_tool_arguments({"name": "other", "tz": "UTC"})
+
+    assert result == {"tz": "UTC"}
+
+
+def test_the_cli_tool_command_filters_a_name_key(monkeypatch, capsys):
+    from dream_ai import cli
+
+    agent, tools = agent_with(Tool())
+    ui = cli.Console()
+
+    cli._run_tool(agent, 'calculator {"name":"other","expression":"2+3"}', ui)
+
+    assert tools.calls == [("calculator", {"expression": "2+3"})]
+
+
 def test_safe_arguments_does_not_remove_nested_confirmed_keys():
     arguments = {"payload": {"confirmed": True, "path": "x"}}
 
