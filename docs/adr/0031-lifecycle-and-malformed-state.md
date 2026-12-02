@@ -78,6 +78,11 @@ than letting every comparison against `NaN` fail and produce the 4.0 upper
 bound. This is the same rule already applied to the environment parser, now
 enforced at the public helper as well.
 
+`format_turn_log()` folds whitespace and control characters in every string
+field before assembling its `key=value` line. An upstream-supplied field
+containing a newline could otherwise forge a second log entry and corrupt the
+turn statistics derived from that file.
+
 ## Consequences
 
 - A retried plan runs again; reserved model arguments and malformed chunks
