@@ -15,6 +15,7 @@ spinner thread. Nothing else in the agent imports it.
 from __future__ import annotations
 
 import contextlib
+import math
 import os
 import sys
 import threading
@@ -56,7 +57,10 @@ class MotionSettings:
 
     @classmethod
     def from_values(cls, enabled: bool, speed: float) -> MotionSettings:
-        return cls(enabled=enabled, speed=max(0.25, min(4.0, speed)))
+        # Fall back to the default rather than letting every comparison against
+        # NaN fail and silently land on the upper bound of 4.0.
+        value = speed if math.isfinite(speed) else 1.0
+        return cls(enabled=enabled, speed=max(0.25, min(4.0, value)))
 
 
 def prepare_output(stream: TextIO | None = None) -> None:
