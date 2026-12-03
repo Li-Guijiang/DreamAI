@@ -58,6 +58,15 @@ prompts at 100 and knowledge documents at 100, clamps temperature to 0–2 with
 a NaN-safe fallback, and rejects non-string or overlong model ids. The cached
 install probe now requires a semver-shaped version and finite timestamp.
 
+## Decision 5 — Run the new checks in CI
+
+`desktop/test/ci.js` runs every dependency-free desktop suite in its own child
+process. Separate processes matter because several suites are asynchronous and
+terminate with `process.exit(1)`; requiring them in-process let the runner
+finish before their assertions completed. CI now calls this one entry instead
+of naming six files by hand, so a new suite is added in one place. The copy
+guard also covers `desktop/README.md`.
+
 ## Consequences
 
 - Desktop writes cannot target Windows devices or run unbounded collision
