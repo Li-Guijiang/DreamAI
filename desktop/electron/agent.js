@@ -22,6 +22,7 @@ const MAX_OUTPUT = 60000;
 const MAX_WRITTEN_FILES = 200;
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 const MAX_PROJECT_COLLISIONS = 10000;
+const MAX_DIR_ENTRIES = 2000;
 // Windows keeps these device names reserved even with an extension.
 const RESERVED_NAMES = /^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?$/i;
 
@@ -131,10 +132,15 @@ function listDir(workspace, root, relative) {
   const dir = insideProject(project, relative || ".");
   if (!fs.existsSync(dir)) return { entries: [] };
   const entries = [];
+  let truncated = false;
   const walk = (current, depth) => {
-    if (depth > 4) return;
+    if (depth > 4 || truncated) return;
     for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
       if (entry.name === "node_modules" || entry.name === ".git") continue;
+      if (entries.length >= MAX_DIR_ENTRIES) {
+        truncated = true;
+        return;
+      }
       const full = path.join(current, entry.name);
       const rel = path.relative(project, full).split(path.sep).join("/");
       if (entry.isDirectory()) {
@@ -146,7 +152,7 @@ function listDir(workspace, root, relative) {
     }
   };
   walk(dir, 0);
-  return { entries };
+  return { entries, truncated };
 }
 
 function readFile(workspace, root, relative, maxBytes = 80000) {
@@ -432,6 +438,7 @@ module.exports = {
   PROJECTS_DIR,
   MAX_WRITTEN_FILES,
   MAX_FILE_BYTES,
+  MAX_DIR_ENTRIES,
   assertProject,
   createProject,
   insideProject,
