@@ -1094,9 +1094,51 @@ CLI 路径安全、自主路径崩溃。保留名清单必须是单一常量，�
 「脱敏必须落在输出层」是同一原则：任何要写进固定格式文本的字符串
 都要先归一化。
 
+---
+
+## 28. 桌面与浏览器也是信任边界
+
+前面的加固大多在 Python 核心。桌面端与浏览器同样接收不可信输入：
+模型生成的文件名、localStorage 里的旧数据、上游返回的更新清单。
+
+### 28.1 文件名要按目标文件系统清理
+
+去掉 `\/:*?"<>|` 并不够。Windows 仍把 `CON`、`NUL`、`COM1` 等当作设备，
+加扩展名也无效；它还会悄悄去掉结尾的点和空格，导致磁盘上的名字与报告给
+用户的名字不一致。三处写入路径（本地文件工具、文档生成、项目创建）
+因此共用一条保留名规则与一个下划线前缀。
+
+### 28.2 字节与字符不是一回事
+
+`readFile(maxBytes)` 曾把解码后的字符串按 `maxBytes` 切片。中文每字三字节，
+20 字节预算实际返回 60 字节。正确做法是先切 Buffer 再解码；截断在 UTF-8
+序列中间时会留下一个替换字符，去掉末尾那一个即可。
+
+### 28.3 先校验整批，再写第一个文件
+
+逐条写入时遇到超大文件会留下半成品，下次启动看到的是不完整的项目。
+先把所有条目校验完（数量、大小、路径 containment），再统一写入。
+
+### 28.4 iframe 权限要按最小集给
+
+预览 iframe 用 `srcdoc` 渲染模型输出。因为带 `sandbox` 而没有
+`allow-same-origin`，脚本运行在 opaque origin，读不到首页 localStorage
+里的 BYOK key。但 `allow-forms`、`allow-modals` 并不需要，删掉即可；
+再用站点守卫把 `allow-same-origin` 设为构建失败条件，防止日后误加。
+
+### 28.5 localStorage 是用户可编辑的输入
+
+`JSON.parse` 成功不代表结构正确。会话里一条 `null` 消息就能让渲染崩溃，
+`temperature: NaN` 会让每个请求被服务端拒绝。加载时检查元素类型、给数值
+限幅、给列表条数设上限，比在使用点到处写 `?.` 更可靠。
+
 动手验证：
 
 ```bash
 python -m pytest tests/test_snapshot_status.py tests/test_snapshot_publishing.py -v
 python -m pytest tests/test_cache_prune.py tests/test_cache_key_context.py -v
+node desktop/test/local-tools.test.js
+node desktop/test/documents-filenames.test.js
+node desktop/test/agent-read.test.js
+node desktop/test/agent-log.test.js
 ```
