@@ -41,8 +41,13 @@
   function readCache() {
     try {
       const raw = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
-      if (!raw || Date.now() - raw.at > CACHE_TTL) return null;
-      if (!raw.version) return null;
+      if (!raw || !Number.isFinite(raw.at) || Date.now() - raw.at > CACHE_TTL) return null;
+      // A stale or hand-edited cache must not put an object into the version
+      // string shown to the visitor.
+      if (typeof raw.version !== "string" || !/^v?\d+\.\d+\.\d+$/.test(raw.version)) return null;
+      if (raw.latest != null && (typeof raw.latest !== "string" || !/^v?\d+\.\d+\.\d+$/.test(raw.latest))) {
+        return null;
+      }
       return raw;
     } catch {
       return null;
