@@ -233,12 +233,21 @@ function applyRename() {
   return { renamed, errors };
 }
 
+// Windows still treats these as devices even with an extension appended:
+// CON.md and NUL.md are not files. Grouped by basename so "COM1.txt" and
+// "com1.log" are both rejected, regardless of case.
+const RESERVED_NAMES = /^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?$/i;
+
 function sanitizeFilename(name) {
-  const cleaned = String(name || "")
+  let cleaned = String(name || "")
     .replace(/[\\/:*?"<>|]/g, "-")
     .replace(/\s+/g, " ")
     .trim()
+    // Windows strips trailing dots and spaces; keeping them would make the
+    // name on disk differ from the name we reported to the user.
+    .replace(/[. ]+$/, "")
     .slice(0, 80);
+  if (RESERVED_NAMES.test(cleaned)) cleaned = `_${cleaned}`;
   return cleaned || "Dream AI 文档";
 }
 
@@ -265,6 +274,7 @@ module.exports = {
   getWorkspace,
   planOrganize,
   planRename,
+  sanitizeFilename,
   saveText,
   scan,
   setWorkspace,
