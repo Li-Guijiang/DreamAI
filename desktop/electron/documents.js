@@ -53,12 +53,20 @@ function formatBytes(bytes) {
   return `${(bytes / 1024 ** index).toFixed(index === 0 ? 0 : 1)} ${units[index]}`;
 }
 
+// Windows keeps these names reserved for devices even with an extension,
+// and strips trailing dots/spaces when creating a file. Both make the name
+// on disk differ from the name reported to the user.
+const RESERVED_NAMES = /^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?$/i;
+const MAX_PATH_COLLISIONS = 10000;
+
 function sanitizeName(name, fallback = "Dream AI 文档") {
-  const cleaned = String(name || "")
+  let cleaned = String(name || "")
     .replace(/[\\/:*?"<>|]/g, "-")
     .replace(/\s+/g, " ")
     .trim()
+    .replace(/[. ]+$/, "")
     .slice(0, 60);
+  if (RESERVED_NAMES.test(cleaned)) cleaned = `_${cleaned}`;
   return cleaned || fallback;
 }
 
@@ -116,6 +124,11 @@ function uniquePath(dir, base, ext) {
   let candidate = path.join(dir, `${base}.${ext}`);
   let index = 2;
   while (fs.existsSync(candidate)) {
+    if (index > MAX_PATH_COLLISIONS) {
+      const error = new Error(`同名文件过多，已停止查找空位：${base}.${ext}`);
+      error.code = "TOO_MANY_COLLISIONS";
+      throw error;
+    }
     candidate = path.join(dir, `${base} (${index}).${ext}`);
     index += 1;
   }
@@ -589,4 +602,5 @@ module.exports = {
   listDocuments,
   formatBytes,
   buildMarkdown,
+  sanitizeName,
 };
