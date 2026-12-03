@@ -181,7 +181,10 @@ function needsApproval(cmd, auto) {
 
 function logCommand(root, cmd) {
   try {
-    const line = `${new Date().toISOString()}  ${cmd}\n`;
+    // One command must stay on one log line; a newline from model output
+    // could otherwise forge an approval record that was never made.
+    const flat = String(cmd || "").replace(/[\r\n\u0000-\u001f]/g, " ");
+    const line = `${new Date().toISOString()}  ${flat}\n`;
     fs.appendFileSync(path.join(root, "dreamai-commands.log"), line, "utf8");
   } catch {
     /* ignore */
