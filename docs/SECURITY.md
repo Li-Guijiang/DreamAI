@@ -51,6 +51,12 @@ the direct peer address is used. `X-Forwarded-Proto` is accepted only as
 ## Desktop boundaries
 
 - `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`.
+- The artifact preview iframe uses `sandbox="allow-scripts"` only. Without
+  `allow-same-origin`, script inside a model-rendered SVG or HTML preview runs
+  in an opaque origin and cannot read the BYOK key from `localStorage`. Forms,
+  modals and popups are not granted, and a build check fails if any of them or
+  `allow-same-origin` is added back.
+- The service worker never caches `/api/` responses or `/downloads/` installers.
 - The preload exposes a fixed IPC surface; no `fs`, `child_process` or shell access.
 - Local tools can only touch the workspace chosen through a native dialog.
 - Documents are written only to `<workspace>/Dream AI 文档`; coding projects only to `<workspace>/Dream AI 项目`.
