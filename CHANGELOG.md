@@ -19,6 +19,8 @@
 - CI now runs all dependency-free desktop suites through a single entry that
   propagates each suite's exit code. The copy guard also covers
   `desktop/README.md`.
+- The service worker no longer caches `/downloads/` installers; a site check
+  fails if the exclusion is removed.
 
 ### Lifecycle and malformed state
 
