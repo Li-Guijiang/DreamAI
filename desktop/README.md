@@ -104,3 +104,15 @@ git tag v<version> && git push --tags    # publishes the release
 
 `make_downloads.py --check` fails when the committed manifest and the package
 version disagree, which is what CI runs.
+
+### Tests without Electron
+
+```bash
+node desktop/test/ci.js
+```
+
+Runs every dependency-free suite in its own process, including filename
+sanitisation, byte budgets, generated-file limits and the command log. CI uses
+this single entry. Tests that drive a live window (`e2e.js`, `doc-e2e.js`,
+`code-real.js`) or need the document libraries (`documents.test.js`) are run
+locally after `pnpm install`.
