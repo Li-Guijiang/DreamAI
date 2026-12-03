@@ -43,3 +43,4 @@ New decisions should be added as numbered Markdown files, e.g.
 | [0029](./0029-failover-and-tool-resource-bounds.md) | Failover and tool resource bounds |
 | [0030](./0030-untrusted-numbers-and-inputs.md) | Untrusted numbers and inputs |
 | [0031](./0031-lifecycle-and-malformed-state.md) | Lifecycle and malformed state |
+| [0032](./0032-desktop-and-browser-boundaries.md) | Desktop and browser boundaries |
