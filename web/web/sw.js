@@ -48,6 +48,9 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
+  // Installers are large and versioned outside the app shell. Caching one
+  // would consume most of the origin's storage quota and never be reused.
+  if (url.pathname.startsWith("/downloads/")) return;
 
   if (request.mode === "navigate") {
     event.respondWith(
