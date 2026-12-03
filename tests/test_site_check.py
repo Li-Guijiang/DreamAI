@@ -42,7 +42,7 @@ def make_site(
     shell_lines = "".join(f'  "{item}",\n' for item in (shell or []))
     (tmp_path / "sw.js").write_text(
         f'const CACHE = "dreamai-shell-v{sw_cache}";\n'
-        f'const SHELL = [\n{shell_lines}];\n'
+        f"const SHELL = [\n{shell_lines}];\n"
         'if (url.pathname.startsWith("/downloads/")) return;\n',
         encoding="utf-8",
     )
