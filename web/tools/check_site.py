@@ -218,6 +218,34 @@ def manifest_issues(root: Path) -> list[str]:
     return issues
 
 
+def sandbox_issues(root: Path) -> list[str]:
+    """The artifact preview renders model output; it must stay origin-isolated.
+
+    ``allow-same-origin`` combined with ``allow-scripts`` would let previewed
+    content read the page's localStorage, which holds the visitor's BYOK key.
+    Forms and modals are not needed by any preview and only widen the surface.
+    """
+    issues: list[str] = []
+    forbidden = ("allow-same-origin", "allow-forms", "allow-modals", "allow-popups")
+    for page in sorted(root.glob("*.html")):
+        markup = page.read_text(encoding="utf-8")
+        for match in re.finditer(r"<iframe\b[^>]*>", markup, re.I):
+            tag = match.group(0)
+            if "canvasFrame" not in tag:
+                continue
+            sandbox = re.search(r'sandbox\s*=\s*"([^"]*)"', tag, re.I)
+            if not sandbox:
+                issues.append(f"{page.name}: preview iframe has no sandbox")
+                continue
+            tokens = sandbox.group(1).lower().split()
+            if "allow-scripts" not in tokens:
+                issues.append(f"{page.name}: preview iframe cannot run scripts")
+            for bad in forbidden:
+                if bad in tokens:
+                    issues.append(f"{page.name}: preview iframe allows {bad}")
+    return issues
+
+
 def check_site(root: Path) -> dict:
     """Machine-readable result for the whole published site."""
     assets = check_assets(root)
@@ -234,6 +262,7 @@ def check_site(root: Path) -> dict:
         "serviceWorker": sw_issues(root),
         "serviceWorkerPins": sw_pin_issues(root),
         "manifest": manifest_issues(root),
+        "sandbox": sandbox_issues(root),
     }
     hard = (
         "missing",
@@ -246,6 +275,7 @@ def check_site(root: Path) -> dict:
         "serviceWorker",
         "serviceWorkerPins",
         "manifest",
+        "sandbox",
     )
     return {
         "pages": assets["pages"],
@@ -272,6 +302,7 @@ def _format(result: dict) -> str:
         ("serviceWorker", "STALE SERVICE WORKER"),
         ("serviceWorkerPins", "SERVICE WORKER PIN DRIFT"),
         ("manifest", "BAD MANIFEST"),
+        ("sandbox", "UNSAFE PREVIEW SANDBOX"),
         ("unversioned", "unversioned (warning)"),
     ):
         for item in result["issues"][key]:
