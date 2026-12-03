@@ -41,7 +41,9 @@ def make_site(
     (tmp_path / "here.html").write_text("ok", encoding="utf-8")
     shell_lines = "".join(f'  "{item}",\n' for item in (shell or []))
     (tmp_path / "sw.js").write_text(
-        f'const CACHE = "dreamai-shell-v{sw_cache}";\nconst SHELL = [\n{shell_lines}];\n',
+        f'const CACHE = "dreamai-shell-v{sw_cache}";\n'
+        f'const SHELL = [\n{shell_lines}];\n'
+        'if (url.pathname.startsWith("/downloads/")) return;\n',
         encoding="utf-8",
     )
     app = tmp_path / "app"
@@ -227,6 +229,18 @@ def test_a_current_service_worker_passes(tmp_path):
     site = make_site(tmp_path, "")
 
     assert check_site.check_site(site)["issues"]["serviceWorker"] == []
+
+
+def test_a_service_worker_that_caches_installers_is_reported(tmp_path):
+    site = make_site(tmp_path, "")
+    (site / "sw.js").write_text(
+        'const CACHE = "dreamai-shell-v3.0.0";\nconst SHELL = [];\n',
+        encoding="utf-8",
+    )
+
+    issues = check_site.check_site(site)["issues"]["serviceWorker"]
+
+    assert any("/downloads/" in item for item in issues)
 
 
 def test_a_missing_service_worker_is_reported(tmp_path):
