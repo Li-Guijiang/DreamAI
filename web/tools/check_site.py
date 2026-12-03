@@ -122,12 +122,16 @@ def sw_issues(root: Path) -> list[str]:
 
     Browsers keep the old service worker until its cache name changes. If the
     app version moves forward without it, visitors keep receiving yesterday's
-    HTML after a deployment.
+    HTML after a deployment. Installers must also stay out of the shell cache:
+    they are large and would consume the whole storage quota.
     """
     sw = root / "sw.js"
     if not sw.is_file():
         return ["sw.js: missing"]
-    match = SW_CACHE.search(sw.read_text(encoding="utf-8"))
+    body = sw.read_text(encoding="utf-8")
+    if 'startsWith("/downloads/")' not in body:
+        return ["sw.js: /downloads/ is not excluded from the cache"]
+    match = SW_CACHE.search(body)
     if not match:
         return ["sw.js: CACHE constant is missing or not semantic"]
     config = root.parent / "app" / "config.py"
