@@ -38,6 +38,16 @@ console.log("saved:", saved.name, saved.path.startsWith(dir2));
 const sneaky = tools.saveText("../escape", "x");
 console.log("traversal neutralised:", sneaky.path.startsWith(dir2), path.basename(sneaky.path));
 
+// 4. Windows reserved device names must never become files.
+for (const reserved of ["CON", "con.md", "NUL", "COM1.txt", "LPT9"]) {
+  const cleaned = tools.sanitizeFilename(reserved);
+  console.log("reserved:", reserved, "->", cleaned);
+  if (!cleaned.startsWith("_")) throw new Error(`reserved name not neutralised: ${reserved}`);
+}
+if (tools.sanitizeFilename("file.") !== "file") throw new Error("trailing dot not removed");
+if (tools.sanitizeFilename("  spaced  ") !== "spaced") throw new Error("outer spaces not removed");
+if (tools.sanitizeFilename("normal") !== "normal") throw new Error("ordinary name was changed");
+
 fs.rmSync(dir1, { recursive: true, force: true });
 fs.rmSync(dir2, { recursive: true, force: true });
 console.log("OK");
