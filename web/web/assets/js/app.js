@@ -15,6 +15,9 @@
   // localStorage is capped around 5 MB; a runaway session list would crowd
   // out the settings and the BYOK keys that share the same origin.
   const MAX_SESSIONS = 200;
+  const MAX_MEMORY_ITEMS = 200;
+  const MAX_PROMPTS = 100;
+  const MAX_KNOWLEDGE_DOCS = 100;
   const STORE_PROVIDER = "dreamai.provider.v1";
   const MAX_INPUT = 12000;
   const MAX_FILES = 3;
@@ -214,14 +217,22 @@
     try {
       const raw = localStorage.getItem(STORE_MEMORY);
       const data = raw ? JSON.parse(raw) : [];
-      state.memory = Array.isArray(data) ? data.filter((item) => item && item.text) : [];
+      state.memory = Array.isArray(data)
+        ? data
+            .filter((item) => item && typeof item.text === "string" && item.text.trim())
+            .slice(0, MAX_MEMORY_ITEMS)
+        : [];
     } catch {
       state.memory = [];
     }
     try {
       const raw = localStorage.getItem(STORE_PROMPTS);
       const data = raw ? JSON.parse(raw) : [];
-      state.prompts = Array.isArray(data) ? data.filter((item) => item && item.template) : [];
+      state.prompts = Array.isArray(data)
+        ? data
+            .filter((item) => item && typeof item.template === "string")
+            .slice(0, MAX_PROMPTS)
+        : [];
     } catch {
       state.prompts = [];
     }
@@ -235,7 +246,18 @@
     try {
       const raw = localStorage.getItem(STORE_KNOWLEDGE);
       const data = raw ? JSON.parse(raw) : null;
-      state.knowledge = data && Array.isArray(data.docs) ? { docs: data.docs.filter((d) => d && d.name && Array.isArray(d.chunks)) } : { docs: [] };
+      state.knowledge =
+        data && Array.isArray(data.docs)
+          ? {
+              docs: data.docs
+                .filter(
+                  (d) =>
+                    d && typeof d.name === "string" &&
+                    Array.isArray(d.chunks) && d.chunks.every((c) => typeof c === "string")
+                )
+                .slice(0, MAX_KNOWLEDGE_DOCS),
+            }
+          : { docs: [] };
     } catch {
       state.knowledge = { docs: [] };
     }
