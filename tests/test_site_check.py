@@ -218,7 +218,11 @@ def test_a_bad_manifest_date_is_reported(tmp_path):
 
 def test_a_service_worker_older_than_the_app_is_reported(tmp_path):
     site = make_site(tmp_path, "")
-    (site / "sw.js").write_text('const CACHE = "dreamai-shell-v0.9.0";', encoding="utf-8")
+    (site / "sw.js").write_text(
+        'const CACHE = "dreamai-shell-v0.9.0";\n'
+        'if (url.pathname.startsWith("/downloads/")) return;\n',
+        encoding="utf-8",
+    )
 
     issues = check_site.check_site(site)["issues"]["serviceWorker"]
 
