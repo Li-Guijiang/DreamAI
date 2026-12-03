@@ -1126,7 +1126,20 @@ CLI 路径安全、自主路径崩溃。保留名清单必须是单一常量，�
 里的 BYOK key。但 `allow-forms`、`allow-modals` 并不需要，删掉即可；
 再用站点守卫把 `allow-same-origin` 设为构建失败条件，防止日后误加。
 
-### 28.5 localStorage 是用户可编辑的输入
+### 28.5 Service Worker 也是缓存边界
+
+fetch 处理器若只排除 `/api/`，用户下载 120 MB 安装包时会把它一并写进
+Cache Storage，占满源站配额。下载文件带版本、只取一次，不属于应用外壳。
+把 `/downloads/` 排除，并用站点守卫防止以后误删。
+
+### 28.6 连续点击会暴露状态读取的竞态
+
+复制按钮原本每次点击都读 `button.textContent` 当作「原始文案」，
+快速点两次后第二次读到的是「已复制」，于是第一次的定时器把按钮永久
+留在已复制状态。原始值要在第一次点击时存入 WeakMap，定时器也要先
+clearTimeout 再重设。
+
+### 28.7 localStorage 是用户可编辑的输入
 
 `JSON.parse` 成功不代表结构正确。会话里一条 `null` 消息就能让渲染崩溃，
 `temperature: NaN` 会让每个请求被服务端拒绝。加载时检查元素类型、给数值
