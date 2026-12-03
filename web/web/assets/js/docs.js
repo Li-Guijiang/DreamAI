@@ -104,19 +104,28 @@
   }
 
   function initCopyButtons() {
+    const labels = new WeakMap();
+    const timers = new WeakMap();
     document.querySelectorAll("[data-copy]").forEach((button) => {
       button.addEventListener("click", async () => {
         const card = button.closest(".code-card, .tree-card");
         const code = card?.querySelector("pre");
         if (!code) return;
+        // Remember the original label once. Reading button.textContent after
+        // an earlier click would treat "已复制" as the default and leave it
+        // stuck there after a second, rapid copy.
+        if (!labels.has(button)) labels.set(button, button.textContent);
         const ok = await copyText(code.innerText || "");
-        const previous = button.textContent;
         button.textContent = ok ? "已复制 ✓" : "复制失败";
         button.classList.toggle("is-copied", ok);
-        window.setTimeout(() => {
-          button.textContent = previous;
-          button.classList.remove("is-copied");
-        }, 1800);
+        window.clearTimeout(timers.get(button));
+        timers.set(
+          button,
+          window.setTimeout(() => {
+            button.textContent = labels.get(button);
+            button.classList.remove("is-copied");
+          }, 1800)
+        );
       });
     });
   }
