@@ -7,11 +7,14 @@
 
   const STORE_SESSIONS = "dreamai.sessions.v1";
   const STORE_SETTINGS = "dreamai.settings.v1";
-const STORE_MEMORY = "dreamai.memory.v1";
-const STORE_KNOWLEDGE = "dreamai.knowledge.v1";
-const STORE_PROMPTS = "dreamai.prompts.v1";
-const STORE_USAGE = "dreamai.usage.v1";
+  const STORE_MEMORY = "dreamai.memory.v1";
+  const STORE_KNOWLEDGE = "dreamai.knowledge.v1";
+  const STORE_PROMPTS = "dreamai.prompts.v1";
+  const STORE_USAGE = "dreamai.usage.v1";
   const STORE_USER_KEY = "dreamai.userkey.v1";
+  // localStorage is capped around 5 MB; a runaway session list would crowd
+  // out the settings and the BYOK keys that share the same origin.
+  const MAX_SESSIONS = 200;
   const STORE_PROVIDER = "dreamai.provider.v1";
   const MAX_INPUT = 12000;
   const MAX_FILES = 3;
@@ -185,7 +188,20 @@ const STORE_USAGE = "dreamai.usage.v1";
     try {
       const raw = localStorage.getItem(STORE_SESSIONS);
       const data = raw ? JSON.parse(raw) : [];
-      state.sessions = Array.isArray(data) ? data.filter((s) => s && s.id && Array.isArray(s.messages)) : [];
+      state.sessions = Array.isArray(data)
+        ? data
+            .filter((s) => s && typeof s.id === "string" && Array.isArray(s.messages))
+            .map((s) => ({
+              ...s,
+              // One malformed turn must not make the whole history unusable.
+              messages: s.messages.filter(
+                (m) => m && typeof m.role === "string" && typeof m.content === "string"
+              ),
+              title: typeof s.title === "string" ? s.title : "新对话",
+              updatedAt: Number.isFinite(s.updatedAt) ? s.updatedAt : 0,
+            }))
+            .slice(0, MAX_SESSIONS)
+        : [];
     } catch {
       state.sessions = [];
     }
