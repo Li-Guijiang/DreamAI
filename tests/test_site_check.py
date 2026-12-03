@@ -258,6 +258,7 @@ def test_the_json_result_has_a_stable_shape():
         "serviceWorker",
         "serviceWorkerPins",
         "manifest",
+        "sandbox",
     }
 
 

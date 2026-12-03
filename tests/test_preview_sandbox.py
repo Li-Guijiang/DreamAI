@@ -26,9 +26,7 @@ def test_allow_same_origin_is_rejected(tmp_path: Path):
 
 
 def test_missing_sandbox_is_rejected(tmp_path: Path):
-    (tmp_path / "index.html").write_text(
-        '<iframe id="canvasFrame"></iframe>', encoding="utf-8"
-    )
+    (tmp_path / "index.html").write_text('<iframe id="canvasFrame"></iframe>', encoding="utf-8")
 
     assert any("no sandbox" in item for item in check_site.sandbox_issues(tmp_path))
 
