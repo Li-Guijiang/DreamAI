@@ -21,6 +21,9 @@ const MAX_OUTPUT = 60000;
 // One model reply must not be able to fill the disk with generated files.
 const MAX_WRITTEN_FILES = 200;
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
+const MAX_PROJECT_COLLISIONS = 10000;
+// Windows keeps these device names reserved even with an extension.
+const RESERVED_NAMES = /^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?$/i;
 
 const SAFE_PREFIXES = [
   "npm ", "npm.cmd ", "npx ", "pnpm ", "yarn ", "node ", "python ", "py ", "pip ", "pip3 ",
@@ -58,10 +61,16 @@ function sanitizeName(name) {
 }
 
 function createProject(workspace, name) {
-  const base = path.join(projectsRoot(workspace), sanitizeName(name));
+  const clean = sanitizeName(name);
+  const base = path.join(projectsRoot(workspace), RESERVED_NAMES.test(clean) ? `_${clean}` : clean);
   let root = base;
   let index = 2;
   while (fs.existsSync(root)) {
+    if (index > MAX_PROJECT_COLLISIONS) {
+      const error = new Error(`同名项目过多，已停止查找空位：${clean}`);
+      error.code = "TOO_MANY_COLLISIONS";
+      throw error;
+    }
     root = `${base}-${index}`;
     index += 1;
   }
