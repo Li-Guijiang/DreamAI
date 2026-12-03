@@ -16,6 +16,9 @@
 - Browser storage restores validate element types and cap sessions, memory,
   prompts and knowledge; temperature and model ids are clamped, and the cached
   install probe requires a semver-shaped version and a finite timestamp.
+- CI now runs all dependency-free desktop suites through a single entry that
+  propagates each suite's exit code. The copy guard also covers
+  `desktop/README.md`.
 
 ### Lifecycle and malformed state
 
