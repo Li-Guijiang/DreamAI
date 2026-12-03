@@ -248,6 +248,15 @@ const STORE_USAGE = "dreamai.usage.v1";
     if (!["chat", "work", "doc"].includes(state.settings.mode)) state.settings.mode = "chat";
     if (!DOC_TEMPLATES.some((t) => t.id === state.settings.docTemplate)) state.settings.docTemplate = "auto";
     if (!STYLES.some((s) => s.id === state.settings.style)) state.settings.style = "default";
+    // A hand-edited or stale localStorage value must not turn every request
+    // into a validation error. Keep the same bounds the server accepts.
+    const temperature = Number(state.settings.temperature);
+    state.settings.temperature = Number.isFinite(temperature)
+      ? Math.min(2, Math.max(0, temperature))
+      : 0.7;
+    if (typeof state.settings.model !== "string" || state.settings.model.length > 128) {
+      state.settings.model = null;
+    }
     state.sessions.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
   }
 
