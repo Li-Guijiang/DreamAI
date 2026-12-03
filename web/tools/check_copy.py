@@ -33,7 +33,13 @@ BANNED_WORDS = (
 BANNED_PICTOGRAPHS = frozenset("⚠✅❌🎉💡🔔🚀📌❗😀😁😂🤣😊😍🤔👍👎🙏")
 
 DOCUMENT_DIRS = ("docs",)
-DOCUMENT_FILES = ("README.md", "CHANGELOG.md", "SECURITY.md", "desktop/README.md")
+DOCUMENT_FILES = (
+    "README.md",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "desktop/README.md",
+    "assets/README.md",
+)
 SOURCE_FILES = ("dream_ai/cli.py",)
 # Frontend copy is checked for wording only. Status glyphs in the UI are
 # deliberate design elements, not decorative emphasis in prose.
