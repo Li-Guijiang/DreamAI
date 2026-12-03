@@ -123,8 +123,14 @@ function readFile(workspace, root, relative, maxBytes = 80000) {
   const target = insideProject(project, relative);
   if (!fs.existsSync(target)) throw new Error("文件不存在");
   const stat = fs.statSync(target);
-  const size = Math.min(stat.size, maxBytes);
-  return { path: relative, content: fs.readFileSync(target, "utf8").slice(0, size), truncated: stat.size > maxBytes, size: stat.size };
+  // Slice the Buffer, not the decoded string: a CJK character is three bytes,
+  // so slicing by character count used to return three times the byte budget.
+  const raw = fs.readFileSync(target);
+  const size = Math.min(raw.length, maxBytes);
+  // Truncating on a byte boundary can leave half a UTF-8 sequence at the end;
+  // drop the single replacement character Node emits for it.
+  const content = raw.subarray(0, size).toString("utf8").replace(/\uFFFD$/, "");
+  return { path: relative, content, truncated: raw.length > maxBytes, size: raw.length };
 }
 
 function isSafe(cmd) {
