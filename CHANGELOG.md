@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Desktop and browser boundaries
+
+- Filenames, document names and project names now neutralise Windows reserved
+  device names and trailing dots/spaces; collision searches stop after 10,000
+  candidates instead of looping forever.
+- Desktop `readFile()` honours its byte budget for multibyte text; `writeFiles()`
+  validates at most 200 files of 2 MiB each before writing any of them.
+- Directory listings cap at 2,000 entries and report truncation.
+- Command log entries fold control characters, so one command stays on one line.
+- The preview iframe now uses `sandbox="allow-scripts"` only, and a site guard
+  fails the build if the broader permissions return.
+- Browser storage restores validate element types and cap sessions, memory,
+  prompts and knowledge; temperature and model ids are clamped, and the cached
+  install probe requires a semver-shaped version and a finite timestamp.
+
 ### Lifecycle and malformed state
 
 - Reusing an autonomous plan executed zero actions on the second run because
