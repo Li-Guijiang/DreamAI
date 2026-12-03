@@ -610,6 +610,12 @@ python web/tools/check_sitemap.py     # sitemap 覆盖全部可索引页面、ro
 
 四个版本各自的含义与发布顺序见 `docs/VERSIONS.md`。
 
+桌面端无需 Electron 运行环境的检查统一由 `node desktop/test/ci.js` 执行：
+文件名清理、字节预算、生成文件上限、命令日志以及更新逻辑各占一个独立
+子进程，任一失败则整体失败。需要真实窗口或文档生成依赖的测试在本地
+`pnpm install` 后单独运行。`check_site.py` 另外保证预览 iframe 的 sandbox
+不含 `allow-same-origin`，且 Service Worker 不会缓存 `/downloads/`。
+
 `check_dom_refs.py` 报告 `UNRESOLVED: 脚本 #id` 时，表示脚本查询的节点
 不存在，相关功能会静默失效。若该节点由桌面外壳在运行时注入，
 须在工具的 `DESKTOP_INJECTED` 白名单中登记并写明原因，不能删除检查。
