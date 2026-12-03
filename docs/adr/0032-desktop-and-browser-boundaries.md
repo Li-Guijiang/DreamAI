@@ -72,6 +72,11 @@ downloading a 120 MB installer also wrote it into Cache Storage. The fetch
 handler now skips that path, and `check_site.py` fails if the exclusion is
 removed.
 
+The docs page's copy button stores its label in a `WeakMap` on first click and
+clears the previous timer before setting a new one. Reading `textContent` on
+every click treated the transient "copied" text as the original and left the
+button stuck after a rapid second click.
+
 ## Consequences
 
 - Desktop writes cannot target Windows devices or run unbounded collision
