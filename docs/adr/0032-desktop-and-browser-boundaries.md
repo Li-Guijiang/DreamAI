@@ -67,6 +67,11 @@ finish before their assertions completed. CI now calls this one entry instead
 of naming six files by hand, so a new suite is added in one place. The copy
 guard also covers `desktop/README.md`.
 
+The service worker excluded `/api/` from its cache but not `/downloads/`, so
+downloading a 120 MB installer also wrote it into Cache Storage. The fetch
+handler now skips that path, and `check_site.py` fails if the exclusion is
+removed.
+
 ## Consequences
 
 - Desktop writes cannot target Windows devices or run unbounded collision
