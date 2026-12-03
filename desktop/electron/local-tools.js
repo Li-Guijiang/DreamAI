@@ -125,12 +125,19 @@ function scan() {
   };
 }
 
+const MAX_NAME_COLLISIONS = 10000;
+
 function uniqueTarget(dir, filename) {
   const ext = path.extname(filename);
   const stem = path.basename(filename, ext);
   let candidate = path.join(dir, filename);
   let index = 1;
   while (fs.existsSync(candidate)) {
+    if (index > MAX_NAME_COLLISIONS) {
+      const error = new Error(`同名文件过多，已停止查找空位：${filename}`);
+      error.code = "TOO_MANY_COLLISIONS";
+      throw error;
+    }
     candidate = path.join(dir, `${stem}-${index}${ext}`);
     index += 1;
   }
@@ -197,6 +204,11 @@ function planRename(prefix) {
     let next = `${safePrefix}-${String(index).padStart(width, "0")}${ext}`;
     let suffix = 1;
     while (taken.has(next) && next !== name) {
+      if (suffix > MAX_NAME_COLLISIONS) {
+        const error = new Error(`同名文件过多，无法生成唯一文件名：${name}`);
+        error.code = "TOO_MANY_COLLISIONS";
+        throw error;
+      }
       next = `${safePrefix}-${String(index).padStart(width, "0")}-${suffix}${ext}`;
       suffix += 1;
     }
