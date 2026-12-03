@@ -12,6 +12,11 @@
 const path = require("path");
 const { spawnSync } = require("child_process");
 
+// Deliberately excluded:
+//  - documents.test.js needs docx/exceljs/pptxgenjs, which CI does not install;
+//    the pure helpers it exercises are covered by documents-filenames.test.js.
+//  - e2e.js, doc-e2e.js and code-real.js drive a live Electron window.
+//  - sample.js is a fixture, not a test.
 const suites = [
   "local-tools.test.js",
   "documents-filenames.test.js",
