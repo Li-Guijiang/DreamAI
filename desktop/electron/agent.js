@@ -18,6 +18,9 @@ const { exec, spawn } = require("child_process");
 
 const PROJECTS_DIR = "Dream AI 项目";
 const MAX_OUTPUT = 60000;
+// One model reply must not be able to fill the disk with generated files.
+const MAX_WRITTEN_FILES = 200;
+const MAX_FILE_BYTES = 2 * 1024 * 1024;
 
 const SAFE_PREFIXES = [
   "npm ", "npm.cmd ", "npx ", "pnpm ", "yarn ", "node ", "python ", "py ", "pip ", "pip3 ",
@@ -83,14 +86,33 @@ function insideProject(root, relative) {
 
 function writeFiles(workspace, root, files) {
   const project = assertProject(workspace, root);
-  const written = [];
-  for (const file of files || []) {
-    const relative = String(file.path || "").replace(/^[\\/]+/, "");
-    if (!relative || path.isAbsolute(file.path)) continue;
+  const requested = Array.isArray(files) ? files : [];
+  if (requested.length > MAX_WRITTEN_FILES) {
+    const error = new Error(`一次最多写入 ${MAX_WRITTEN_FILES} 个文件`);
+    error.code = "TOO_MANY_FILES";
+    throw error;
+  }
+  // Validate every entry before writing any of them, so an oversized file
+  // cannot leave a half-written batch behind.
+  const prepared = [];
+  for (const file of requested) {
+    const relative = String(file?.path || "").replace(/^[\\/]+/, "");
+    if (!relative || path.isAbsolute(file?.path)) continue;
     const target = insideProject(project, relative);
-    fs.mkdirSync(path.dirname(target), { recursive: true });
-    fs.writeFileSync(target, String(file.content || ""), "utf8");
-    written.push({ path: relative, size: Buffer.byteLength(String(file.content || "")) });
+    const body = String(file?.content || "");
+    const size = Buffer.byteLength(body, "utf8");
+    if (size > MAX_FILE_BYTES) {
+      const error = new Error(`文件过大：${relative}（上限 ${MAX_FILE_BYTES} 字节）`);
+      error.code = "FILE_TOO_LARGE";
+      throw error;
+    }
+    prepared.push({ relative, target, body, size });
+  }
+  const written = [];
+  for (const item of prepared) {
+    fs.mkdirSync(path.dirname(item.target), { recursive: true });
+    fs.writeFileSync(item.target, item.body, "utf8");
+    written.push({ path: item.relative, size: item.size });
   }
   return { written };
 }
@@ -396,6 +418,8 @@ module.exports = {
   stopAllServers,
   scaffoldFiles,
   PROJECTS_DIR,
+  MAX_WRITTEN_FILES,
+  MAX_FILE_BYTES,
   assertProject,
   createProject,
   insideProject,
