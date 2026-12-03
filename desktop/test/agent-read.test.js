@@ -34,5 +34,15 @@ try {
   if (error.code !== "TOO_MANY_FILES") throw error;
 }
 
+const many = path.join(p.root, "many");
+fs.mkdirSync(many);
+for (let i = 0; i < agent.MAX_DIR_ENTRIES + 5; i += 1) {
+  fs.writeFileSync(path.join(many, `f${i}.txt`), "x");
+}
+const listed = agent.listDir(w, p.root, "many");
+console.log("dir entries:", listed.entries.length, "truncated:", listed.truncated);
+if (listed.entries.length !== agent.MAX_DIR_ENTRIES) throw new Error("directory cap failed");
+if (!listed.truncated) throw new Error("truncation not reported");
+
 fs.rmSync(w, { recursive: true, force: true });
 console.log("OK");
