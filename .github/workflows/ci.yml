@@ -53,12 +53,7 @@ jobs:
                       desktop/electron/protocol.js desktop/electron/navigation.js; do
             node --check "$file"
           done
-          node desktop/test/update.test.js
-          node desktop/test/update-schedule.test.js
-          node desktop/test/update-feed.test.js
-          node desktop/test/update-service.test.js
-          node desktop/test/protocol.test.js
-          node desktop/test/navigation.test.js
+          node desktop/test/ci.js
 
       - name: Check the release manifest against the build
         run: python web/tools/make_downloads.py --check
