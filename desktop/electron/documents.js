@@ -31,6 +31,14 @@ const {
 const ExcelJS = require("exceljs");
 const pptxgen = require("pptxgenjs");
 
+// A model can emit an arbitrarily large spec. These caps keep document
+// generation bounded in time and memory regardless of what the reply says.
+const MAX_SECTIONS = 200;
+const MAX_SLIDES = 200;
+const MAX_SHEETS = 50;
+const MAX_ITEMS = 500; // paragraphs, bullets, rows, headers per structure
+const MAX_FIELD_CHARS = 20000;
+
 const DOC_DIR = "Dream AI 文档";
 const BRAND = "4A6EF5";
 const INK = "1B1F2A";
@@ -70,38 +78,47 @@ function sanitizeName(name, fallback = "Dream AI 文档") {
   return cleaned || fallback;
 }
 
+function boundedList(value, limit) {
+  return Array.isArray(value) ? value.slice(0, limit) : [];
+}
+
+function asText(value) {
+  return String(value ?? "").slice(0, MAX_FIELD_CHARS);
+}
+
+function asItems(value) {
+  return boundedList(value, MAX_ITEMS).map(asText);
+}
+
 function normalize(spec) {
   const type = TYPE_META[spec?.type] ? spec.type : "docx";
-  const title = String(spec?.title || "未命名文档").slice(0, 80);
-  const sections = Array.isArray(spec?.sections) ? spec.sections : [];
-  const slides = Array.isArray(spec?.slides) ? spec.slides : [];
-  const sheets = Array.isArray(spec?.sheets) ? spec.sheets : [];
+  const title = asText(spec?.title || "未命名文档").slice(0, 80);
   return {
     type,
     title,
-    subtitle: String(spec?.subtitle || ""),
-    author: String(spec?.author || "Dream AI"),
-    filename: spec?.filename ? String(spec.filename) : "",
-    sections: sections
+    subtitle: asText(spec?.subtitle),
+    author: asText(spec?.author || "Dream AI"),
+    filename: spec?.filename ? asText(spec.filename) : "",
+    sections: boundedList(spec?.sections, MAX_SECTIONS)
       .filter((section) => section && (section.heading || section.paragraphs || section.bullets || section.table))
       .map((section) => ({
-        heading: String(section.heading || ""),
-        paragraphs: Array.isArray(section.paragraphs) ? section.paragraphs.map(String) : [],
-        bullets: Array.isArray(section.bullets) ? section.bullets.map(String) : [],
-        note: section.note ? String(section.note) : "",
+        heading: asText(section.heading),
+        paragraphs: asItems(section.paragraphs),
+        bullets: asItems(section.bullets),
+        note: asText(section.note),
         table: normalizeTable(section.table),
       })),
-    slides: slides.map((slide) => ({
-      title: String(slide.title || ""),
-      subtitle: String(slide.subtitle || ""),
-      bullets: Array.isArray(slide.bullets) ? slide.bullets.map(String) : [],
-      notes: String(slide.notes || ""),
+    slides: boundedList(spec?.slides, MAX_SLIDES).map((slide) => ({
+      title: asText(slide?.title),
+      subtitle: asText(slide?.subtitle),
+      bullets: asItems(slide?.bullets),
+      notes: asText(slide?.notes),
     })),
-    sheets: sheets.map((sheet) => ({
-      name: String(sheet.name || "Sheet1").slice(0, 28),
-      headers: Array.isArray(sheet.headers) ? sheet.headers.map(String) : [],
-      rows: Array.isArray(sheet.rows) ? sheet.rows.map((row) => (Array.isArray(row) ? row.map(String) : [])) : [],
-      summary: Array.isArray(sheet.summary) ? sheet.summary.map(String) : [],
+    sheets: boundedList(spec?.sheets, MAX_SHEETS).map((sheet) => ({
+      name: asText(sheet?.name || "Sheet1").slice(0, 28),
+      headers: asItems(sheet?.headers),
+      rows: boundedList(sheet?.rows, MAX_ITEMS).map((row) => asItems(row)),
+      summary: asItems(sheet?.summary),
     })),
   };
 }
@@ -109,8 +126,8 @@ function normalize(spec) {
 function normalizeTable(table) {
   if (!table || !Array.isArray(table.headers)) return null;
   return {
-    headers: table.headers.map(String),
-    rows: Array.isArray(table.rows) ? table.rows.map((row) => (Array.isArray(row) ? row.map(String) : [])) : [],
+    headers: asItems(table.headers),
+    rows: boundedList(table.rows, MAX_ITEMS).map((row) => asItems(row)),
   };
 }
 
@@ -603,4 +620,5 @@ module.exports = {
   formatBytes,
   buildMarkdown,
   sanitizeName,
+  normalize,
 };
