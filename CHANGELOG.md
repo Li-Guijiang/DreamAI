@@ -21,6 +21,8 @@
   `desktop/README.md`.
 - The service worker no longer caches `/downloads/` installers; a site check
   fails if the exclusion is removed.
+- The documentation page's copy button keeps its original label across
+  repeated rapid clicks.
 
 ### Lifecycle and malformed state
 
