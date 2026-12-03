@@ -13,5 +13,26 @@ for (const budget of [20, 21, 22]) {
   if (bytes > budget) throw new Error("byte budget exceeded");
   if (r.content.includes("\uFFFD")) throw new Error("broken UTF-8 at the boundary");
 }
+try {
+  agent.writeFiles(w, p.root, [{ path: "big.txt", content: "x".repeat(agent.MAX_FILE_BYTES + 1) }]);
+  throw new Error("oversized file was accepted");
+} catch (error) {
+  if (error.code !== "FILE_TOO_LARGE") throw error;
+  if (fs.existsSync(path.join(p.root, "big.txt"))) throw new Error("partial write left behind");
+}
+try {
+  agent.writeFiles(
+    w,
+    p.root,
+    Array.from({ length: agent.MAX_WRITTEN_FILES + 1 }, (_, i) => ({
+      path: `f${i}`,
+      content: "x",
+    }))
+  );
+  throw new Error("too many files were accepted");
+} catch (error) {
+  if (error.code !== "TOO_MANY_FILES") throw error;
+}
+
 fs.rmSync(w, { recursive: true, force: true });
 console.log("OK");
