@@ -246,6 +246,23 @@ def check_settings(settings) -> list[Check]:
             )
         )
 
+    from .pricing import MAX_PRICE_ENTRIES
+
+    raw_overrides = (
+        settings.price_overrides
+        if isinstance(settings.price_overrides, str)
+        else ""
+    )
+    if len([item for item in raw_overrides.split(";") if item.strip()]) > MAX_PRICE_ENTRIES:
+        checks.append(
+            Check(
+                "price_overrides_truncated",
+                WARNING,
+                f"Price overrides exceeded the {MAX_PRICE_ENTRIES}-entry cap; "
+                "later corrections were ignored.",
+            )
+        )
+
     ignored = invalid_price_overrides(settings.price_overrides)
     if ignored:
         checks.append(
