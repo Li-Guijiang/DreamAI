@@ -10,6 +10,7 @@ import asyncio
 import ipaddress
 import json
 import logging
+import math
 import re
 import socket
 import time
@@ -684,8 +685,22 @@ STYLE_TEMPERATURE = {"precise": -0.3, "creative": 0.25, "concise": -0.15}
 # ---------------------------------------------------------------------------
 
 
+def _json_safe(value):
+    """Replace non-finite floats with None so a client can parse the frame."""
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    if isinstance(value, dict):
+        return {key: _json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(item) for item in value]
+    return value
+
+
 def sse(event: str, payload: dict) -> bytes:
-    return f"event: {event}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n".encode()
+    # A NaN or Infinity from an upstream cost must not be emitted as the bare
+    # JSON token NaN: strict clients reject the whole event and lose the reply.
+    body = json.dumps(_json_safe(payload), ensure_ascii=False, allow_nan=False)
+    return f"event: {event}\ndata: {body}\n\n".encode()
 
 
 def prepare_messages(
