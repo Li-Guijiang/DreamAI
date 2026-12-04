@@ -7,7 +7,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "web"))
 
-from app.routing import choose_model, parse_tier_map  # noqa: E402
+from app.routing import (  # noqa: E402
+    MAX_TIER_ENTRIES,
+    MAX_TIER_KEY_CHARS,
+    MAX_TIER_MODEL_CHARS,
+    choose_model,
+    parse_tier_map,
+)
 
 
 def test_parses_pairs_and_trims():
@@ -74,6 +80,22 @@ def test_an_empty_map_says_every_tier_uses_one_model():
     from app.routing import describe_routing
 
     assert describe_routing({}, "site") == "routing: every tier uses site"
+
+
+def test_a_huge_tier_map_is_bounded():
+    raw = ",".join(f"tier{i}=model{i}" for i in range(MAX_TIER_ENTRIES + 50))
+
+    assert len(parse_tier_map(raw)) == MAX_TIER_ENTRIES
+
+
+def test_oversized_tier_names_are_ignored():
+    raw = (
+        f"{'t' * (MAX_TIER_KEY_CHARS + 1)}=model,"
+        f"light={'m' * (MAX_TIER_MODEL_CHARS + 1)},"
+        "deep=reasoner"
+    )
+
+    assert parse_tier_map(raw) == {"deep": "reasoner"}
 
 
 def test_a_typo_in_the_map_is_found_before_it_is_used():
