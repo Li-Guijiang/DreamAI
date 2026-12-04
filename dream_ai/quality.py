@@ -83,17 +83,25 @@ TIER_DEEP = "deep"
 #: Each of these asks for reasoning rather than recall; one is enough.
 _STRONG_DEEP = ("为什么", "对比", "比较", "怎么实现", "如何设计", "架构", "原理")
 _DEEP_WORDS = (
+    "为什么",
+    "对比",
+    "比较",
     "权衡",
-    "设计",
+    "架构",
+    "设计一个",
+    "方案",
     "实现",
     "重构",
     "优化",
     "分析",
+    "原理",
     "推导",
+    "证明",
     "排查",
     "调试",
     "部署",
     "报错",
+    "性能",
 )
 
 _LIGHT_MAX_CHARS = 12
