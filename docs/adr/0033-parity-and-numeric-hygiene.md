@@ -62,6 +62,12 @@ the tier map reaches 64 entries or the price overrides exceed 256, so an
 operator sees that later entries were discarded. Console and motion speed
 settings use the same NaN-safe fallback as the environment parser.
 
+`docs/CONFIGURATION.md` had described both variables incorrectly: tier names
+were documented as `simple/medium/complex` instead of `light/standard/deep`,
+and price overrides as a JSON object instead of semicolon-separated
+`model=input,output[,cached]` entries in USD per million tokens. The
+documentation now matches the parsers.
+
 ## Consequences
 
 - A question gets the same answer shape on the web and in the CLI.
