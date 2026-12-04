@@ -159,7 +159,10 @@ def save_profile(profile: OwnerProfile) -> Path:
     except OSError:
         pass
     temp = path.with_suffix(path.suffix + ".tmp")
-    temp.write_text(json.dumps(profile.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
+    temp.write_text(
+        json.dumps(profile.to_dict(), ensure_ascii=False, indent=2, allow_nan=False),
+        encoding="utf-8",
+    )
     try:
         temp.chmod(0o600)
     except OSError:
