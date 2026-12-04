@@ -76,7 +76,8 @@ def estimate_cost(
 
 def format_cost(total: float | None) -> str:
     """Human form: fractions of a cent are unreadable at full precision."""
-    if total is None:
+    if total is None or not math.isfinite(total) or total < 0:
+        # Keep the two surfaces identical: a broken price shows "unknown".
         return "unknown"
     if total == 0:
         return "free"
