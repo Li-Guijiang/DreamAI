@@ -234,6 +234,18 @@ def check_settings(settings) -> list[Check]:
             )
         )
 
+    from .routing import MAX_TIER_ENTRIES
+
+    if len(settings.model_by_tier) >= MAX_TIER_ENTRIES:
+        checks.append(
+            Check(
+                "tier_map_truncated",
+                WARNING,
+                f"Model-by-tier mapping reached the {MAX_TIER_ENTRIES}-entry cap; "
+                "later entries were ignored.",
+            )
+        )
+
     ignored = invalid_price_overrides(settings.price_overrides)
     if ignored:
         checks.append(
