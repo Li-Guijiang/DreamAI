@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "web"))
 from app.pricing import CACHE_PRICES as WEB_CACHE_PRICES  # noqa: E402
 from app.pricing import PRICES as WEB_PRICES  # noqa: E402
 from app.pricing import estimate_cost as web_estimate  # noqa: E402
+from app.pricing import format_cost as web_format  # noqa: E402
 
 from dream_ai.pricing import CACHE_PRICES as LOCAL_CACHE_PRICES  # noqa: E402
 from dream_ai.pricing import PRICES as LOCAL_PRICES  # noqa: E402
@@ -35,6 +36,14 @@ CASES = (
 
 def test_the_list_prices_are_identical():
     assert LOCAL_PRICES == WEB_PRICES
+
+
+@pytest.mark.parametrize("cost", [None, 0.0, 0.0012, 1.5, float("nan"), float("inf"), -1.0])
+def test_cost_formatting_agrees(cost):
+    assert local_estimate is not None
+    from dream_ai.pricing import format_cost as local_format
+
+    assert local_format(cost) == web_format(cost)
 
 
 def test_the_cached_prices_are_identical():
