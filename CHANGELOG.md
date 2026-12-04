@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Parity and numeric hygiene
+
+- CLI intent and difficulty keywords were out of step with the web service;
+  the same question could get a different answer shape on each surface. The
+  word lists are aligned and a parity test locks them together.
+- Usage counters reject non-finite token counts, costs and timing samples.
+  A broken timer can no longer make `/api/usage` non-serialisable; an untrusted
+  cost marks the total as incomplete instead of showing infinity.
+- Malformed Pydantic validation details and non-string price overrides fall
+  back cleanly; override entries are capped at 256.
+- The model-per-tier mapping is capped at 64 entries with bounded key and
+  model lengths.
+- A search response that exceeds its size limit now reports that precise
+  reason instead of claiming the network is unavailable.
+
 ### Desktop and browser boundaries
 
 - Filenames, document names and project names now neutralise Windows reserved
