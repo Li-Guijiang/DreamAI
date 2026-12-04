@@ -76,6 +76,10 @@ class WebSearchTool(Tool):
                 if len(raw) > MAX_RESPONSE_BYTES:
                     raise ToolError("Search response was too large to use.")
                 data = json.loads(raw.decode("utf-8"))
+        except ToolError:
+            # Our own limit check must keep its precise message; only genuine
+            # transport/decode failures are described as unavailable.
+            raise
         except Exception as exc:  # network, timeout, or decode failure
             raise ToolError(f"Web search is currently unavailable: {exc}") from exc
         return data if isinstance(data, dict) else {}
