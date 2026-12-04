@@ -248,11 +248,7 @@ def check_settings(settings) -> list[Check]:
 
     from .pricing import MAX_PRICE_ENTRIES
 
-    raw_overrides = (
-        settings.price_overrides
-        if isinstance(settings.price_overrides, str)
-        else ""
-    )
+    raw_overrides = settings.price_overrides if isinstance(settings.price_overrides, str) else ""
     if len([item for item in raw_overrides.split(";") if item.strip()]) > MAX_PRICE_ENTRIES:
         checks.append(
             Check(
