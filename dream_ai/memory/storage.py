@@ -38,7 +38,10 @@ def write_json_atomic(path: Path, payload: Any) -> None:
     temporary = path.with_name(path.name + ".tmp")
     try:
         temporary.write_text(
-            json.dumps(payload, ensure_ascii=False, indent=2),
+            # allow_nan=False keeps the file valid JSON: a stray NaN would be
+            # written as the token NaN and silently drop every saved memory on
+            # the next load (json.loads rejects it in strict mode).
+            json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False),
             encoding="utf-8",
         )
         os.replace(temporary, path)
