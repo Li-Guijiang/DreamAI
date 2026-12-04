@@ -407,6 +407,7 @@ def client_ip(request: Request) -> str:
 
 READER_MAX_BYTES = 2_000_000
 READER_MAX_CHARS = 20_000
+MAX_READER_PARTS = 20_000
 READER_TYPES = {"text/html", "text/plain", "application/xhtml+xml"}
 reader_limiter = RateLimiter(20, 600)
 
@@ -450,9 +451,13 @@ class _TextExtractor(HTMLParser):
         if not text:
             return
         if self._in_title and not self._title_done:
-            self.title += text
-        else:
-            self.parts.append(text)
+            self.title = (self.title + text)[:200]
+            return
+        # The final text is capped later, but a 2 MB page can still produce
+        # hundreds of thousands of fragments before that point.
+        if len(self.parts) >= MAX_READER_PARTS:
+            return
+        self.parts.append(text)
 
 
 async def _public_host(host: str) -> bool:
