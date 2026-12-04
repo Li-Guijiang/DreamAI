@@ -39,6 +39,33 @@ def test_intent_prompts_are_identical():
     assert local.INTENT_PROMPTS == web.INTENT_PROMPTS
 
 
+def test_quality_word_lists_agree():
+    from app import quality as web_quality
+
+    from dream_ai import quality as local_quality
+
+    assert local_quality._DEEP_WORDS == web_quality._DEEP_WORDS
+    assert local_quality._STRONG_DEEP == web_quality._STRONG_DEEP
+    assert local_quality._LIGHT_MAX_CHARS == web_quality._LIGHT_MAX_CHARS
+    assert local_quality._DEEP_MIN_CHARS == web_quality._DEEP_MIN_CHARS
+
+
+def test_quality_tiers_agree():
+    from app import quality as web_quality
+
+    from dream_ai import quality as local_quality
+
+    texts = (
+        "你好",
+        "请详细说明性能与对比方面的取舍",
+        "论证与证明的实现方式",
+        "```\nprint(1)\n```",
+        "为什么架构和原理不同？",
+    )
+    for text in texts:
+        assert local_quality.classify_tier(text) == web_quality.classify_tier(text), text
+
+
 def test_language_and_repeat_rules_agree():
     texts = ("你好 world", "hello world", "", "中文中文")
     for text in texts:
