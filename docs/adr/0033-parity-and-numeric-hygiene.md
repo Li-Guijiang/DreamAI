@@ -57,6 +57,11 @@ The link reader caps its extracted fragment list at 20,000 items and the
 document title at 200 characters while parsing, rather than collecting an
 unbounded list from a 2 MB page and trimming only at the end.
 
+A silent cap is still a surprise: `check_settings()` now emits a warning when
+the tier map reaches 64 entries or the price overrides exceed 256, so an
+operator sees that later entries were discarded. Console and motion speed
+settings use the same NaN-safe fallback as the environment parser.
+
 ## Consequences
 
 - A question gets the same answer shape on the web and in the CLI.
