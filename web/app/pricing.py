@@ -134,7 +134,7 @@ def invalid_price_overrides(raw: str) -> list[str]:
     so it cannot bloat a log line.
     """
     bad: list[str] = []
-    for item in (raw or "").split(";"):
+    for item in (raw if isinstance(raw, str) else "").split(";"):
         item = item.strip()
         if not item:
             continue
