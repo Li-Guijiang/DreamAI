@@ -16,6 +16,13 @@
   model lengths.
 - A search response that exceeds its size limit now reports that precise
   reason instead of claiming the network is unavailable.
+- Persistent JSON files refuse non-finite values, keeping the last valid
+  snapshot when a write would produce invalid JSON. SSE frames replace such
+  values with `null` so every event is strict JSON.
+- Cost formatting on both surfaces shows `unknown` for non-finite or negative
+  totals instead of `$nan`. Local usage totals reject non-finite token counts.
+- The link reader caps extracted fragments and titles during parsing; the
+  model-per-tier mapping and price overrides have entry limits.
 
 ### Desktop and browser boundaries
 
