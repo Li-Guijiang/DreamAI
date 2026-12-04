@@ -1,0 +1,54 @@
+# 0033 — Parity and numeric hygiene
+
+- **Status:** Accepted
+- **Date:** 2026-12-04
+
+## Context
+
+Two classes of defect remained after the earlier boundary rounds.
+
+1. The CLI and the web service keep separate copies of the question-classification
+   rules so either can be installed alone. Keyword lists had drifted: the web
+   service recognised `启动不了`, `500` and `怎么做`, while the CLI did not.
+   The same question therefore received a different answer shape depending on
+   the surface. The deep-tier word list had drifted in the same way.
+2. Numeric values arriving from timers, providers and configuration were not
+   always checked before entering counters. `int(nan)` and `int(inf)` raise;
+   `inf` stored as a cost or an admission-wait maximum made the usage snapshot
+   non-serialisable. Validation error details and price overrides assumed a
+   fixed shape and raised on a malformed one.
+
+A third, smaller defect: the search tool's own "response too large" error was
+raised inside a `try` whose `except Exception` rewrote it as a network outage.
+
+## Decision 1 — One shared contract, enforced by parity tests
+
+Keyword lists and thresholds are aligned in both copies. A single parity test
+now compares intent classification, intent prompts, quality word lists and
+thresholds, plus language and repeat rules, across a table of representative
+questions. A future edit to one copy that forgets the other fails CI.
+
+## Decision 2 — Validate at the counter boundary
+
+`UsageStats` gained small typed accessors: `_count()` for token counts,
+`_money()` for costs and `_duration()` for timing samples. Each rejects bools,
+non-numbers, NaN, Infinity and negatives. A bad sample is ignored rather than
+aborting a finished turn; when a cost cannot be trusted the snapshot is marked
+`costKnown: false` instead of showing an authoritative-looking infinity.
+
+`validation_reason()` now tolerates a non-dict detail, a non-string `type` and
+a non-string `msg`. Price parsing accepts a non-string raw value as empty and
+caps the number of override entries at 256.
+
+## Decision 3 — Preserve our own errors
+
+`WebSearchTool._fetch()` re-raises `ToolError` before its broad transport handler.
+A size limit failure keeps its precise message; only genuine network or decode
+failures are described as unavailable.
+
+## Consequences
+
+- A question gets the same answer shape on the web and in the CLI.
+- A broken timer or provider cannot make the usage endpoint non-serialisable.
+- Malformed validation details and price configuration degrade to fallbacks.
+- Tool errors say what actually happened.
