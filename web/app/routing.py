@@ -33,7 +33,12 @@ def parse_tier_map(raw: str) -> dict[str, str]:
             continue
         tier, model = item.split("=", 1)
         tier, model = tier.strip().lower(), model.strip()
-        if tier and model and len(tier) <= MAX_TIER_KEY_CHARS and len(model) <= MAX_TIER_MODEL_CHARS:
+        if (
+            tier
+            and model
+            and len(tier) <= MAX_TIER_KEY_CHARS
+            and len(model) <= MAX_TIER_MODEL_CHARS
+        ):
             mapping[tier] = model
     return mapping
 
