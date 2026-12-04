@@ -54,6 +54,29 @@ _MAP_FIELDS = (
 )
 
 
+def _count(value: object) -> int:
+    """A token count is a non-negative integer; a bad value counts as zero.
+
+    ``int(nan)`` and ``int(inf)`` raise, and a provider proxy is free to emit
+    either. The local session accounting already treats both as zero; the
+    endpoint must do the same rather than abort a finished turn.
+    """
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return 0
+    if not math.isfinite(value):
+        return 0
+    return max(0, int(value))
+
+
+def _money(value: object) -> float | None:
+    """A cost is a finite, non-negative number of dollars."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    if not math.isfinite(value) or value < 0:
+        return None
+    return float(value)
+
+
 def _duration(value: object) -> float | None:
     """A timing sample must be a finite, non-negative number of seconds.
 
@@ -305,9 +328,9 @@ class UsageStats:
         ``cached`` is the part of ``prompt_tokens`` the prompt cache served; it is
         counted inside the prompt total, never on top of it.
         """
-        prompt_tokens = max(0, int(prompt_tokens or 0))
-        completion_tokens = max(0, int(completion_tokens or 0))
-        cached = min(max(0, int(cached or 0)), prompt_tokens)
+        prompt_tokens = _count(prompt_tokens)
+        completion_tokens = _count(completion_tokens)
+        cached = min(_count(cached), prompt_tokens)
         self.prompt_tokens += prompt_tokens
         self.completion_tokens += completion_tokens
         self.cached_tokens += cached
@@ -315,13 +338,14 @@ class UsageStats:
         slot["promptTokens"] += prompt_tokens
         slot["completionTokens"] += completion_tokens
         slot["cachedTokens"] += cached
-        if cost is None:
-            # The model has no price here, so its share stays at zero; the
-            # per-model table still shows the tokens that were spent.
+        amount = _money(cost)
+        if amount is None:
+            # No price, or a broken price: the total stays finite and is marked
+            # incomplete rather than showing an authoritative-looking inf.
             self.known_cost = False
         else:
-            self.cost_usd += float(cost)
-            slot["costUsd"] += float(cost)
+            self.cost_usd += amount
+            slot["costUsd"] += amount
 
     def export_counters(self) -> dict:
         """Aggregate counters only, ready for ``state_store.save_snapshot``.
