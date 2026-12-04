@@ -228,6 +228,21 @@ def test_a_clean_run_says_so():
     assert format_checks([]) == "config checks: clean"
 
 
+def test_a_truncated_tier_map_is_reported():
+    from app.routing import MAX_TIER_ENTRIES
+
+    mapping = {f"tier{i}": f"model{i}" for i in range(MAX_TIER_ENTRIES)}
+    codes = [check.code for check in check_settings(settings_with(model_by_tier=mapping))]
+
+    assert "tier_map_truncated" in codes
+
+
+def test_a_normal_tier_map_is_quiet():
+    codes = [check.code for check in check_settings(settings_with(model_by_tier={"deep": "m"}))]
+
+    assert "tier_map_truncated" not in codes
+
+
 def test_every_finding_is_serialisable():
     checks = check_settings(settings_with(fallback_model="m", system_prompt=""))
 
