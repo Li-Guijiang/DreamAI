@@ -316,6 +316,8 @@ DREAMAI_USAGE_STATE=/var/lib/dreamai/usage.json
    | `fallback_partial` | 备用上游只配了部分字段 | 补全 base URL、Key、模型三者，或全部留空 |
    | `cooldown_shorter_than_timeout` | 熔断冷却远短于一次读超时 | 调大 `DREAMAI_BREAKER_COOLDOWN` |
    | `daily_below_window` | 日限额低于单窗口限额 | 确认这是有意为之，否则调大 `DREAMAI_DAILY_LIMIT` |
+   | `tier_map_truncated` | 分层映射达到 64 条上限 | 精简 `DREAMAI_MODEL_BY_TIER`；后面的条目已被忽略 |
+   | `price_overrides_truncated` | 价格覆盖达到 256 条上限 | 精简 `DREAMAI_PRICE_OVERRIDES`；后面的修正已被忽略 |
    | `system_prompt_empty` | 身份与安全规则为空 | 立即恢复 `DREAMAI_SYSTEM_PROMPT` |
    | `price_overrides_invalid` | 价格修正条目被忽略 | 按 `模型=输入,输出[,缓存]` 格式修正 |
    | `price_table_inconsistent` | 价格表内部矛盾 | 见下方第 5 点 |
