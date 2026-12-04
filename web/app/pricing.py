@@ -91,10 +91,17 @@ def format_cost(total: float | None) -> str:
     return f"${total:.2f}"
 
 
+#: An operator overrides a handful of models. A runaway environment value
+#: would otherwise mutate the shared price tables with thousands of entries.
+MAX_PRICE_ENTRIES = 256
+
+
 def _entries(raw: str) -> list[tuple[str, list[str]]]:
     """Split ``model=a,b[,c];model2=…`` into ``(model, fields)`` without judging."""
     entries: list[tuple[str, list[str]]] = []
-    for item in (raw or "").split(";"):
+    for item in (raw if isinstance(raw, str) else "").split(";"):
+        if len(entries) >= MAX_PRICE_ENTRIES:
+            break
         item = item.strip()
         if not item or "=" not in item:
             continue
