@@ -54,6 +54,19 @@ _MAP_FIELDS = (
 )
 
 
+def _duration(value: object) -> float | None:
+    """A timing sample must be a finite, non-negative number of seconds.
+
+    A NaN or Infinity from a broken timer would poison a running total and make
+    the snapshot non-serialisable; a negative clock delta is not a duration.
+    """
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    if not math.isfinite(value) or value < 0:
+        return None
+    return float(value)
+
+
 def _finite(value: object) -> bool:
     """A counter is a non-negative finite number; bool and nan are not."""
     return (
@@ -212,10 +225,11 @@ class UsageStats:
         if failed:
             self.failures += 1
             slot["failures"] += 1
-        if ttft > 0:
-            self._ttft_total += float(ttft)
+        sample = _duration(ttft)
+        if sample is not None and sample > 0:
+            self._ttft_total += sample
             self._ttft_count += 1
-            self._ttft_max = max(self._ttft_max, float(ttft))
+            self._ttft_max = max(self._ttft_max, sample)
 
     def record_local(self, tier: str = "") -> None:
         """Count a turn answered without calling a model."""
@@ -238,9 +252,12 @@ class UsageStats:
 
     def record_admission_wait(self, seconds: float) -> None:
         """How long a request waited for a concurrency slot."""
-        self._admission_wait_total += seconds
+        sample = _duration(seconds)
+        if sample is None:
+            return
+        self._admission_wait_total += sample
         self._admission_wait_count += 1
-        self._admission_wait_max = max(self._admission_wait_max, seconds)
+        self._admission_wait_max = max(self._admission_wait_max, sample)
 
     def record_admission_timeout(self) -> None:
         """A request that gave up before it ever reached the provider."""
