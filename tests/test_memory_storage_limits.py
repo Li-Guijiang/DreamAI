@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from dream_ai.memory.storage import MAX_MEMORY_FILE_BYTES, read_json, write_json_atomic
@@ -43,4 +44,21 @@ def test_a_failed_write_does_not_leave_a_temporary_file(tmp_path: Path):
     else:
         raise AssertionError("an unserialisable payload must fail")
 
+    assert not (tmp_path / "session.json.tmp").exists()
+
+
+def test_non_finite_values_never_write_an_invalid_json_file(tmp_path):
+    path = tmp_path / "session.json"
+    write_json_atomic(path, {"ok": [1, 2]})
+
+    for bad in (float("nan"), float("inf"), float("-inf")):
+        try:
+            write_json_atomic(path, {"bad": bad})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-finite values must be refused")
+
+    # The last good snapshot survived every failed write.
+    assert json.loads(path.read_text(encoding="utf-8")) == {"ok": [1, 2]}
     assert not (tmp_path / "session.json.tmp").exists()
