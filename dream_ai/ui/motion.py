@@ -124,7 +124,9 @@ class Console:
     color: bool = field(init=False)
 
     def __post_init__(self) -> None:
-        self.speed = max(0.25, min(4.0, float(self.speed)))
+        value = float(self.speed)
+        # Same rule as MotionSettings: NaN must fall back, not become the cap.
+        self.speed = max(0.25, min(4.0, value if math.isfinite(value) else 1.0))
         self._prepare_stream()
         self.animate = supports_animation(self.stream, self.enabled) and not os.getenv("NO_COLOR")
         self.color = self.animate
