@@ -46,6 +46,17 @@ caps the number of override entries at 256.
 A size limit failure keeps its precise message; only genuine network or decode
 failures are described as unavailable.
 
+## Decision 4 — Bound JSON writes and reader extraction
+
+Persistent writes (session memory, preferences and both owner dossiers) use
+`allow_nan=False`. If a value cannot be represented as valid JSON, the write
+fails and the previous good file stays intact; a corrupt file can no longer
+silently drop every saved turn on the next start.
+
+The link reader caps its extracted fragment list at 20,000 items and the
+document title at 200 characters while parsing, rather than collecting an
+unbounded list from a 2 MB page and trimming only at the end.
+
 ## Consequences
 
 - A question gets the same answer shape on the web and in the CLI.
