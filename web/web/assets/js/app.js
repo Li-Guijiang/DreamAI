@@ -957,8 +957,11 @@
     const days = state.usage.days || (state.usage.days = {});
     const day = days[key] || { requests: 0, tokens: 0, chars: 0, models: {} };
     day.requests += 1;
-    day.chars += Number(chars) || 0;
-    const tokens = Number(usage?.total_tokens || 0);
+    const rawChars = Number(chars);
+    day.chars += Number.isFinite(rawChars) && rawChars > 0 ? rawChars : 0;
+    const rawTokens = Number(usage?.total_tokens || 0);
+    // A broken upstream count must not turn every later total into Infinity.
+    const tokens = Number.isFinite(rawTokens) && rawTokens > 0 ? rawTokens : 0;
     if (tokens) day.tokens += tokens;
     const label = modelLabel(model, state.settings.provider) || model || "未知";
     day.models[label] = (day.models[label] || 0) + 1;
