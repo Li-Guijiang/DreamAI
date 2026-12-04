@@ -15,17 +15,25 @@ to the site setting.
 
 from __future__ import annotations
 
+#: A site has a handful of tiers. An unbounded environment value would put
+#: thousands of entries into the startup log and every health response.
+MAX_TIER_ENTRIES = 64
+MAX_TIER_KEY_CHARS = 32
+MAX_TIER_MODEL_CHARS = 128
+
 
 def parse_tier_map(raw: str) -> dict[str, str]:
     """Parse ``light=a,deep=b`` into a dict; ignore empty or malformed pairs."""
     mapping: dict[str, str] = {}
     for item in (raw or "").split(","):
+        if len(mapping) >= MAX_TIER_ENTRIES:
+            break
         item = item.strip()
         if not item or "=" not in item:
             continue
         tier, model = item.split("=", 1)
         tier, model = tier.strip().lower(), model.strip()
-        if tier and model:
+        if tier and model and len(tier) <= MAX_TIER_KEY_CHARS and len(model) <= MAX_TIER_MODEL_CHARS:
             mapping[tier] = model
     return mapping
 
