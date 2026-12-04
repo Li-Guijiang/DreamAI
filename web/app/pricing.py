@@ -82,7 +82,8 @@ def estimate_cost(
 
 def format_cost(total: float | None) -> str:
     """Human form: fractions of a cent are unreadable at full precision."""
-    if total is None:
+    if total is None or not math.isfinite(total) or total < 0:
+        # A broken price must not print "$nan" or "$-1.00" in the chat bubble.
         return "unknown"
     if total == 0:
         return "free"
