@@ -107,6 +107,19 @@ def test_first_token_time_averages_over_the_turns_that_had_one():
     assert stats.snapshot()["ttftSamples"] == 2
 
 
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), "nan", None, -5])
+def test_bad_token_counts_and_costs_do_not_break_a_turn(bad):
+    stats = UsageStats()
+    stats.record_usage("m", bad, 10, cost=bad)
+
+    snapshot = stats.snapshot()
+    assert snapshot["promptTokens"] == 0
+    assert snapshot["completionTokens"] == 10
+    assert snapshot["costUsd"] == 0.0
+    assert snapshot["costKnown"] is False
+    json.dumps(snapshot, allow_nan=False)
+
+
 @pytest.mark.parametrize("bad", [float("nan"), float("inf"), -1.0, None, "x"])
 def test_non_finite_timing_samples_are_ignored(bad):
     stats = UsageStats()
