@@ -237,6 +237,15 @@ def test_a_truncated_tier_map_is_reported():
     assert "tier_map_truncated" in codes
 
 
+def test_truncated_price_overrides_are_reported():
+    from app.pricing import MAX_PRICE_ENTRIES
+
+    raw = ";".join(f"m{i}=1,2" for i in range(MAX_PRICE_ENTRIES + 1))
+    codes = [check.code for check in check_settings(settings_with(price_overrides=raw))]
+
+    assert "price_overrides_truncated" in codes
+
+
 def test_a_normal_tier_map_is_quiet():
     codes = [check.code for check in check_settings(settings_with(model_by_tier={"deep": "m"}))]
 
