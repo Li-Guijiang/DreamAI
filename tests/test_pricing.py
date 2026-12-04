@@ -100,3 +100,18 @@ def test_non_finite_prices_are_refused():
 
 def test_negative_cached_counts_are_clamped():
     assert estimate_cost("gpt-4o", 1_000_000, 0, cached=-5) == 2.5
+
+
+def test_a_non_string_override_is_ignored():
+    from app.pricing import parse_price_overrides
+
+    assert parse_price_overrides(123) == {}
+    assert parse_price_overrides(None) == {}
+
+
+def test_an_oversized_override_list_is_bounded():
+    from app.pricing import MAX_PRICE_ENTRIES, parse_price_overrides
+
+    raw = ";".join(f"m{i}=1,2" for i in range(MAX_PRICE_ENTRIES + 10))
+
+    assert len(parse_price_overrides(raw)) == MAX_PRICE_ENTRIES
