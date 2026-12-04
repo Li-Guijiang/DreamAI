@@ -52,8 +52,8 @@ python web/tools/check_env_docs.py
 | `DREAMAI_BYOK_KEY_URL` | DeepSeek 控制台地址 | 申请自带密钥的引导链接 | 必须为 HTTP(S) URL |
 | `DREAMAI_BYOK_LABEL` | `DeepSeek` | 自带密钥档的展示名称 | 仅用于界面显示 |
 | `DREAMAI_BYOK_MODELS` | 内置两项 | 自带密钥档可选模型列表 | JSON 数组，每项含 `id` / `label`；模型 id 不得含空白 |
-| `DREAMAI_MODEL_BY_TIER` | 空 | 难度档位到模型的映射 | 形如 `simple=模型,medium=模型,complex=模型`；未知档位会告警 |
-| `DREAMAI_PRICE_OVERRIDES` | 空 | 覆盖内置价格表 | JSON 对象，每项为正数价格；非有限数会被拒绝 |
+| `DREAMAI_MODEL_BY_TIER` | 空 | 难度档位到模型的映射 | 形如 `light=模型,deep=模型`；档位为 `light` / `standard` / `deep`，可用 `default=` 兜底；最多 64 条，未知模型名会告警 |
+| `DREAMAI_PRICE_OVERRIDES` | 空 | 覆盖内置价格表 | 形如 `模型=输入价,输出价[,缓存输入价]`，多项用分号分隔；价格单位为美元/百万 token；最多 256 条，非有限数会被拒绝 |
 
 ## 4. 备用上游与传输
 
