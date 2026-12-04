@@ -22,7 +22,10 @@
 - Cost formatting on both surfaces shows `unknown` for non-finite or negative
   totals instead of `$nan`. Local usage totals reject non-finite token counts.
 - The link reader caps extracted fragments and titles during parsing; the
-  model-per-tier mapping and price overrides have entry limits.
+  model-per-tier mapping and price overrides have entry limits, and startup
+  now warns when either cap is reached.
+- Console and motion settings fall back to the default speed for NaN and
+  Infinity instead of silently using the 4.0 upper bound.
 
 ### Desktop and browser boundaries
 
