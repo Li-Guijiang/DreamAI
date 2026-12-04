@@ -50,6 +50,11 @@ def test_an_unknown_error_still_has_a_readable_fallback():
     assert validation_reason({}) == "字段不合法"
 
 
+@pytest.mark.parametrize("error", [None, "x", {"type": None}, {"type": ["a"]}, {"msg": 123}])
+def test_a_malformed_validation_error_still_has_a_fallback(error):
+    assert validation_reason(error) == "字段不合法"
+
+
 def test_an_unmapped_english_message_is_not_shown_to_a_chinese_reader():
     error = {"type": "date_parsing", "msg": "Input should be a valid date"}
 
