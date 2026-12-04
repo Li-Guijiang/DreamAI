@@ -70,7 +70,12 @@ documentation now matches the parsers.
 
 ## Consequences
 
-- A question gets the same answer shape on the web and in the CLI.
-- A broken timer or provider cannot make the usage endpoint non-serialisable.
-- Malformed validation details and price configuration degrade to fallbacks.
-- Tool errors say what actually happened.
+- A question gets the same answer shape on the web and in the CLI, and a price
+  correction is formatted the same way on both surfaces.
+- A broken timer or provider cannot make the usage endpoint non-serialisable,
+  and a failed write keeps the last valid JSON file.
+- Malformed validation details and price configuration degrade to fallbacks;
+  a capped tier map or price table is reported at startup rather than silently
+  discarding entries.
+- Tool errors say what actually happened, and a 2 MB page cannot grow the
+  reader's fragment list without bound.
