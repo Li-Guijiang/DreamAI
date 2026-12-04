@@ -150,10 +150,16 @@ def validation_reason(error: dict) -> str:
     it when it is already Chinese; otherwise fall back to a stable phrase so a
     visitor never sees a raw parser message in a Chinese interface.
     """
-    hint = VALIDATION_HINTS.get(error.get("type", ""))
+    if not isinstance(error, dict):
+        return "字段不合法"
+    kind = error.get("type", "")
+    hint = VALIDATION_HINTS.get(kind) if isinstance(kind, str) else None
     if hint:
         return hint
-    raw = (error.get("msg") or "").strip().removeprefix("Value error, ")
+    message = error.get("msg")
+    if not isinstance(message, str):
+        return "字段不合法"
+    raw = message.strip().removeprefix("Value error, ")
     if raw and any("\u4e00" <= char <= "\u9fff" for char in raw):
         return raw
     return "字段不合法"
