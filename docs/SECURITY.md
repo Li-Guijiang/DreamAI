@@ -78,6 +78,18 @@ and writes at 1,000,000 characters. Tool arguments named `name` or `confirmed`
 are dropped before the call, so model output cannot select a different tool or
 approve its own state change.
 
+## Numeric and shape boundaries
+
+Upstream token counts, costs and timing samples are validated before they enter
+the usage counters. Non-finite values are ignored or marked incomplete rather
+than aborting a turn; SSE frames replace them with `null` so every frame is
+strict JSON. Persisted files are written with `allow_nan=False`, keeping the
+last valid snapshot when a write would produce invalid JSON.
+
+Model-per-tier and price-override configuration are capped at 64 and 256
+entries respectively, preventing a malformed environment value from widening
+the routing or billing surface.
+
 ## Data location
 
 | Data | Where |
