@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -104,6 +105,21 @@ def test_first_token_time_averages_over_the_turns_that_had_one():
     assert stats.avg_ttft() == pytest.approx(0.6)
     assert stats.snapshot()["avgTtft"] == pytest.approx(0.6)
     assert stats.snapshot()["ttftSamples"] == 2
+
+
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), -1.0, None, "x"])
+def test_non_finite_timing_samples_are_ignored(bad):
+    stats = UsageStats()
+    stats.record_turn("m", ttft=bad)
+    stats.record_admission_wait(bad)
+
+    snapshot = stats.snapshot()
+    assert snapshot["ttftSamples"] == 0
+    assert snapshot["admissionWaitSamples"] == 0
+    assert snapshot["ttftMax"] == 0.0
+    assert snapshot["admissionWaitMax"] == 0.0
+    # The health endpoint serialises with allow_nan=False.
+    json.dumps(snapshot, allow_nan=False)
 
 
 def test_a_cache_hit_does_not_pull_the_average_down():
