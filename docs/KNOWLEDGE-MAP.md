@@ -1145,9 +1145,48 @@ clearTimeout 再重设。
 `temperature: NaN` 会让每个请求被服务端拒绝。加载时检查元素类型、给数值
 限幅、给列表条数设上限，比在使用点到处写 `?.` 更可靠。
 
+---
+
+## 29. 双实现必须靠测试锁定
+
+`dream_ai` 与 `web/app` 各自带一份意图识别和难度分层规则，为的是网页端
+可以脱离本地包单独部署。两份词表会悄悄漂移：网页端认识「启动不了」、
+「500」、「怎么做」，本地端不认识，同一个问题在两处得到不同回答结构。
+这类缺陷不报错、不崩溃，只有把两端输出并排比较才看得见。
+
+`tests/test_insight_parity.py` 与 `test_price_parity.py` 现在承担这件事：
+前者比对意图、提示词、深度词表、阈值、语言与重复判定；后者比对价格表、
+算术与金额格式化。新增任何一份词表的关键字，都必须在两处同步，否则
+测试失败。
+
+### 29.1 数值进入计数器前要过三道门
+
+计时器、provider、配置都可能送来 NaN、Infinity 或负数。`int(nan)` 会抛
+`ValueError`，`int(inf)` 抛 `OverflowError`；写进总成本则让整个用量快照
+无法用严格 JSON 序列化。
+
+`UsageStats` 现在用 `_count()`、`_money()`、`_duration()` 三个小函数在
+入口处拦住它们：坏样本忽略，坏成本把总额标记为不完整，而不是显示一个
+看起来很权威的 `inf`。同样的判断也用于 SSE 事件载荷——`sse()` 递归把
+非有限值换成 `null`，保证每一帧都是合法 JSON。
+
+### 29.2 写文件与写响应都怕 NaN
+
+`json.dumps` 默认允许 NaN/Infinity，写出来的文件严格模式下读不回来，
+一条坏偏好就能让下次启动丢掉全部记忆。持久化写入统一加
+`allow_nan=False`：宁可这次写失败并保留上一份有效快照，也不写坏文件。
+
+### 29.3 自己的错误别被自己的 except 改写
+
+`web_search` 在 `try` 内主动抛「响应过大」，又被同一个 `except Exception`
+改写成「网络不可用」。用户看到的提示与真实原因不符。捕获宽泛异常前，
+先 `except ToolError: raise` 放过自己的错误。
+
 动手验证：
 
 ```bash
+python -m pytest tests/test_insight_parity.py tests/test_price_parity.py -v
+python -m pytest tests/test_stats.py tests/test_sse_json_safe.py -v
 python -m pytest tests/test_snapshot_status.py tests/test_snapshot_publishing.py -v
 python -m pytest tests/test_cache_prune.py tests/test_cache_key_context.py -v
 node desktop/test/local-tools.test.js
