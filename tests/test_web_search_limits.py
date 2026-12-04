@@ -40,8 +40,10 @@ def test_an_oversized_response_is_rejected(tool, monkeypatch):
         web_search.urllib.request, "urlopen", lambda *args, **kwargs: FakeResponse()
     )
 
-    with pytest.raises(ToolError, match="too large"):
+    with pytest.raises(ToolError) as caught:
         tool.run("hello")
+    # The precise size failure must not be rewritten as a network outage.
+    assert str(caught.value) == "Search response was too large to use."
 
 
 def test_a_normal_response_is_formatted(tool, monkeypatch):
