@@ -42,6 +42,9 @@ def test_formatting_hides_noise():
     assert format_cost(0.0) == "free"
     assert format_cost(0.0012) == "$0.0012"
     assert format_cost(1.5) == "$1.50"
+    assert format_cost(float("nan")) == "unknown"
+    assert format_cost(float("inf")) == "unknown"
+    assert format_cost(-1.0) == "unknown"
 
 
 def test_a_cached_prompt_is_billed_at_the_cached_price():
