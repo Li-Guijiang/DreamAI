@@ -113,6 +113,13 @@ def test_motion_settings_fall_back_for_non_finite_speed(speed):
     assert settings.enabled is True
 
 
+@pytest.mark.parametrize("speed", [float("nan"), float("inf"), float("-inf")])
+def test_console_falls_back_for_non_finite_speed(speed):
+    console = motion_module.Console(enabled=False, speed=speed, stream=io.StringIO())
+
+    assert console.speed == pytest.approx(1.0)
+
+
 def test_a_finite_motion_speed_is_still_clamped():
     assert motion_module.MotionSettings.from_values(True, 0.1).speed == pytest.approx(0.25)
     assert motion_module.MotionSettings.from_values(True, 2).speed == pytest.approx(2.0)
