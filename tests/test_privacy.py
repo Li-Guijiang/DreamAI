@@ -27,6 +27,24 @@ def test_empty_input_is_safe():
     assert leaks_contact("") is False
 
 
+def test_a_longer_number_is_neither_partly_masked_nor_flagged():
+    # Without digit boundaries the first 11 digits matched, leaving the tail
+    # visible while leaks_contact() still insisted the answer was unsafe.
+    text = "订单号 13800138000123"
+
+    masked = mask_contacts(text)
+
+    assert masked == text
+    assert not leaks_contact(masked)
+
+
+def test_a_real_phone_inside_punctuation_is_still_masked():
+    masked = mask_contacts("电话：13800138000。")
+
+    assert "13800138000" not in masked
+    assert not leaks_contact(masked)
+
+
 def test_clause_forbids_partial_disclosure():
     clause = privacy_clause()
 
