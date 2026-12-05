@@ -213,6 +213,39 @@ def test_control_characters_are_folded_into_spaces():
     assert "intent=a b" in line
 
 
+def test_breaker_stats_cannot_forge_extra_log_lines():
+    from app.telemetry import format_breaker_log, format_recovery_log
+
+    fake = {
+        "state": "open\nevil",
+        "failures": "1\nchat forged",
+        "openings": 2,
+        "cooldown": "30\n",
+    }
+
+    for line in (format_breaker_log(fake), format_recovery_log(fake)):
+        # Control characters are folded to spaces, never emitted as newlines.
+        assert "\n" not in line
+        assert "chat forged" not in line
+
+
+def test_non_finite_timings_are_shown_as_unavailable():
+    line = format_turn_log(
+        "id",
+        tier="deep",
+        intent="chat",
+        ttft=float("nan"),
+        total=float("inf"),
+        chars=10,
+        model="m",
+        cost=float("nan"),
+    )
+
+    assert "n/a" in line
+    assert "nan" not in line.lower()
+    assert "inf" not in line.lower()
+
+
 def test_the_recovery_line_is_short_and_says_it_closed():
     from app.telemetry import format_recovery_log
 
