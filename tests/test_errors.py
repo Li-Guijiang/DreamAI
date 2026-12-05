@@ -143,6 +143,16 @@ def test_too_early_says_a_second_attempt_usually_works():
     assert is_retryable(425)
 
 
+@pytest.mark.parametrize("bad", ["500", [], {}, float("nan"), True])
+def test_a_non_integer_status_does_not_break_the_error_payload(bad):
+    from app.errors import error_payload
+
+    payload = error_payload("x", status=bad)
+
+    assert payload["code"] == "upstream"
+    assert payload["retryable"] is False
+
+
 def test_too_early_keeps_our_sentence_over_the_providers():
     from app.errors import final_message
 
