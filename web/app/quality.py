@@ -207,13 +207,23 @@ def dedupe_sentences(text: str) -> str:
     """
     if not text:
         return text
-    parts = re.split(r"(?<=[。！？!?])\s*", text)
+    parts = re.split(r"(?<=[。！？!?])(\s*)", text)
     result: list[str] = []
-    for part in parts:
-        if part and result and part.strip() == result[-1].strip():
+    previous_sentence = ""
+    index = 0
+    while index < len(parts):
+        sentence = parts[index]
+        separator = parts[index + 1] if index + 1 < len(parts) else ""
+        index += 2
+        if not sentence:
             continue
-        result.append(part)
-    return "".join(result)
+        if sentence.strip() == previous_sentence:
+            # Drop the repeated sentence and the whitespace that introduced it.
+            continue
+        result.append(sentence + separator)
+        previous_sentence = sentence.strip()
+    # A trailing separator belongs to a sentence we may have just dropped.
+    return "".join(result).rstrip()
 
 
 def looks_empty(text: str) -> bool:
