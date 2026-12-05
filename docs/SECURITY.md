@@ -78,6 +78,18 @@ and writes at 1,000,000 characters. Tool arguments named `name` or `confirmed`
 are dropped before the call, so model output cannot select a different tool or
 approve its own state change.
 
+## Authentication and contact boundaries
+
+Owner token and cookie verification compare UTF-8 bytes, so any non-ASCII or
+malformed value returns `False` instead of raising. Phone masking and leak
+detection share one digit-bounded pattern; a longer number is left intact
+rather than partly redacted.
+
+Every dossier and preference list that reaches the model prompt is capped, and
+a persisted session restores at most 200 turns. Structured log fields fold
+control characters, so a value from a model or an upstream cannot forge a
+second log line.
+
 ## Numeric and shape boundaries
 
 Upstream token counts, costs and timing samples are validated before they enter
