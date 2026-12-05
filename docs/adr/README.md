@@ -45,3 +45,4 @@ New decisions should be added as numbered Markdown files, e.g.
 | [0031](./0031-lifecycle-and-malformed-state.md) | Lifecycle and malformed state |
 | [0032](./0032-desktop-and-browser-boundaries.md) | Desktop and browser boundaries |
 | [0033](./0033-parity-and-numeric-hygiene.md) | Parity and numeric hygiene |
+| [0034](./0034-auth-privacy-and-log-integrity.md) | Auth, privacy and log integrity |
