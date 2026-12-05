@@ -21,6 +21,7 @@
   load; a persisted session restores only the newest 200 turns.
 - Tool-call errors quote a bounded, single-line fragment of model output, and
   tool arguments parse as strict JSON.
+- README and the contributing guide now list the same checks CI runs.
 
 ### Parity and numeric hygiene
 
