@@ -74,7 +74,9 @@ def verify_cookie(value: str, now: int | None = None) -> bool:
         return False
     payload = str(expires)
     expected = hmac.new(secret.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256).hexdigest()
-    return hmac.compare_digest(expected, signature)
+    # The signature comes from the request and may be non-ASCII; compare bytes
+    # so a crafted cookie cannot raise out of the auth check.
+    return hmac.compare_digest(expected.encode("ascii"), signature.encode("utf-8"))
 
 
 def is_owner(request) -> bool:
