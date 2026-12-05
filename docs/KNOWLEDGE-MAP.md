@@ -1194,3 +1194,52 @@ node desktop/test/documents-filenames.test.js
 node desktop/test/agent-read.test.js
 node desktop/test/agent-log.test.js
 ```
+
+---
+
+## 30. 认证与隐私是字符串的边界
+
+前几节处理的是数值。这一节处理的是**攻击者可控的字符串**：登录令牌、
+cookie 签名、手机号、档案字段、日志字段。它们共同的问题是「看起来只是
+显示一下」，于是很少被当作输入校验。
+
+### 30.1 compare_digest 对非 ASCII 字符串会抛异常
+
+Python 的 `hmac.compare_digest(str, str)` 在两个值**等长且含非 ASCII**时
+抛 `TypeError`，长度不同时直接返回 False。访客输入 `【主人验证】中文令牌`
+就会命中异常分支，得到 500。正确做法是编码成 UTF-8 bytes 再比较。
+cookie 的签名校验同理——64 个中文字符恰好与真实签名等长，最危险。
+
+### 30.2 脱敏与安全门必须共享同一个判定
+
+手机号正则若没有数字边界，`138123456789` 的前 11 位会被打码，尾号留在
+屏幕上；同时 `leaks_contact()` 仍认为文本含手机号，回复被永久拒绝。
+两处必须用同一个 `(?<!\d)1[3-9]\d{9}(?!\d)`。一个规则两处实现，
+缺一次同步就出事。
+
+### 30.3 进入提示词的列表都要设上限
+
+档案的 `notes` 有上限，但 `interests` 和 `situation` 没有——1 MB 文件
+能塞进几万条短字符串，每条请求都要为它们付费。偏好记忆也有同样问题：
+单条 200 KB 的「偏好」会永久占用提示预算。写入和恢复两个方向都要裁剪。
+
+### 30.4 日志是固定格式文本，不是随便拼的字符串
+
+`format_breaker_log` 曾直接插值 dict 值，字段里的换行能伪造第二条
+`chat done`。所有动态字段都要过 `_field()`；计时数值非有限时显示 `n/a`，
+而不是 `nan`。工具调用错误里引用的模型输出也要截断并折叠空白。
+
+### 30.5 严格 JSON 的两侧
+
+`json.loads` 默认接受 `NaN` / `Infinity` token。用量快照若被改成含
+`NaN`，检查命令会报「valid」。`json.dumps` 默认允许写出这些 token，
+会让持久化文件在严格模式下读不回来。两侧都要显式设 strict。
+
+动手验证：
+
+```bash
+python -m pytest tests/test_owner_auth.py tests/test_privacy.py -v
+python -m pytest tests/test_web_contact_masking.py tests/test_telemetry.py -v
+python -m pytest tests/test_owner_profile_parity.py tests/test_preference_cap.py -v
+python -m pytest tests/test_memory_persistence.py tests/test_tools.py -v
+```
