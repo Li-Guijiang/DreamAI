@@ -263,6 +263,19 @@ def test_agent_runs_tool_calls_from_text(tmp_path: Path) -> None:
     assert "6" in output
 
 
+def test_a_malformed_tool_block_cannot_inject_newlines_into_the_error() -> None:
+    with pytest.raises(ToolError) as caught:
+        parse_tool_calls('<<TOOL {"name": "x" bad\nline}>>')
+
+    assert "\n" not in str(caught.value)
+    assert len(str(caught.value)) < 300
+
+
+def test_non_finite_tool_arguments_are_refused() -> None:
+    with pytest.raises(ToolError):
+        parse_tool_calls('<<TOOL {"name": "calc", "arguments": {"x": NaN}}>>')
+
+
 def test_provider_tools_schema_shape(tmp_path: Path) -> None:
     agent = _agent(_settings(tmp_path))
     schema = agent.provider_tools_schema()
