@@ -122,6 +122,7 @@ systemctl restart dreamai-web
 | 疑似提示注入 | `grep "possible injection"` |
 | 本地回答流量 | `grep "local reply"` |
 | 慢轮（首 token 超 2 秒） | `grep "chat done" \| grep -E "ttft=[2-9][0-9]*\."` |
+| 计时或计价异常 | `grep -E "ttft=n/a\|total=n/a\|cost=\$n/a"` |
 
 ## 5. 用户看到的文案 → 含义对照
 
