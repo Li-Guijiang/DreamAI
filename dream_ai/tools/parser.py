@@ -25,6 +25,20 @@ _BLOCK_PATTERN = re.compile(r"<<TOOL\s*(\{.*?\})\s*>>", re.DOTALL)
 #: the payload keeps a malformed model reply from being parsed into a huge
 #: object graph before the agent can reject it.
 MAX_TOOL_CALL_CHARS = 64 * 1024
+# A model can emit arbitrary text inside a malformed block. It is quoted back
+# in the error message, so keep it on one line and short enough to read.
+MAX_ERROR_RAW_CHARS = 160
+
+
+def _bad(message: str, raw: str) -> ToolError:
+    """An error that quotes a bounded, single-line fragment of model output."""
+    flat = " ".join((raw or "").split())
+    return ToolError(f"{message}: {flat[:MAX_ERROR_RAW_CHARS]}")
+
+
+def _reject_constant(value: str):
+    """json.loads hook: NaN and Infinity are not legitimate tool arguments."""
+    raise ValueError(f"non-finite JSON constant: {value}")
 
 
 @dataclass(frozen=True)
@@ -47,18 +61,18 @@ def parse_tool_calls(text: str) -> list[ToolCall]:
                 f"Tool call arguments exceed the {MAX_TOOL_CALL_CHARS}-character limit."
             )
         try:
-            data = json.loads(payload)
-        except json.JSONDecodeError as exc:
-            raise ToolError(f"Invalid tool-call JSON: {raw}") from exc
+            data = json.loads(payload, parse_constant=_reject_constant)
+        except ValueError as exc:
+            raise _bad("Invalid tool-call JSON", raw) from exc
         if not isinstance(data, dict):
-            raise ToolError(f"Tool call must be a JSON object: {raw}")
+            raise _bad("Tool call must be a JSON object", raw)
 
         name = data.get("name")
         arguments = data.get("arguments", {})
         if not isinstance(name, str) or not name.strip():
-            raise ToolError(f"Tool call missing a valid name: {raw}")
+            raise _bad("Tool call missing a valid name", raw)
         if not isinstance(arguments, dict):
-            raise ToolError(f"Tool arguments must be an object: {raw}")
+            raise _bad("Tool arguments must be an object", raw)
 
         calls.append(ToolCall(name=name.strip(), arguments=arguments, raw=raw))
     return calls
