@@ -1244,3 +1244,10 @@ python -m pytest tests/test_owner_profile_parity.py tests/test_preference_cap.py
 python -m pytest tests/test_memory_persistence.py tests/test_tools.py -v
 python -m pytest tests/test_preference_cap.py tests/test_snapshot_status.py -v
 ```
+
+### 30.6 文档里的 CI 命令会过期
+
+README 与 CONTRIBUTING 曾只列出 `pytest` 与两条 ruff 命令，
+而 CI 实际还跑桌面测试入口、九个静态守卫、下载清单检查与更宽的
+format 路径。贡献者照文档跑一遍全绿，提 PR 却挂在 CI 上。
+本地验证命令要与工作流同步，这是在 CI 里加了新步骤后最容易漏掉的一环。
