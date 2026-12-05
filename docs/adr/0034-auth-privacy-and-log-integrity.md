@@ -47,6 +47,21 @@ authentication and contact masking.
 - Keep the separator when dropping a repeated sentence, and lock the two
   `dedupe_sentences()` copies with a parity test.
 
+## Decision 2 — Bound what is restored and what is quoted
+
+- A single preference note is clipped to 1,200 characters on write and on
+  load. Without this, one oversized note was paid for on every future turn.
+- A persisted session restores only the newest 200 turns. An 8 MB file can
+  hold tens of thousands of short turns; the agent would fold the older ones
+  into a digest anyway.
+- Malformed tool-call errors quote at most 160 characters with whitespace
+  folded to one line. A model reply cannot inject newlines into the error.
+- Tool-call arguments parse as strict JSON, so `NaN` cannot reach a built-in
+  tool.
+
+The sentence deduplication fix was mirrored between both surfaces and locked
+with a parity test in the previous round's suite.
+
 ## Consequences
 
 - Visitor-supplied Unicode cannot turn an auth or error path into a 500.
