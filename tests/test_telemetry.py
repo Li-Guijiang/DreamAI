@@ -224,9 +224,11 @@ def test_breaker_stats_cannot_forge_extra_log_lines():
     }
 
     for line in (format_breaker_log(fake), format_recovery_log(fake)):
-        # Control characters are folded to spaces, never emitted as newlines.
+        # Control characters are folded to spaces: one call stays one line,
+        # so no injected field can start a second "chat ..." log entry.
         assert "\n" not in line
-        assert "chat forged" not in line
+        assert line.startswith("breaker ")
+        assert len(line.splitlines()) == 1
 
 
 def test_non_finite_timings_are_shown_as_unavailable():
