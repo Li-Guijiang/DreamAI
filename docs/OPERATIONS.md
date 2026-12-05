@@ -47,6 +47,11 @@ chat done id=req_1a2b3c4d tier=deep intent=error ttft=0.84s total=6.21s chars=81
 
 本地回答（身份问答、主人指令）也有自己的 id，日志行以 `local reply id=...` 开头。
 
+日志中的所有动态字段都经过换行折叠，一次调用只占一行；`ttft=n/a`、
+`total=n/a` 或 `cost=$n/a` 表示计时或计价数据异常，不是数字 0。
+出现 `state=open evil` 这类内容是字段里的控制字符被折叠后的结果，
+不应视为多出一条独立日志。
+
 ## 2. 常见故障与处置
 
 ### 2.1 熔断打开（`upstream=open`）
