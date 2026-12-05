@@ -75,3 +75,6 @@ with a parity test in the previous round's suite.
 - An oversized preference or a hand-edited session file cannot grow the
   prompt without bound; a malformed tool-call error stays on one line and
   `NaN` cannot reach a built-in tool.
+- `README.md` and `docs/CONTRIBUTING.md` now list the checks CI runs, including
+  the desktop test entry and the nine static guards, so a contributor can
+  reproduce a CI failure locally without reading the workflow file.
