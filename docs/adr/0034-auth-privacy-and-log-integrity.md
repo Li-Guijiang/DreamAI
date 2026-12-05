@@ -72,3 +72,6 @@ with a parity test in the previous round's suite.
 - Logs cannot be forged through a field value, and error payloads cannot be
   broken by a malformed status.
 - The sentence deduplication on both surfaces is covered and identical.
+- An oversized preference or a hand-edited session file cannot grow the
+  prompt without bound; a malformed tool-call error stays on one line and
+  `NaN` cannot reach a built-in tool.
