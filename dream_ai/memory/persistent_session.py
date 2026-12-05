@@ -14,6 +14,11 @@ from .base import Memory
 from .session_memory import InMemorySessionMemory
 from .storage import read_json, write_json_atomic
 
+# A hand-edited file within the 8 MB size limit can still hold tens of thousands
+# of short turns. Keep the restored history to the tail the agent would send
+# anyway; older turns are folded into a digest at request time.
+MAX_RESTORED_TURNS = 200
+
 
 def _is_demo_reply(message: dict[str, str]) -> bool:
     """True for an offline placeholder assistant reply that must not persist."""
@@ -64,7 +69,7 @@ class PersistentSessionMemory(Memory):
         messages = data.get("messages", [])
         if not isinstance(messages, list):
             return
-        for message in messages:
+        for message in messages[-MAX_RESTORED_TURNS:]:
             if not isinstance(message, dict):
                 continue
             role = message.get("role")
