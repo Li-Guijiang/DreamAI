@@ -45,13 +45,21 @@ def dedupe_sentences(text: str) -> str:
     """Drop sentences repeated back to back, a common small-model loop."""
     if not text:
         return text
-    parts = re.split(r"(?<=[。！？!?])\s*", text)
+    # Split off the whitespace too, so a repeated English sentence does not
+    # glue its neighbour to the previous one ("How are you?Fine.").
+    parts = re.split(r"(?<=[。！？!?])(\s*)", text)
     kept: list[str] = []
-    for part in parts:
-        if part and kept and part.strip() == kept[-1].strip():
+    previous = ""
+    index = 0
+    while index < len(parts):
+        sentence = parts[index]
+        separator = parts[index + 1] if index + 1 < len(parts) else ""
+        index += 2
+        if not sentence or sentence.strip() == previous:
             continue
-        kept.append(part)
-    return "".join(kept)
+        kept.append(sentence + separator)
+        previous = sentence.strip()
+    return "".join(kept).rstrip()
 
 
 def looks_empty(text: str) -> bool:
