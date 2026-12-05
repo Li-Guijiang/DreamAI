@@ -17,6 +17,10 @@
 - Usage snapshots parse as strict JSON; a `NaN` token is corrupt, not valid.
 - Sentence deduplication keeps the separator between English sentences, and
   the two implementations agree.
+- A single remembered preference is clipped to 1,200 characters on write and
+  load; a persisted session restores only the newest 200 turns.
+- Tool-call errors quote a bounded, single-line fragment of model output, and
+  tool arguments parse as strict JSON.
 
 ### Parity and numeric hygiene
 
