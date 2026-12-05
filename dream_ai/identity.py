@@ -201,7 +201,9 @@ def mask_contacts(text: str) -> str:
         masked = masked.replace(secret, REDACTED)
     # A model can invent a number or copy one from a stale conversation even
     # when the private dossier is absent. Mask the common contact shapes too.
-    masked = re.sub(r"1[3-9]\d{9}", REDACTED, masked)
+    # Digit boundaries prevent a longer number from being partly redacted,
+    # which would leave its tail visible and disagree with leaks_contact().
+    masked = re.sub(r"(?<!\d)1[3-9]\d{9}(?!\d)", REDACTED, masked)
     # The two character classes overlap on "." and "-", so an unbounded "+"
     # makes the engine retry from every position in a long non-email string.
     # Skipping text without "@" and using RFC-bounded quantifiers keeps the
@@ -220,7 +222,7 @@ def leaks_contact(text: str) -> bool:
     value = text or ""
     if any(secret and secret in value for secret in _private_strings()):
         return True
-    if re.search(r"1[3-9]\d{9}", value):
+    if re.search(r"(?<!\d)1[3-9]\d{9}(?!\d)", value):
         return True
     if "@" in value:
         return bool(
