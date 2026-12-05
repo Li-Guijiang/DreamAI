@@ -33,9 +33,22 @@ SNAPSHOT_VERSION = 1
 MAX_SNAPSHOT_BYTES = 8 * 1024 * 1024
 
 
+def _reject_constant(value: str):
+    """json.loads hook: NaN and Infinity are not legitimate counter values."""
+    raise ValueError(f"non-finite JSON constant: {value}")
+
+
 def _checksum(counters: dict[str, Any]) -> str:
     """Stable digest of the counters, independent of dict insertion order."""
-    payload = json.dumps(counters, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    # Match save_snapshot's strict writer: a counter that cannot be saved must
+    # not produce a checksum that makes an edited file look valid.
+    payload = json.dumps(
+        counters,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
+    )
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
@@ -64,7 +77,7 @@ def describe_snapshot(path: str | os.PathLike[str] | None) -> str:
     if load_snapshot(path) is not None:
         return "valid"
     try:
-        payload = json.loads(Path(path).read_bytes())
+        payload = json.loads(Path(path).read_bytes(), parse_constant=_reject_constant)
     except (OSError, ValueError):
         return "corrupt"
     if (
@@ -118,7 +131,9 @@ def load_snapshot(path: str | os.PathLike[str] | None) -> dict[str, Any] | None:
         raw = Path(path).read_bytes()
         if len(raw) > MAX_SNAPSHOT_BYTES:
             return None
-        payload = json.loads(raw)
+        # strict JSON: NaN/Infinity tokens are not valid JSON and must not
+        # survive far enough to be described as a valid snapshot.
+        payload = json.loads(raw, parse_constant=_reject_constant)
     except (OSError, ValueError):
         return None
     if not isinstance(payload, dict):
