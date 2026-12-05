@@ -92,9 +92,14 @@ class OwnerProfile:
             value = raw[item.name]
             if item.name in {"interests", "situation", "notes"}:
                 if isinstance(value, list):
-                    parts = [str(part).strip() for part in value if str(part).strip()]
-                    if item.name == "notes":
-                        parts = [part[:MAX_NOTE_CHARS] for part in parts][-MAX_NOTES:]
+                    # All three are rendered into the model prompt. A 1 MB file
+                    # can hold tens of thousands of short strings, so every list
+                    # gets the same item and character ceilings.
+                    parts = [
+                        str(part).strip()[:MAX_NOTE_CHARS]
+                        for part in value
+                        if str(part).strip()
+                    ][-MAX_NOTES:]
                     values[item.name] = parts
             elif item.name == "age":
                 # int(float("inf")) raises OverflowError, not ValueError, so
