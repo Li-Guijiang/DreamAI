@@ -13,6 +13,17 @@ by eye without reading the labels.
 
 from __future__ import annotations
 
+import math
+
+
+def _number(value: object, decimals: int = 2) -> str:
+    """A finite number in fixed form; a broken timer shows 'n/a'."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return "n/a"
+    if not math.isfinite(value):
+        return "n/a"
+    return f"{value:.{decimals}f}"
+
 
 def mask_ip(value: str) -> str:
     """Keep a client's network prefix; drop the host part.
@@ -66,31 +77,33 @@ def format_turn_log(
     return (
         f"chat {_field(outcome)} id={_field(request_id)} tier={_field(tier)} "
         f"intent={_field(intent)} "
-        f"ttft={ttft:.2f}s total={total:.2f}s chars={chars} model={_field(model)}"
+        f"ttft={_number(ttft)}s total={_number(total)}s "
+        f"chars={_field(chars)} model={_field(model)}"
         + (f" cache={_field(cache)}" if cache else "")
         # The cached share explains a cost that looks too low for the model;
         # without it the next reader suspects a bug in the price table.
-        + (f" cachedTokens={cached_tokens}" if cached_tokens else "")
+        + (f" cachedTokens={_field(cached_tokens)}" if cached_tokens else "")
         + (f" finish={_field(finish)}" if finish else "")
-        + (f" cost=${cost:.4f}" if cost is not None else "")
+        + (f" cost=${_number(cost, 4)}" if cost is not None else "")
         # Last, and only on failures: the status is what distinguishes a slow
         # upstream (408/504) from a bad key (401) in a grep of the log.
-        + (f" status={status}" if status is not None else "")
+        + (f" status={_field(status)}" if status is not None else "")
     )
 
 
 def format_breaker_log(stats: dict) -> str:
     """One line when the breaker opens: how bad, how often, and for how long."""
     return (
-        f"breaker open state={stats.get('state', 'open')} "
-        f"failures={stats.get('failures', 0)} openings={stats.get('openings', 0)} "
-        f"cooldown={stats.get('cooldown', 0)}s"
+        f"breaker open state={_field(stats.get('state', 'open'))} "
+        f"failures={_field(stats.get('failures', 0))} "
+        f"openings={_field(stats.get('openings', 0))} "
+        f"cooldown={_field(stats.get('cooldown', 0))}s"
     )
 
 
 def format_recovery_log(stats: dict) -> str:
     """One line when a half-open probe succeeds and the breaker closes again."""
     return (
-        f"breaker recovered state={stats.get('state', 'closed')} "
-        f"openings={stats.get('openings', 0)}"
+        f"breaker recovered state={_field(stats.get('state', 'closed'))} "
+        f"openings={_field(stats.get('openings', 0))}"
     )
