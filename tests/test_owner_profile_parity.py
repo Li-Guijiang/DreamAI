@@ -53,6 +53,15 @@ def test_an_oversized_profile_is_ignored_on_both_sides(monkeypatch, tmp_path):
     assert web_store.load_profile() is None
 
 
+def test_wechat_alone_is_rendered_on_both_surfaces():
+    local = local_store.OwnerProfile(wechat="wxid_only")
+    web = web_store.OwnerProfile(wechat="wxid_only")
+
+    for rendered in (local_store.render_profile(local), web_store.render_profile(web)):
+        assert "微信 wxid_only" in rendered
+    assert local_store.render_profile(local) == web_store.render_profile(web)
+
+
 def test_prompt_lists_are_capped_identically():
     raw = {
         "interests": [f"i{n}" for n in range(200)],
