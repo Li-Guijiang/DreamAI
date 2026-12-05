@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### Auth, privacy and log integrity
+
+- Non-ASCII owner tokens or cookie signatures now fail closed instead of
+  raising a 500. Both paths were untested before this round.
+- Phone masking and leak detection agree on digit boundaries: a 12-digit
+  number is no longer partly redacted with its tail left visible.
+- Every dossier list rendered into the prompt is capped, not just `notes`;
+  a standalone WeChat id is now shown on both surfaces.
+- Log fields fold control characters so one call writes one line, and broken
+  timers display `n/a` instead of `nan`/`inf`.
+- Non-integer upstream statuses are classified as generic upstream failures
+  instead of raising on set membership.
+- Usage snapshots parse as strict JSON; a `NaN` token is corrupt, not valid.
+- Sentence deduplication keeps the separator between English sentences, and
+  the two implementations agree.
+
 ### Parity and numeric hygiene
 
 - CLI intent and difficulty keywords were out of step with the web service;
