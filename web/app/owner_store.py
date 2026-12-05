@@ -69,9 +69,13 @@ class OwnerProfile:
             value = raw[item.name]
             if item.name in {"interests", "situation", "notes"}:
                 if isinstance(value, list):
-                    parts = [str(part).strip() for part in value if str(part).strip()]
-                    if item.name == "notes":
-                        parts = [part[:MAX_NOTE_CHARS] for part in parts][-MAX_NOTES:]
+                    # These lists are rendered into the model prompt; cap each
+                    # one the same way on both surfaces.
+                    parts = [
+                        str(part).strip()[:MAX_NOTE_CHARS]
+                        for part in value
+                        if str(part).strip()
+                    ][-MAX_NOTES:]
                     values[item.name] = parts
             elif item.name == "age":
                 # int(float("inf")) raises OverflowError, not ValueError, so
