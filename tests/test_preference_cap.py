@@ -8,6 +8,27 @@ from dream_ai.exceptions import DreamAIError
 from dream_ai.memory import PreferenceMemory
 
 
+def test_a_single_oversized_note_is_clipped():
+    memory = PreferenceMemory()
+    memory.remember("词 " * 5000)
+
+    notes = memory.list()
+    assert len(notes) == 1
+    assert len(notes[0]) == PreferenceMemory.MAX_NOTE_CHARS
+
+
+def test_an_oversized_note_loaded_from_disk_is_clipped(tmp_path):
+    path = tmp_path / "preferences.json"
+    path.write_text(
+        '{"preferences": ["' + ("词 " * 5000).strip() + '"]}',
+        encoding="utf-8",
+    )
+
+    memory = PreferenceMemory(path)
+
+    assert len(memory.list()[0]) == PreferenceMemory.MAX_NOTE_CHARS
+
+
 def test_notes_are_deduplicated():
     memory = PreferenceMemory()
     memory.remember("主用 VSCode")
