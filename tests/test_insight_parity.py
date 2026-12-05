@@ -10,6 +10,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "web"))
 
@@ -64,6 +66,33 @@ def test_quality_tiers_agree():
     )
     for text in texts:
         assert local_quality.classify_tier(text) == web_quality.classify_tier(text), text
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Hello world. How are you? Fine.",
+        "第一句。第一句。",
+        "A! A! B? B?",
+        "先部署。先部署。再验证。",
+    ],
+)
+def test_sentence_dedupe_agrees_and_keeps_spaces(text):
+    from app import quality as web_quality
+
+    from dream_ai import quality as local_quality
+
+    assert local_quality.dedupe_sentences(text) == web_quality.dedupe_sentences(text)
+
+
+def test_english_sentences_are_not_glued_together():
+    from app import quality as web_quality
+
+    from dream_ai import quality as local_quality
+
+    expected = "Hello world. How are you? Fine."
+    assert local_quality.dedupe_sentences(expected) == expected
+    assert web_quality.dedupe_sentences(expected) == expected
 
 
 def test_language_and_repeat_rules_agree():
