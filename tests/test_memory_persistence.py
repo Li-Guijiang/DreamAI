@@ -48,6 +48,29 @@ def test_persistent_session_restored_across_instances(tmp_path: Path) -> None:
     assert history[2]["content"] == "Hi there"
 
 
+def test_restore_keeps_only_the_newest_turns(tmp_path: Path) -> None:
+    from dream_ai.memory.persistent_session import MAX_RESTORED_TURNS
+
+    path = tmp_path / "session.json"
+    path.write_text(
+        json.dumps(
+            {
+                "messages": [
+                    {"role": "user", "content": f"question {index}"}
+                    for index in range(MAX_RESTORED_TURNS + 50)
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    restored = PersistentSessionMemory(file_path=path).messages()
+
+    assert len(restored) == MAX_RESTORED_TURNS
+    assert restored[0]["content"] == "question 50"
+    assert restored[-1]["content"] == f"question {MAX_RESTORED_TURNS + 49}"
+
+
 def test_clear_persists_empty_history(tmp_path: Path) -> None:
     memory = PersistentSessionMemory("sys", tmp_path / "session.json")
     memory.append("user", "Temporary")
