@@ -227,7 +227,11 @@ def render_profile(profile: OwnerProfile | None, *, include_contacts: bool = Tru
     if include_contacts:
         contacts = []
         if profile.phone:
-            contacts.append(f"手机/微信 {profile.phone}")
+            contacts.append(f"手机 {profile.phone}")
+        if profile.wechat:
+            # A dossier may hold a WeChat id without a phone number. Rendering
+            # it only in the phone branch silently dropped that contact.
+            contacts.append(f"微信 {profile.wechat}")
         if profile.qq:
             contacts.append(f"QQ {profile.qq}")
         if profile.email_qq:
