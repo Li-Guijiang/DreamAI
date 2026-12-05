@@ -43,7 +43,19 @@ def test_an_issued_cookie_round_trips():
     assert owner_auth.verify_cookie(cookie, now=1001 + owner_auth.MAX_AGE) is False
 
 
-@pytest.mark.parametrize("value", ["", "no-dot", "abc.def", "中文.签名", ".sig", "100."])
+@pytest.mark.parametrize(
+    "value",
+    [
+        "",
+        "no-dot",
+        "abc.def",
+        "中文.签名",
+        ".sig",
+        "100.",
+        "1000." + "签" * 64,  # same length as a real signature
+        "1000." + "🔑" * 64,
+    ],
+)
 def test_malformed_cookies_are_refused(value):
     assert owner_auth.verify_cookie(value, now=1000) is False
 
