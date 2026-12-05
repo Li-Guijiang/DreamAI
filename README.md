@@ -442,8 +442,14 @@ Run the same checks as CI before opening a pull request:
 ```bash
 pytest
 ruff check dream_ai tests examples web/app web/tools
-ruff format --check dream_ai tests examples
-for file in web/web/assets/js/*.js; do node --check "$file"; done
+ruff format --check dream_ai tests examples web/app web/tools
+for file in web/web/assets/js/*.js web/web/sw.js; do node --check "$file"; done
+node desktop/test/ci.js
+python web/tools/make_downloads.py --check
+for tool in check_assets check_site check_env_docs check_docs_index \
+            check_meta check_versions check_dom_refs check_sitemap check_copy; do
+  python "web/tools/$tool.py" || exit 1
+done
 ```
 
 | Document | Contents |
