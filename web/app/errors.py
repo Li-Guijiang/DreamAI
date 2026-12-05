@@ -39,7 +39,7 @@ def is_retryable(status: int | None) -> bool:
     here: the transport layer now gives them a status, and anything else that is
     still unknown should fail fast rather than silently doubling a request.
     """
-    return status in RETRYABLE_STATUS
+    return isinstance(status, int) and not isinstance(status, bool) and status in RETRYABLE_STATUS
 
 
 def error_code(status: int | None) -> str:
@@ -51,6 +51,10 @@ def error_code(status: int | None) -> str:
     """
     if status is None:
         return "internal"
+    # An exception may carry a non-int status (a string from a proxy, or even
+    # a list from a malformed payload). Set membership needs a hashable value.
+    if not isinstance(status, int) or isinstance(status, bool):
+        return "upstream"
     if status in BYOK_STATUS:
         return "auth"
     if status in PAYLOAD_STATUS:
