@@ -51,6 +51,18 @@ def test_a_non_mapping_payload_yields_an_empty_profile():
     assert profile == OwnerProfile()
 
 
+def test_every_prompt_list_is_capped_not_only_notes():
+    raw = {
+        "interests": [f"i{n}" for n in range(MAX_NOTES + 50)],
+        "situation": ["x" * (MAX_NOTE_CHARS + 500)],
+    }
+
+    profile = OwnerProfile.from_dict(raw)
+
+    assert len(profile.interests) == MAX_NOTES
+    assert len(profile.situation[0]) == MAX_NOTE_CHARS
+
+
 def test_strings_are_trimmed():
     profile = OwnerProfile.from_dict({"name": "  李贵江  ", "gender": " 男 "})
 

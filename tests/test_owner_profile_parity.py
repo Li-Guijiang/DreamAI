@@ -54,6 +54,21 @@ def test_an_oversized_profile_is_ignored_on_both_sides(monkeypatch, tmp_path):
 
 
 @pytest.mark.parametrize("age", [float("inf"), float("-inf"), float("nan")])
+def test_prompt_lists_are_capped_identically():
+    raw = {
+        "interests": [f"i{n}" for n in range(200)],
+        "situation": ["x" * 4000],
+        "notes": ["n" * 4000],
+    }
+
+    local = local_store.OwnerProfile.from_dict(raw).to_dict()
+    web = web_store.OwnerProfile.from_dict(raw).to_dict()
+
+    assert local == web
+    assert len(local["interests"]) == local_store.MAX_NOTES
+    assert len(local["situation"][0]) == local_store.MAX_NOTE_CHARS
+
+
 def test_non_finite_ages_are_zero_on_both_sides(age):
     # int(float("inf")) raises OverflowError, which the old except clause
     # did not catch, so a hand-edited dossier could abort profile loading.
