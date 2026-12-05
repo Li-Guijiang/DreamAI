@@ -38,7 +38,10 @@ def verify_token(value: str) -> bool:
     expected = _token()
     if not expected or not value:
         return False
-    return hmac.compare_digest(expected, value.strip())
+    # compare_digest on str rejects non-ASCII; a visitor can type anything into
+    # the verification command, so encode first and compare bytes instead.
+    candidate = value.strip()
+    return hmac.compare_digest(expected.encode("utf-8"), candidate.encode("utf-8"))
 
 
 def issue_cookie(now: int | None = None) -> str | None:
