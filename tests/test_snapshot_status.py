@@ -74,6 +74,19 @@ def test_non_finite_counters_are_not_written(tmp_path):
     assert not path.exists()
 
 
+def test_a_file_with_nan_tokens_is_corrupt_not_valid(tmp_path):
+    # json.loads accepts NaN by default; a hand-edited file must not be
+    # described as healthy just because its checksum happens to match.
+    path = tmp_path / "usage.json"
+    path.write_text(
+        '{"version":1,"counters":{"requests":NaN},"checksum":"ignored"}',
+        encoding="utf-8",
+    )
+
+    assert load_snapshot(path) is None
+    assert describe_snapshot(path) == "corrupt"
+
+
 def test_a_valid_file_with_a_huge_padding_is_rejected(tmp_path):
     path = tmp_path / "usage.json"
     valid = '{"version":1,"counters":{}}'
