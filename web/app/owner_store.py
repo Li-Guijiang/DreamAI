@@ -240,7 +240,9 @@ def mask_contacts(text: str, profile: OwnerProfile | None = None) -> str:
             masked = masked.replace(secret, "〔已隐藏〕")
     import re
 
-    masked = re.sub(r"1[3-9]\d{9}", "〔已隐藏〕", masked)
+    # Without digit boundaries a 12-digit number is masked only in its first
+    # 11 positions, leaking the last digit. Require a non-digit on both sides.
+    masked = re.sub(r"(?<!\d)1[3-9]\d{9}(?!\d)", "〔已隐藏〕", masked)
     # Unbounded "+" on two overlapping character classes makes the engine
     # retry from every position of a long non-email string. Skip text without
     # "@" and bound the parts to RFC lengths so this stays linear.
