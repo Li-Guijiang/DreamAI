@@ -17,6 +17,9 @@ class PreferenceMemory:
     #: request. 200 short facts is roughly the point where the block starts to
     #: cost more than it returns.
     MAX_NOTES = 200
+    # A 100 KB "preference" would be paid for on every future turn. The dossier
+    # caps a note at 1200 characters; preferences use the same order of size.
+    MAX_NOTE_CHARS = 1200
 
     """A de-duplicated list of remembered user preferences."""
 
@@ -26,7 +29,7 @@ class PreferenceMemory:
 
     def remember(self, text: str) -> None:
         """Record a preference, ignoring duplicates and blank input."""
-        note = " ".join(text.split())
+        note = " ".join(text.split())[: self.MAX_NOTE_CHARS]
         if not note:
             raise DreamAIError("Preference text cannot be empty.")
         if note in self._notes:
@@ -72,7 +75,7 @@ class PreferenceMemory:
             # place millions of entries in the system prompt on every turn.
             if not isinstance(item, str):
                 continue
-            note = " ".join(item.split())
+            note = " ".join(item.split())[: self.MAX_NOTE_CHARS]
             if note and note not in notes:
                 notes.append(note)
             if len(notes) >= self.MAX_NOTES:
