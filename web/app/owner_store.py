@@ -72,9 +72,7 @@ class OwnerProfile:
                     # These lists are rendered into the model prompt; cap each
                     # one the same way on both surfaces.
                     parts = [
-                        str(part).strip()[:MAX_NOTE_CHARS]
-                        for part in value
-                        if str(part).strip()
+                        str(part).strip()[:MAX_NOTE_CHARS] for part in value if str(part).strip()
                     ][-MAX_NOTES:]
                     values[item.name] = parts
             elif item.name == "age":

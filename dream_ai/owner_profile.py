@@ -96,9 +96,7 @@ class OwnerProfile:
                     # can hold tens of thousands of short strings, so every list
                     # gets the same item and character ceilings.
                     parts = [
-                        str(part).strip()[:MAX_NOTE_CHARS]
-                        for part in value
-                        if str(part).strip()
+                        str(part).strip()[:MAX_NOTE_CHARS] for part in value if str(part).strip()
                     ][-MAX_NOTES:]
                     values[item.name] = parts
             elif item.name == "age":
