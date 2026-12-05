@@ -118,3 +118,8 @@ python web/tools/check_env_docs.py
 
 所有者认证使用 `DREAMAI_OWNER_SECRET`、`DREAMAI_OWNER_TOKEN` 与
 `DREAMAI_OWNER_PROFILE`，详见 [OPERATIONS.md](./OPERATIONS.md)。
+
+令牌与签名按 UTF-8 字节做常量时间比较：`DREAMAI_OWNER_TOKEN` 建议使用
+ASCII 的随机字符串。任意非 ASCII 输入会被拒绝，不会导致服务错误。
+`DREAMAI_OWNER_PROFILE` 指向的档案文件中，`interests`、`situation`、
+`notes` 三类列表各最多保留 80 条、每条最多 1200 字符。
