@@ -32,7 +32,10 @@ code, documentation, bug reports, ideas, and feedback.
   ```bash
   pytest
   ruff check dream_ai tests examples web/app web/tools
-  ruff format --check dream_ai tests examples
+  ruff format --check dream_ai tests examples web/app web/tools
+  node desktop/test/ci.js
+  python web/tools/check_site.py
+  python web/tools/check_copy.py
   ```
 
   `web/tools/archive/` is excluded from lint and format checks: those are
@@ -59,7 +62,7 @@ Use short imperative messages, prefixed by a type:
 
 - [ ] `pytest` passes locally.
 - [ ] `ruff check` reports no errors on the paths CI checks.
-- [ ] `ruff format --check dream_ai tests examples` reports no changes.
+- [ ] `ruff format --check dream_ai tests examples web/app web/tools` reports no changes.
 - [ ] New behavior has tests.
 - [ ] Documentation is updated for user-facing changes.
 - [ ] No secrets, API keys, or personal data are committed.
