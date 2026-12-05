@@ -1242,4 +1242,5 @@ python -m pytest tests/test_owner_auth.py tests/test_privacy.py -v
 python -m pytest tests/test_web_contact_masking.py tests/test_telemetry.py -v
 python -m pytest tests/test_owner_profile_parity.py tests/test_preference_cap.py -v
 python -m pytest tests/test_memory_persistence.py tests/test_tools.py -v
+python -m pytest tests/test_preference_cap.py tests/test_snapshot_status.py -v
 ```
