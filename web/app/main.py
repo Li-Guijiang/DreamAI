@@ -75,6 +75,11 @@ settings = load_settings()
 STARTED_AT = time.time()
 
 MAX_BODY_BYTES = 512 * 1024
+# An upstream that ignores max_tokens can stream without end. The queue bounds
+# back-pressure, but a fast reader drains it, so the assembled answer itself
+# needs a ceiling. 400k characters is far above any real reply and still small
+# enough to keep one turn's memory and cache entry bounded.
+MAX_REPLY_CHARS = 400_000
 # Write the counters every N turns as well as on shutdown, so a hard kill loses
 # at most N-1 turns instead of the whole process lifetime.
 USAGE_SAVE_EVERY = 25
@@ -1357,6 +1362,11 @@ async def chat(payload: ChatRequest, request: Request) -> Response:
                         produced += len(text)
                         if kind != "reasoning":
                             answered.append(text)
+                        if produced > MAX_REPLY_CHARS:
+                            # Stop reading rather than grow without bound; the
+                            # client is told the answer was cut short.
+                            finish_reason = finish_reason or "length"
+                            break
                         yield sse("reasoning" if kind == "reasoning" else "delta", {"t": text})
                 finally:
                     pump.cancel()
