@@ -205,3 +205,12 @@ def test_the_state_machine_actually_stores_half_open():
     assert breaker.state == OPEN
     assert breaker.stats()["openings"] == 2
     assert breaker.remaining() == pytest.approx(5.0)
+
+
+@pytest.mark.parametrize("cooldown", [float("inf"), float("nan"), float("-inf")])
+def test_a_non_finite_cooldown_falls_back_to_a_usable_value(cooldown):
+    # An infinite cooldown keeps the breaker open forever: clock() - opened_at
+    # can never reach it, so no probe is ever allowed.
+    breaker = CircuitBreaker(threshold=1, cooldown=cooldown)
+
+    assert breaker.cooldown == pytest.approx(30.0)
