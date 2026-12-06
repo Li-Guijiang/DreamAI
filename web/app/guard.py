@@ -14,6 +14,7 @@ States follow the usual three-phase model:
 
 from __future__ import annotations
 
+import math
 import time
 from collections.abc import Callable
 
@@ -32,7 +33,10 @@ class CircuitBreaker:
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
         self.threshold = max(1, threshold)
-        self.cooldown = max(1.0, cooldown)
+        # An infinite cooldown would keep the breaker open forever, since
+        # ``clock() - opened_at`` can never reach it. Fall back to a normal
+        # cooldown for a non-finite value, as the settings parser does.
+        self.cooldown = max(1.0, cooldown if math.isfinite(cooldown) else 30.0)
         self._clock = clock
         self._failures = 0
         self._state = CLOSED
