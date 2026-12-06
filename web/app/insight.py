@@ -101,6 +101,10 @@ def trim_long_input(text: str, max_chars: int = 3000) -> str:
     head (what the user was doing) and the tail (where it stopped).
     """
     body = text or ""
+    # A non-positive budget used to reach a negative slice, keeping almost
+    # everything; an empty budget must yield an empty string.
+    if max_chars <= 0:
+        return ""
     if len(body) <= max_chars:
         return body
 
