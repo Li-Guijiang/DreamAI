@@ -6,6 +6,8 @@ import asyncio
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "web"))
 
@@ -57,3 +59,14 @@ def test_long_single_token_is_flushed_as_is():
 
     assert len(merged) == 1
     assert merged[0][1] == "超长的一段内容" * 4
+
+
+@pytest.mark.parametrize("threshold", [float("inf"), float("-inf"), float("nan")])
+def test_a_non_finite_threshold_is_treated_as_no_cap(threshold):
+    # int(inf) used to raise OverflowError out of the merge loop.
+    items = [("content", "a") for _ in range(9)]
+
+    merged = run(items, max_chars=threshold)
+
+    assert len(merged) == 1
+    assert merged[0][1] == "a" * 9
