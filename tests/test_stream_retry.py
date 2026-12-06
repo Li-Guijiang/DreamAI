@@ -111,3 +111,18 @@ def test_no_delay_is_still_no_delay():
 
 def test_a_negative_delay_cannot_make_the_clock_go_backwards():
     assert retry_delay(-5, 2) == 0.0
+
+
+@pytest.mark.parametrize("attempts", [0, -1, -5])
+def test_a_non_positive_attempt_count_still_runs_once(attempts):
+    # range(1, 0+1) is empty, so these used to yield nothing at all: a blank
+    # answer with no error, and the breaker never heard about the failure.
+    async def factory():
+        yield "content", "hi"
+
+    assert run(factory, attempts=attempts) == [("content", "hi")]
+
+
+@pytest.mark.parametrize("delay", [float("inf"), float("nan"), float("-inf")])
+def test_a_non_finite_delay_does_not_ask_for_an_infinite_sleep(delay):
+    assert retry_delay(delay, 1) == pytest.approx(0.0)
