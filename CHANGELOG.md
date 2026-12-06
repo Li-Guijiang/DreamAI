@@ -14,6 +14,8 @@
 - Stored JSON is parsed strictly, matching the strict writer.
 - New guards: the about-panel version fallback must match the server, and every
   form control must carry an accessible name.
+- Generated document names drop control and bidi-override characters, so a file
+  cannot display an extension it does not have.
 
 ### Auth, privacy and log integrity
 
