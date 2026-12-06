@@ -13,6 +13,7 @@ by eye without reading the labels.
 
 from __future__ import annotations
 
+import ipaddress
 import math
 
 
@@ -37,6 +38,19 @@ def mask_ip(value: str) -> str:
     if not raw:
         return "unknown"
     body = raw[1:].split("]", 1)[0] if raw.startswith("[") else raw
+    # An IPv4-mapped IPv6 address (::ffff:1.2.3.4) would fall through the IPv6
+    # branch below and be logged whole, exposing the full client address. Fold
+    # it to its IPv4 form first so it is masked like any other IPv4 address.
+    try:
+        address = ipaddress.ip_address(body.strip())
+    except ValueError:
+        address = None
+    # Only IPv6Address carries ``ipv4_mapped``; a plain IPv4 address has none.
+    mapped = getattr(address, "ipv4_mapped", None)
+    if mapped is not None:
+        host = str(mapped)
+        parts = host.split(".")
+        return ".".join(parts[:2]) + ".x.x" if len(parts) == 4 else raw
     if body.count(":") > 1:  # IPv6 (one colon means an IPv4 address with a port)
         parts = body.split(":")
         return ":".join(parts[:2]) + "::" if parts and parts[0] else body
