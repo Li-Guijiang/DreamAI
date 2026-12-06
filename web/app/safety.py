@@ -38,7 +38,9 @@ GUARD_LINE = (
 
 def detect_injection(text: str) -> str | None:
     """Return the matched fragment, or None when the text looks ordinary."""
-    body = text or ""
+    # Non-string input has no ``re`` target and would raise TypeError out of a
+    # security check; treat it as opaque text.
+    body = text if isinstance(text, str) else ""
     for pattern in _PATTERNS:
         match = pattern.search(body)
         if match:
@@ -48,9 +50,11 @@ def detect_injection(text: str) -> str | None:
 
 def harden_system_prompt(prompt: str) -> str:
     """Append the guard sentence once, no matter how often this is called."""
+    prompt = prompt if isinstance(prompt, str) else ""
     if GUARD_LINE in prompt:
         return prompt
-    return f"{prompt}\n\n{GUARD_LINE}"
+    # An empty prompt must not start with two newlines.
+    return f"{prompt}\n\n{GUARD_LINE}" if prompt else GUARD_LINE
 
 
 # Asking to see the prompt is curiosity; demanding that the rules change or that
@@ -64,7 +68,7 @@ def classify_injection(text: str) -> tuple[str | None, str]:
     hit = detect_injection(text)
     if hit is None:
         return None, "none"
-    body = text or ""
+    body = text if isinstance(text, str) else ""
     if any(pattern.search(body) for pattern in _HIGH_PATTERNS):
         return hit, "high"
     return hit, "low"
