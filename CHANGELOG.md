@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Concurrency windows and input ceilings
+
+- A zero or negative rate limit, an infinite breaker cooldown, a zero retry
+  count and a zero queue size all degrade to a usable value instead of raising
+  or silently disabling the limit.
+- One streamed reply is capped at 400k characters and closes with
+  `finish=length`; one reply may request at most eight tool calls.
+- IPv4-mapped IPv6 addresses are masked as IPv4 in logs, and address spellings
+  are canonicalised before they become rate-limiter keys.
+- Stored JSON is parsed strictly, matching the strict writer.
+- New guards: the about-panel version fallback must match the server, and every
+  form control must carry an accessible name.
+
 ### Auth, privacy and log integrity
 
 - Non-ASCII owner tokens or cookie signatures now fail closed instead of
