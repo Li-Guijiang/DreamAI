@@ -36,6 +36,10 @@ pipeline, and the tools a single reply may invoke.
     it fell through unmasked.
 12. `client_ip()` did not canonicalise addresses, so two spellings of one IPv6
     address became two rate-limiter buckets.
+13. `documents.js` `sanitizeName()` removed the characters Windows rejects but
+    kept control characters and bidi overrides. `报表\u202Etxt.exe` displays as
+    `报表xet.exe` while being an `.exe`, and `\u0000` produces a name Windows
+    cannot create.
 
 ## Decision
 
@@ -62,6 +66,8 @@ pipeline, and the tools a single reply may invoke.
   and one client cannot hold two buckets.
 - `docs`-level guardrails gained two checks: the about-panel version fallback
   must match the server, and every form control must have an accessible name.
+- Document names strip C0/C1 controls and bidi overrides, so a generated file
+  cannot display an extension it does not have.
 
 ## Verification
 
