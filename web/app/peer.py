@@ -44,6 +44,24 @@ def _ip_literal(value: str) -> str | None:
     return candidate
 
 
+def normalise_address(value: str) -> str:
+    """Canonical text for an IP address, or the value unchanged if it is not one.
+
+    The rate limiter keys on this string. Without normalisation the same client
+    can present ``::FFFF:1.2.3.4`` and ``1.2.3.4`` (or an uppercase IPv6 form)
+    and land in different buckets, so a per-address limit becomes bypassable.
+    """
+    candidate = (value or "").strip()
+    try:
+        address = ipaddress.ip_address(candidate)
+    except ValueError:
+        return value
+    # An IPv4-mapped IPv6 address is the same host as the plain IPv4 form; the
+    # limiter must not give it a second bucket.
+    mapped = getattr(address, "ipv4_mapped", None)
+    return str(mapped or address)
+
+
 def forwarded_ip(
     peer: str, headers: dict[str, str], trusted_proxies: tuple[str, ...]
 ) -> str | None:
