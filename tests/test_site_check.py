@@ -306,3 +306,19 @@ def test_matching_service_worker_pins_pass(tmp_path):
 
 def test_the_published_service_worker_matches_the_app():
     assert check_site.check_site(SITE)["issues"]["serviceWorker"] == []
+
+
+def test_an_image_without_alt_is_reported(tmp_path):
+    site = make_site(tmp_path, '<img src="/assets/img/mark.svg" width="8">')
+
+    issues = check_site.check_site(site)["issues"]["markup"]
+
+    assert any("without alt attribute" in item for item in issues)
+
+
+def test_a_decorative_empty_alt_is_allowed(tmp_path):
+    site = make_site(tmp_path, '<img src="/assets/img/mark.svg" alt="" width="8">')
+
+    issues = check_site.check_site(site)["issues"]["markup"]
+
+    assert issues == []
