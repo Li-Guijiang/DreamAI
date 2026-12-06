@@ -74,3 +74,17 @@ def test_the_helper_uses_the_current_settings(monkeypatch):
     monkeypatch.setattr(main, "settings", dataclasses.replace(main.settings, stream_queue_size=23))
 
     assert main.stream_queue().maxsize == 23
+
+
+@pytest.mark.parametrize("size", [0, -1, -64])
+def test_a_non_positive_queue_size_stays_bounded(monkeypatch, size):
+    # asyncio.Queue(maxsize=0) is unbounded; the helper must not lose the
+    # back-pressure it advertises when a caller passes a bad size.
+    main = importlib.import_module("app.main")
+    monkeypatch.setattr(
+        main, "settings", dataclasses.replace(main.settings, stream_queue_size=size)
+    )
+
+    queue = main.stream_queue()
+
+    assert queue.maxsize >= 1
