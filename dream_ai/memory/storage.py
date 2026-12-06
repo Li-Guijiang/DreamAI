@@ -22,12 +22,19 @@ def ensure_parent(path: Path) -> None:
 MAX_MEMORY_FILE_BYTES = 8 * 1024 * 1024
 
 
+def _reject_constant(value: str):
+    """json hook: NaN and Infinity are not values this store ever writes."""
+    raise ValueError(f"non-finite JSON constant: {value}")
+
+
 def read_json(path: Path, default: Any) -> Any:
     """Read JSON from ``path``; return ``default`` when missing or malformed."""
     try:
         if path.stat().st_size > MAX_MEMORY_FILE_BYTES:
             return default
-        return json.loads(path.read_text(encoding="utf-8"))
+        # Strict parse, matching the strict writer: a file that carries NaN was
+        # not written by this tool and must not quietly enter memory.
+        return json.loads(path.read_text(encoding="utf-8"), parse_constant=_reject_constant)
     except (json.JSONDecodeError, OSError, ValueError):
         return default
 
