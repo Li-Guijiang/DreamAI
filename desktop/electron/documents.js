@@ -69,6 +69,10 @@ const MAX_PATH_COLLISIONS = 10000;
 
 function sanitizeName(name, fallback = "Dream AI 文档") {
   let cleaned = String(name || "")
+    // Control characters and bidi overrides are either invalid on Windows or
+    // let a name display an extension it does not have ("txt\u202Exe.exe").
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "")
     .replace(/[\\/:*?"<>|]/g, "-")
     .replace(/\s+/g, " ")
     .trim()
