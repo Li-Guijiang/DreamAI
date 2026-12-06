@@ -46,3 +46,4 @@ New decisions should be added as numbered Markdown files, e.g.
 | [0032](./0032-desktop-and-browser-boundaries.md) | Desktop and browser boundaries |
 | [0033](./0033-parity-and-numeric-hygiene.md) | Parity and numeric hygiene |
 | [0034](./0034-auth-privacy-and-log-integrity.md) | Auth, privacy and log integrity |
+| [0035](./0035-concurrency-windows-and-input-ceilings.md) | Concurrency windows and input ceilings |
