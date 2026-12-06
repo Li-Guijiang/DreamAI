@@ -58,4 +58,11 @@ if (huge.sheets.length !== 50) throw new Error("sheet cap failed");
 if (huge.sections[0].paragraphs.length !== 500) throw new Error("paragraph cap failed");
 if (huge.sections[0].heading.length > 20000) throw new Error("field cap failed");
 
+// A bidi override or a control character must not survive into a file name:
+// they let a file display one extension while having another, or produce a
+// name Windows rejects outright.
+const dirty = docs.sanitizeName("报表\u202Etxt.exe\u0000");
+if (dirty !== "报表txt.exe") throw new Error(`bidi/control strip failed: ${JSON.stringify(dirty)}`);
+if (/[\u0000-\u001f\u202a-\u202e]/.test(dirty)) throw new Error("control char survived");
+
 console.log("OK");
