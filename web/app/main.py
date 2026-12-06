@@ -410,7 +410,9 @@ def client_ip(request: Request) -> str:
     direct = request.client.host if request.client else ""
     headers = {key.lower(): value for key, value in request.headers.items()}
     result = peer.forwarded_ip(direct, headers, settings.trusted_proxies)
-    return result or direct or "unknown"
+    # Two spellings of one IPv6 address must share a bucket, so both paths are
+    # canonicalised before the value becomes a limiter key.
+    return peer.normalise_address(result or direct) or "unknown"
 
 
 # ---------------------------------------------------------------------------
