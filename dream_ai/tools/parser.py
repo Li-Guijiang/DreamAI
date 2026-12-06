@@ -25,6 +25,10 @@ _BLOCK_PATTERN = re.compile(r"<<TOOL\s*(\{.*?\})\s*>>", re.DOTALL)
 #: the payload keeps a malformed model reply from being parsed into a huge
 #: object graph before the agent can reject it.
 MAX_TOOL_CALL_CHARS = 64 * 1024
+# One reply that asks for dozens of tool runs is a runaway model, not a plan.
+# Each call costs a subprocess or a file operation, so the count is bounded
+# before any of them execute.
+MAX_TOOL_CALLS = 8
 # A model can emit arbitrary text inside a malformed block. It is quoted back
 # in the error message, so keep it on one line and short enough to read.
 MAX_ERROR_RAW_CHARS = 160
@@ -75,4 +79,9 @@ def parse_tool_calls(text: str) -> list[ToolCall]:
             raise _bad("Tool arguments must be an object", raw)
 
         calls.append(ToolCall(name=name.strip(), arguments=arguments, raw=raw))
+        if len(calls) > MAX_TOOL_CALLS:
+            raise ToolError(
+                f"A reply may contain at most {MAX_TOOL_CALLS} tool calls; "
+                "split the work into smaller steps."
+            )
     return calls
