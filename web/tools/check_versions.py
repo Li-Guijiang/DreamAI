@@ -35,6 +35,7 @@ SHELL_ENTRY = re.compile(r'"([^"]+)"')
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 APP_VERSION = re.compile(r'^VERSION\s*=\s*"([^"]+)"', re.M)
 SW_CACHE = re.compile(r"dreamai-shell-v(\d+\.\d+\.\d+)")
+ABOUT_VERSION = re.compile(r'id="aboutVersion">v?(\d+\.\d+\.\d+)<')
 
 
 def segments(version: str) -> tuple[int, int, int]:
@@ -191,6 +192,29 @@ def check(root: Path = ROOT) -> dict:
                 issues.append(
                     f"download.html: fallback size differs from the manifest ({expected})"
                 )
+
+    # The about panel shows a fallback version before app.js replaces it from
+    # /api/config. If that fetch fails, the fallback is what the visitor sees,
+    # so it must not lag behind the server it is served from.
+    index_path = root / "web" / "web" / "index.html"
+    if index_path.is_file() and server and SEMVER.match(server):
+        index = index_path.read_text(encoding="utf-8")
+        match = ABOUT_VERSION.search(index)
+        if match is None:
+            issues.append("index.html: about panel version span is missing")
+        elif match.group(1) != server:
+            issues.append(
+                f"index.html: about fallback v{match.group(1)} differs from server {server}"
+            )
+
+    # The docs page quotes the CLI version; a release that bumps pyproject
+    # without updating the page leaves the terminal mock showing a stale number.
+    cli = versions.get("cli")
+    docs_path = root / "web" / "web" / "docs.html"
+    if cli and SEMVER.match(cli) and docs_path.is_file():
+        docs = docs_path.read_text(encoding="utf-8")
+        if f"v{cli}" not in docs:
+            issues.append(f"docs.html: does not quote the CLI version v{cli}")
 
     # Every pre-cached file must exist. A missing entry makes the install step
     # reject the whole cache write, so the offline shell never becomes ready.
