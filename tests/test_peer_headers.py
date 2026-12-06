@@ -37,3 +37,17 @@ def test_only_http_and_https_are_accepted_as_schemes():
     assert forwarded_proto(PEER, {"x-forwarded-proto": "HTTPS"}, PROXIES) == "https"
     assert forwarded_proto(PEER, {"x-forwarded-proto": "javascript:"}, PROXIES) is None
     assert forwarded_proto(PEER, {"x-forwarded-proto": " https "}, PROXIES) == "https"
+
+
+def test_two_spellings_of_one_address_share_a_bucket():
+    from app.peer import normalise_address
+
+    assert normalise_address("::FFFF:1.2.3.4") == "1.2.3.4"
+    assert normalise_address("2001:DB8::1") == normalise_address("2001:db8::1")
+
+
+def test_a_non_address_is_returned_unchanged():
+    from app.peer import normalise_address
+
+    assert normalise_address("unknown") == "unknown"
+    assert normalise_address("1.2.3.4:8080") == "1.2.3.4:8080"
