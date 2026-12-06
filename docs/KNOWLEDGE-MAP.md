@@ -1251,3 +1251,72 @@ README 与 CONTRIBUTING 曾只列出 `pytest` 与两条 ruff 命令，
 而 CI 实际还跑桌面测试入口、九个静态守卫、下载清单检查与更宽的
 format 路径。贡献者照文档跑一遍全绿，提 PR 却挂在 CI 上。
 本地验证命令要与工作流同步，这是在 CI 里加了新步骤后最容易漏掉的一环。
+
+---
+
+## 31. 只在压力或恶意输入下才暴露的缺陷
+
+前几节处理的输入是「一条消息、一个档案、一次登录」。这一节的输入是
+**量**：并发、重试、无限流、成百上千次工具调用。它们平时完全正常，
+一旦上游失控或被刻意触发，就以 500、空回答或内存增长的形式出现。
+
+### 31.1 构造参数要在边界上钳制
+
+`RateLimiter(limit=0)` 在空桶上读 `bucket[0]` 抛 `IndexError`；
+`CircuitBreaker(cooldown=inf)` 永远等不到冷却结束，站点被永久熔断；
+`asyncio.Queue(maxsize=0)` 是无界队列，悄悄取消了背压。
+配置层大多已钳制，但**组件本身**也要自保：可复用的类不能假设调用方
+一定传了合法值。
+
+### 31.2 空区间会静默返回空结果
+
+`range(1, attempts + 1)` 在 `attempts=0` 时是空区间，于是整条流什么
+都不产出：访客看到空白回答，熔断器也不知道出过问题。凡是用
+`range(..., n + 1)` 的地方都要先保证 `n >= 1`。
+
+### 31.3 非有限值流向 int() 与 sleep()
+
+`int(inf)` 抛 `OverflowError`，`asyncio.sleep(inf)` 等于永久挂起。
+`coalesce(max_chars=inf)` 就是这样在合并阈值上崩的。非有限值要显式
+归为「无上限」或「不等待」，而不是交给下游。
+
+### 31.4 背压只在读者慢时有效
+
+有界队列挡住的是「读者慢」，挡不住「上游无限快且读者也快」。所以
+**装配结果本身**要有上限：本轮给流式回答加了 40 万字符的上限，超出
+就以 `finish=length` 结束，客户端能看出回答被截断。
+
+### 31.5 一次回复能触发的副作用要有数量上限
+
+`parse_tool_calls` 曾原样返回它找到的每个工具块。一条回复嵌一千个块，
+就等于一千次子进程或文件写入。工具调用属于「副作用」，数量必须设限，
+超额要明确报错并提示拆分步骤，而不是静默丢弃。
+
+### 31.6 同一地址的两种写法是两个桶
+
+限流以字符串为键。`::FFFF:1.2.3.4` 与 `1.2.3.4` 是同一台机器，
+IPv6 大小写也是同一地址；不做归一化，每换一种写法就换一个桶，
+按地址的限额形同虚设。归一化要在成为键之前做。
+
+### 31.7 日志里藏着的完整地址
+
+`mask_ip` 对 IPv6 只保留前缀。但 IPv4 映射地址的首段是空串，
+判断分支直接把它整条返回——于是完整 IPv4 进了日志。脱敏函数要
+先判断「这是不是 IPv4 映射地址」，再决定按哪一套规则打码。
+
+### 31.8 守卫要跟着真实维护动作一起长
+
+本轮新增两条站点守卫：关于面板的版本回退值必须等于服务端版本
+（此前停在 v1.2.0 而服务端已是 1.5.0，且无人发现），以及每个表单
+控件必须有可访问名称（一次检查就找出 8 个没有 `aria-label` 的输入框）。
+守卫的价值在于把「人工容易忘」的事变成「CI 会失败」的事。
+
+动手验证：
+
+```bash
+python -m pytest tests/test_rate_limiter.py tests/test_guard.py -v
+python -m pytest tests/test_stream_retry.py tests/test_stream_coalesce.py -v
+python -m pytest tests/test_stream_output_cap.py tests/test_stream_backpressure.py -v
+python -m pytest tests/test_peer_headers.py tests/test_ip_masking.py -v
+python -m pytest tests/test_tools.py tests/test_site_check.py tests/test_version_map.py -v
+```
