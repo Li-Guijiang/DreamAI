@@ -235,3 +235,36 @@ def test_the_cli_emits_parseable_json(tmp_path):
     payload = json.loads(done.stdout)
     assert done.returncode == 0
     assert payload["versions"]["server"] == "1.5.0"
+
+
+def test_a_stale_about_fallback_is_reported(tmp_path):
+    root = make_tree(tmp_path, server="1.5.0")
+    (root / "web" / "web" / "index.html").write_text(
+        '<span id="aboutVersion">v1.2.0</span>', encoding="utf-8"
+    )
+
+    result = check_versions.check(root)
+
+    assert any("about fallback" in item for item in result["issues"])
+
+
+def test_a_matching_about_fallback_passes(tmp_path):
+    root = make_tree(tmp_path, server="1.5.0")
+    (root / "web" / "web" / "index.html").write_text(
+        '<span id="aboutVersion">v1.5.0</span>', encoding="utf-8"
+    )
+
+    assert check_versions.check(root)["ok"] is True
+
+
+def test_a_docs_page_that_omits_the_cli_version_is_reported(tmp_path):
+    root = make_tree(tmp_path)
+    (root / "pyproject.toml").write_text(
+        '[project]\nname = "dream-ai"\nversion = "0.4.0"\n', encoding="utf-8"
+    )
+    (root / "web" / "web" / "docs.html").write_text("<p>v0.3.0</p>", encoding="utf-8")
+
+    result = check_versions.check(root)
+
+    assert any("does not quote the CLI version" in item for item in result["issues"])
+
