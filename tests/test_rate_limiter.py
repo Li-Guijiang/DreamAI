@@ -71,6 +71,24 @@ def test_the_remaining_count_falls_as_the_window_fills():
     assert _hit(limiter, "1.2.3.4")[2] == 0
 
 
+@pytest.mark.parametrize("limit", [0, -1, -100])
+def test_a_non_positive_limit_degrades_to_one_per_window(limit):
+    # hit() used to read bucket[0] on an empty deque and raise IndexError.
+    limiter = RateLimiter(limit, 60)
+
+    first = asyncio.run(limiter.hit("client"))
+    second = asyncio.run(limiter.hit("client"))
+
+    assert first[0] is True
+    assert second[0] is False
+
+
+def test_a_negative_window_is_clamped_to_zero():
+    limiter = RateLimiter(1, -30)
+
+    assert limiter.stats()["window"] == 0
+
+
 def test_chat_responses_carry_the_rate_limit_headers():
     pytest.importorskip("fastapi", reason="web dependencies are not installed")
 
