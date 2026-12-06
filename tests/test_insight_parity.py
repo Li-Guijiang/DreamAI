@@ -100,3 +100,14 @@ def test_language_and_repeat_rules_agree():
     for text in texts:
         assert local.detect_language(text) == web.detect_language(text)
     assert local.is_repeat("怎么做", "怎么做") == web.is_repeat("怎么做", "怎么做")
+
+
+@pytest.mark.parametrize("cap", [0, -5, -1000])
+def test_a_non_positive_trim_budget_returns_nothing(cap):
+    from app.insight import trim_long_input as web_trim
+
+    from dream_ai.insight import trim_long_input as local_trim
+
+    text = "line one\nline two\nline three"
+    assert web_trim(text, cap) == ""
+    assert local_trim(text, cap) == ""
