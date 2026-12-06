@@ -5,6 +5,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "web"))
 
 from app.routing import (  # noqa: E402
@@ -104,3 +106,9 @@ def test_a_typo_in_the_map_is_found_before_it_is_used():
     mapping = {"light": "glm-4-flash", "deep": "deepsek-reasoner"}
 
     assert unknown_targets(mapping, {"glm-4-flash"}) == {"deep": "deepsek-reasoner"}
+
+
+@pytest.mark.parametrize("raw", [None, 123, ["a"], {"deep": "m"}])
+def test_a_non_string_tier_map_is_treated_as_empty(raw):
+    # (raw or "").split(",") raised AttributeError for these inputs.
+    assert parse_tier_map(raw) == {}
