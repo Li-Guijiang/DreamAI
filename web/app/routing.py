@@ -25,7 +25,10 @@ MAX_TIER_MODEL_CHARS = 128
 def parse_tier_map(raw: str) -> dict[str, str]:
     """Parse ``light=a,deep=b`` into a dict; ignore empty or malformed pairs."""
     mapping: dict[str, str] = {}
-    for item in (raw or "").split(","):
+    # A non-string (a hand-edited snapshot, a caller mistake) has no ``split``;
+    # treat it as empty rather than raising during configuration load.
+    text = raw if isinstance(raw, str) else ""
+    for item in text.split(","):
         if len(mapping) >= MAX_TIER_ENTRIES:
             break
         item = item.strip()
