@@ -58,9 +58,7 @@ def test_the_reply_stops_at_the_character_ceiling(monkeypatch):
         json={"messages": [{"role": "user", "content": "写一篇很长的文章"}]},
     )
 
-    text = "".join(
-        payload.get("t", "") for name, payload in _events(response) if name == "delta"
-    )
+    text = "".join(payload.get("t", "") for name, payload in _events(response) if name == "delta")
     # One chunk past the ceiling is allowed, but never an unbounded stream.
     assert len(text) <= main.MAX_REPLY_CHARS + 10_000
     assert len(text) >= main.MAX_REPLY_CHARS
