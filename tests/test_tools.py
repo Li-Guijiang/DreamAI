@@ -292,4 +292,3 @@ def test_a_reply_may_not_request_unbounded_tool_runs() -> None:
     assert len(parse_tool_calls(block * MAX_TOOL_CALLS)) == MAX_TOOL_CALLS
     with pytest.raises(ToolError):
         parse_tool_calls(block * (MAX_TOOL_CALLS + 1))
-
