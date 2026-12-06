@@ -319,3 +319,12 @@ def test_factory_without_persistence_writes_nothing_to_disk(tmp_path: Path) -> N
 
     assert not (tmp_path / "session.json").exists()
     assert not (tmp_path / "preferences.json").exists()
+
+
+def test_a_file_with_nan_is_not_loaded(tmp_path: Path) -> None:
+    from dream_ai.memory.storage import read_json
+
+    path = tmp_path / "memory.json"
+    path.write_text('{"preferences": [NaN]}', encoding="utf-8")
+
+    assert read_json(path, {"fallback": True}) == {"fallback": True}
