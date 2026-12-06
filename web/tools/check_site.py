@@ -143,9 +143,7 @@ def markup_issues(root: Path) -> list[str]:
             control_id = CONTROL_ID.search(attrs)
             if control_id and control_id.group(1) in labelled:
                 continue
-            issues.append(
-                f"{page.name}: <{match.group(1).lower()}> has no accessible name"
-            )
+            issues.append(f"{page.name}: <{match.group(1).lower()}> has no accessible name")
     return sorted(issues)
 
 
