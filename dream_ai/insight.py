@@ -88,6 +88,10 @@ def intent_prompt(intent: str) -> str:
 def trim_long_input(text: str, max_chars: int = 3000) -> str:
     """Keep the head, the error lines and the tail of a very long paste."""
     body = text or ""
+    # A non-positive budget used to reach ``[:max_chars]`` as a negative slice,
+    # which keeps almost everything instead of nothing.
+    if max_chars <= 0:
+        return ""
     if len(body) <= max_chars:
         return body
 
