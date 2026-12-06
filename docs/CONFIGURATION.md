@@ -93,7 +93,7 @@ python web/tools/check_env_docs.py
 |---|---|---|---|
 | `DREAMAI_HEARTBEAT_SECONDS` | `12` 秒 | 上游静默多久后发送 `: ping` | 裁剪到 1～120 秒；超过 60 秒会告警 |
 | `DREAMAI_ADMISSION_TIMEOUT` | `10` 秒 | 等待并发槽位的截止时间 | 裁剪到 0～120 秒；`0` 表示无限等待 |
-| `DREAMAI_STREAM_QUEUE_SIZE` | `64` | 单请求的有界事件队列容量 | 裁剪到 8～512；满队列会记录背压并丢弃最旧的非关键事件 |
+| `DREAMAI_STREAM_QUEUE_SIZE` | `64` | 单请求的有界事件队列容量 | 裁剪到 8～512；队列满时上游读取会阻塞等待（背压），不会丢弃事件 |
 
 ## 8. 站点展示与持久化
 
