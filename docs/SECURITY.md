@@ -78,6 +78,18 @@ and writes at 1,000,000 characters. Tool arguments named `name` or `confirmed`
 are dropped before the call, so model output cannot select a different tool or
 approve its own state change.
 
+## Load and volume boundaries
+
+The rate limiter, circuit breaker and stream queue clamp their constructor
+inputs, so a zero limit, an infinite cooldown or a zero queue size cannot turn
+a refusal into a 500 or silently remove the limit. Addresses are canonicalised
+before they become limiter keys, and IPv4-mapped IPv6 addresses are masked as
+IPv4 in logs.
+
+One streamed reply is capped at 400,000 characters and one reply may request at
+most eight tool calls; a provider or model that ignores its budget cannot grow
+a single turn without bound.
+
 ## Authentication and contact boundaries
 
 Owner token and cookie verification compare UTF-8 bytes, so any non-ASCII or
