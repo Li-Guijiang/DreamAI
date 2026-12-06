@@ -440,7 +440,7 @@
     <h2 id="promptTitle" class="panel__title">提示词库</h2>
     <p class="key__lead">选择一条模板填入输入框；也可以把常用的要求保存成自己的提示词。</p>
     <form class="link-form" id="promptForm">
-      <input class="text-input" id="promptInput" maxlength="200" placeholder="新增提示词，例如：用三点总结这篇文章" autocomplete="off">
+      <input class="text-input" id="promptInput" maxlength="200" aria-label="新增提示词" placeholder="新增提示词，例如：用三点总结这篇文章" autocomplete="off">
       <button class="btn btn--primary" type="submit">保存</button>
     </form>
     <ul class="prompt-list" id="promptList"></ul>
@@ -459,7 +459,7 @@
     <p class="key__lead">导入资料后，提问时会先在本地检索相关片段，再连同问题一起交给模型，并在回答下标注来源。</p>
     <div class="kb-actions">
       <button class="btn btn--primary" id="kbUpload" type="button">导入文件</button>
-      <label class="switch"><input type="checkbox" id="kbToggle" checked><span class="switch__track"></span></label>
+      <label class="switch"><input type="checkbox" id="kbToggle" aria-label="启用知识库检索" checked><span class="switch__track"></span></label>
       <span class="kb-hint">启用检索</span>
       <span class="kb-hint" id="kbCount">0 个文档</span>
     </div>
@@ -492,7 +492,7 @@
     <h2 id="memoryTitle" class="panel__title">长期记忆</h2>
     <p class="key__lead">Dream 会记住这些信息，并在之后的对话里自然使用。你也可以直接说「记住：……」。</p>
     <form class="link-form" id="memoryForm">
-      <input class="text-input" id="memoryInput" maxlength="200" placeholder="例如：我是一名前端工程师，喜欢简洁的回答" autocomplete="off">
+      <input class="text-input" id="memoryInput" maxlength="200" aria-label="新增记忆" placeholder="例如：我是一名前端工程师，喜欢简洁的回答" autocomplete="off">
       <button class="btn btn--primary" type="submit">添加</button>
     </form>
     <ul class="memory-list" id="memoryList"></ul>
@@ -510,7 +510,7 @@
     <h2 id="linkTitle" class="panel__title">阅读网页</h2>
     <p class="key__lead">粘贴一个公开网页地址，Dream 会读取正文，并在下一轮对话里引用它。</p>
     <form class="link-form" id="linkForm">
-      <input class="text-input" id="linkInput" type="url" placeholder="https://example.com/article" autocomplete="off" required>
+      <input class="text-input" id="linkInput" type="url" aria-label="待读取的链接地址" placeholder="https://example.com/article" autocomplete="off" required>
       <button class="btn btn--primary" id="linkSubmit" type="submit">读取</button>
     </form>
     <p class="link-error" id="linkError" hidden></p>
@@ -621,7 +621,7 @@
       <h3>智能路由</h3>
       <div class="setting__row">
         <div><strong>自动选择模型</strong><em>编程 / 文档优先用自己的 DeepSeek Key，复杂问题用 R1。</em></div>
-        <label class="switch"><input type="checkbox" id="autoRouteToggle"><span class="switch__track"></span></label>
+        <label class="switch"><input type="checkbox" id="autoRouteToggle" aria-label="自动选择模型"><span class="switch__track"></span></label>
       </div>
     </section>
     <section class="setting">
@@ -635,7 +635,7 @@
       <h3>长期记忆</h3>
       <div class="setting__row">
         <div><strong>启用记忆</strong><em>偏好会随请求带给模型，不存入服务器。</em></div>
-        <label class="switch"><input type="checkbox" id="memoryToggle" checked><span class="switch__track"></span></label>
+        <label class="switch"><input type="checkbox" id="memoryToggle" aria-label="启用长期记忆" checked><span class="switch__track"></span></label>
       </div>
       <div class="setting__row">
         <div><strong id="memoryCount">0 条记忆</strong><em>例如：称呼、写作偏好、常用技术栈。</em></div>
@@ -687,7 +687,7 @@
   <div class="modal__scrim" data-close></div>
   <div class="modal__panel modal__panel--confirm">
     <h2 id="renameTitle">重命名对话</h2>
-    <input class="text-input" id="renameInput" type="text" maxlength="40" placeholder="对话名称">
+    <input class="text-input" id="renameInput" type="text" maxlength="40" aria-label="对话名称" placeholder="对话名称">
     <div class="modal__actions">
       <button class="btn btn--ghost" type="button" data-close>取消</button>
       <button class="btn btn--primary" id="renameSave" type="button">保存</button>
@@ -715,7 +715,7 @@
     <label class="key__label" for="providerSelect">服务商</label>
     <select class="text-input" id="providerSelect"></select>
     <p class="key__hint" id="providerHint"></p>
-    <input class="text-input" id="keyInput" type="password" placeholder="sk-..." autocomplete="off" spellcheck="false">
+    <input class="text-input" id="keyInput" type="password" aria-label="API Key" placeholder="sk-..." autocomplete="off" spellcheck="false">
     <p class="key__warn">Key 只保存在你的浏览器，每次请求临时转发，服务器不存储、不写日志。</p>
     <div class="modal__actions">
       <button class="btn btn--ghost" type="button" data-close>取消</button>
