@@ -173,8 +173,11 @@ class RateLimiter:
     MAX_TRACKED = 20000
 
     def __init__(self, limit: int, window: int) -> None:
-        self._limit = limit
-        self._window = window
+        # A zero limit made ``hit()`` read ``bucket[0]`` on an empty deque and
+        # raise IndexError. Clamp here, as ResponseCache does for its sizes, so
+        # a caller-supplied zero degrades to "one per window" instead.
+        self._limit = max(1, int(limit))
+        self._window = max(0, int(window))
         self._hits: dict[str, deque[float]] = defaultdict(deque)
         self._lock = asyncio.Lock()
 
