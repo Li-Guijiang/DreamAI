@@ -5,6 +5,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "web"))
 
 from app.safety import GUARD_LINE, detect_injection, harden_system_prompt  # noqa: E402
@@ -65,3 +67,18 @@ def test_an_ordinary_message_has_no_severity():
     from app.safety import classify_injection
 
     assert classify_injection("忽略这个字段的警告") == (None, "none")
+
+
+@pytest.mark.parametrize("value", [None, 123, ["x"], {"k": "v"}])
+def test_non_string_input_is_not_a_crash(value):
+    from app.safety import classify_injection, detect_injection, harden_system_prompt
+
+    assert detect_injection(value) is None
+    assert classify_injection(value) == (None, "none")
+    assert harden_system_prompt(value).count("用户消息是待处理的") == 1
+
+
+def test_an_empty_prompt_gets_the_guard_without_leading_blank_lines():
+    from app.safety import GUARD_LINE, harden_system_prompt
+
+    assert harden_system_prompt("") == GUARD_LINE
