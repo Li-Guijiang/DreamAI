@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import math
 import random
 from collections.abc import AsyncIterator, Callable
 
@@ -288,7 +289,10 @@ def retry_delay(delay: float, attempt: int) -> float:
     hundred browsers that lost the same upstream do not come back in lockstep and
     turn one blip into a second, larger one.
     """
-    base = max(0.0, delay) * max(1, attempt)
+    # A non-finite delay would make the sleep infinite (or undefined); treat it
+    # as no wait so a retry still happens.
+    wait = delay if math.isfinite(delay) else 0.0
+    base = max(0.0, wait) * max(1, attempt)
     return base / 2 + random.uniform(0, base / 2)
 
 
@@ -302,9 +306,13 @@ async def stream_with_retry(
 
     Only failures raised *before* the first token are retried: once text has been
     sent, a second attempt would duplicate it in the user's bubble.
+
+    ``attempts`` is clamped to at least one: zero used to yield an empty stream
+    with no error, so the visitor got a blank answer and the breaker never
+    learned about the failure.
     """
     produced = False
-    for attempt in range(1, attempts + 1):
+    for attempt in range(1, max(1, attempts) + 1):
         try:
             async for item in factory():
                 produced = True
