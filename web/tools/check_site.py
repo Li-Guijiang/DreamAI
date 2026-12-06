@@ -31,6 +31,14 @@ BLANK_LINK = re.compile(r"<a\b[^>]*target=\"_blank\"[^>]*>", re.I)
 NOOPENER = re.compile(r"\brel=\"[^\"]*\bnoopener\b", re.I)
 IMG_TAG = re.compile(r"<img\b[^>]*>", re.I)
 ALT_ATTR = re.compile(r"\balt\s*=", re.I)
+FORM_CONTROL = re.compile(r"<(input|textarea|select)\b([^>]*)>", re.I)
+CONTROL_NAME = re.compile(r"\b(aria-label|aria-labelledby)\s*=", re.I)
+CONTROL_ID = re.compile(r'\bid="([^"]+)"')
+LABEL_FOR = re.compile(r'<label\b[^>]*\bfor="([^"]+)"', re.I)
+# ``type=hidden`` and buttons that carry their own text need no label; an
+# explicitly hidden control is not rendered for assistive tech either.
+UNLABELLED_TYPES = re.compile(r'\btype="(hidden|submit|button|reset)"', re.I)
+HIDDEN_ATTR = re.compile(r"(^|\s)hidden(\s|=|$)", re.I)
 SW_CACHE = re.compile(r'const\s+CACHE\s*=\s*["\']dreamai-shell-v(\d+\.\d+\.\d+)["\']')
 APP_VERSION = re.compile(r'^VERSION\s*=\s*"([^"]+)"', re.M)
 PINNED_ASSET = re.compile(r'(?:"|\')(/[^"\']+\?v=\d+\.\d+\.\d+)(?:"|\')')
@@ -122,6 +130,22 @@ def markup_issues(root: Path) -> list[str]:
         for tag in IMG_TAG.findall(text):
             if not ALT_ATTR.search(tag):
                 issues.append(f"{page.name}: <img> without alt attribute")
+        # A text field with no accessible name is invisible to a screen reader.
+        # An id alone only helps when a <label for=...> points at it, so accept
+        # aria-label, aria-labelledby, or a matching label.
+        labelled = set(LABEL_FOR.findall(text))
+        for match in FORM_CONTROL.finditer(text):
+            attrs = match.group(2)
+            if UNLABELLED_TYPES.search(attrs) or HIDDEN_ATTR.search(attrs):
+                continue
+            if CONTROL_NAME.search(attrs):
+                continue
+            control_id = CONTROL_ID.search(attrs)
+            if control_id and control_id.group(1) in labelled:
+                continue
+            issues.append(
+                f"{page.name}: <{match.group(1).lower()}> has no accessible name"
+            )
     return sorted(issues)
 
 
