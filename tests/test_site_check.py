@@ -322,3 +322,36 @@ def test_a_decorative_empty_alt_is_allowed(tmp_path):
     issues = check_site.check_site(site)["issues"]["markup"]
 
     assert issues == []
+
+
+def test_a_text_input_without_a_name_is_reported(tmp_path):
+    site = make_site(tmp_path, '<input class="text-input">')
+
+    issues = check_site.check_site(site)["issues"]["markup"]
+
+    assert any("no accessible name" in item for item in issues)
+
+
+def test_aria_label_names_a_control(tmp_path):
+    site = make_site(tmp_path, '<input class="text-input" aria-label="新对话名称">')
+
+    assert check_site.check_site(site)["issues"]["markup"] == []
+
+
+def test_a_label_element_names_its_control(tmp_path):
+    site = make_site(
+        tmp_path,
+        '<label for="q">问题</label><input id="q" class="text-input">',
+    )
+
+    assert check_site.check_site(site)["issues"]["markup"] == []
+
+
+def test_hidden_and_checkbox_buttons_are_exempt(tmp_path):
+    site = make_site(
+        tmp_path,
+        '<input type="hidden" id="h"><input type="submit" value="go">'
+        '<input type="file" id="f" hidden>',
+    )
+
+    assert check_site.check_site(site)["issues"]["markup"] == []
