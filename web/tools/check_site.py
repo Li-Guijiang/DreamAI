@@ -29,6 +29,8 @@ TITLE = re.compile(r"<title>\s*\S", re.I)
 DESCRIPTION = re.compile(r'<meta\s+name="description"\s+content="\s*\S', re.I)
 BLANK_LINK = re.compile(r"<a\b[^>]*target=\"_blank\"[^>]*>", re.I)
 NOOPENER = re.compile(r"\brel=\"[^\"]*\bnoopener\b", re.I)
+IMG_TAG = re.compile(r"<img\b[^>]*>", re.I)
+ALT_ATTR = re.compile(r"\balt\s*=", re.I)
 SW_CACHE = re.compile(r'const\s+CACHE\s*=\s*["\']dreamai-shell-v(\d+\.\d+\.\d+)["\']')
 APP_VERSION = re.compile(r'^VERSION\s*=\s*"([^"]+)"', re.M)
 PINNED_ASSET = re.compile(r'(?:"|\')(/[^"\']+\?v=\d+\.\d+\.\d+)(?:"|\')')
@@ -114,6 +116,12 @@ def markup_issues(root: Path) -> list[str]:
         for tag in BLANK_LINK.findall(text):
             if not NOOPENER.search(tag):
                 issues.append(f"{page.name}: target=_blank without rel=noopener")
+        # Every image needs an alt attribute. An empty alt is a deliberate
+        # "decorative" marker and is allowed; a missing one is a screen-reader
+        # gap that no other check catches.
+        for tag in IMG_TAG.findall(text):
+            if not ALT_ATTR.search(tag):
+                issues.append(f"{page.name}: <img> without alt attribute")
     return sorted(issues)
 
 
