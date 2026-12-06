@@ -354,8 +354,12 @@ def stream_queue() -> asyncio.Queue:
     reader consumes them, so memory grows for the whole length of an answer.
     With a ceiling, ``put()`` waits and the pump stops reading upstream until
     the writer catches up - ordinary back-pressure, no extra bookkeeping.
+
+    ``asyncio.Queue`` treats a zero or negative size as unbounded, which would
+    silently remove the back-pressure this function promises, so the size is
+    clamped to at least one.
     """
-    return asyncio.Queue(maxsize=settings.stream_queue_size)
+    return asyncio.Queue(maxsize=max(1, settings.stream_queue_size))
 
 
 def daily_snapshot() -> dict:
