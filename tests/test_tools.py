@@ -282,3 +282,14 @@ def test_provider_tools_schema_shape(tmp_path: Path) -> None:
 
     assert schema[0]["type"] == "function"
     assert schema[0]["function"]["name"] == "calculator"
+
+
+def test_a_reply_may_not_request_unbounded_tool_runs() -> None:
+    from dream_ai.tools.parser import MAX_TOOL_CALLS
+
+    block = '<<TOOL {"name": "calculator", "arguments": {"expression": "1+1"}}>>'
+
+    assert len(parse_tool_calls(block * MAX_TOOL_CALLS)) == MAX_TOOL_CALLS
+    with pytest.raises(ToolError):
+        parse_tool_calls(block * (MAX_TOOL_CALLS + 1))
+
