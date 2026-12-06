@@ -233,6 +233,11 @@ SSE 正常结束不等于回答完整：模型达到 `max_tokens` 时同样会�
 现在每轮 `done` 事件带两个字段：`finish`（`length` / `stop` / `filter` / `other`）
 与 `truncated`（布尔值，始终存在）。日志里对应 `finish=length`。
 
+两种来源都会被标成 `finish=length`：模型自己达到 `max_tokens`，以及本站
+的 40 万字符上限（`MAX_REPLY_CHARS`，防止上游无视预算无限流）。区分方法
+是看 `done.chars`：接近 40 万说明是本站上限在起作用，通常意味着上游
+没有遵守 `max_tokens`，应先排查上游配置。
+
 排查顺序：
 
 1. 看 `/api/usage` 的 `truncated` 与 `truncationRate`。偶发的几条不需要处理；
