@@ -115,7 +115,9 @@ async def coalesce(
     # A non-positive threshold means "no cap": merge until the kind changes or
     # the stream ends. Before this guard, `size >= 0` was true for every delta
     # and coalescing silently switched itself off into one event per token.
-    limit = int(max_chars) if max_chars > 0 else None
+    # ``int(inf)`` raises OverflowError, so an infinite threshold is also
+    # treated as "no cap".
+    limit = int(max_chars) if math.isfinite(max_chars) and max_chars > 0 else None
     kind = ""
     buffer: list[str] = []
     size = 0
