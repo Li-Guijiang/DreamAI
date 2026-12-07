@@ -49,3 +49,20 @@ def test_the_reason_never_echoes_a_credential():
     assert reason is not None
     assert "SUPER-SECRET" not in reason
     assert "user" not in reason
+
+
+@pytest.mark.parametrize(
+    ("value", "reason"),
+    [
+        ("https://host.test:99999999/v1", "invalid port"),
+        ("https://host.test:0/v1", "outside 1-65535"),
+        ("https://host.test:abc/v1", "invalid port"),
+    ],
+)
+def test_a_port_outside_the_valid_range_is_reported(value, reason):
+    # urlparse accepts these; the connection fails only at runtime.
+    assert reason in check_base_url(value)
+
+
+def test_a_valid_port_is_accepted():
+    assert check_base_url("https://host.test:8080/v1") is None
