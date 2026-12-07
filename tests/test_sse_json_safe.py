@@ -38,3 +38,19 @@ def test_non_finite_numbers_become_null():
 
 def test_an_ordinary_frame_is_unchanged():
     assert _payload(sse("delta", {"t": "你好"})) == {"t": "你好"}
+
+
+def test_an_unsupported_value_cannot_break_the_frame():
+    # json.dumps raises TypeError on bytes; that used to escape sse() and take
+    # the whole reply down mid-stream.
+    import json
+
+    from app.main import sse
+
+    frame = sse("delta", {"t": b"raw bytes", "n": {1, 2}, "o": object()})
+    body = json.loads(frame.decode().split("data: ", 1)[1])
+
+    assert body["t"] == "raw bytes"
+    assert sorted(body["n"]) == [1, 2]
+    assert body["o"] == "<object>"
+    assert "0x" not in frame.decode()
