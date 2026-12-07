@@ -29,3 +29,13 @@ def test_plain_text_does_not_match():
 
 def test_an_empty_string_does_not_match():
     assert is_run_command("") is False
+
+
+def test_any_whitespace_separates_the_command_from_its_objective():
+    # A tab is a normal paste; "/run\tobjective" used to fall through to chat.
+    assert is_run_command("/run\tbuild a site") is True
+    assert is_run_command("/run\n") is True
+
+
+def test_a_lookalike_without_a_separator_is_still_rejected():
+    assert is_run_command("/runaway") is False
