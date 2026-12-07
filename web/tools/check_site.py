@@ -39,6 +39,9 @@ LABEL_FOR = re.compile(r'<label\b[^>]*\bfor="([^"]+)"', re.I)
 # explicitly hidden control is not rendered for assistive tech either.
 UNLABELLED_TYPES = re.compile(r'\btype="(hidden|submit|button|reset)"', re.I)
 HIDDEN_ATTR = re.compile(r"(^|\s)hidden(\s|=|$)", re.I)
+#: "CONTENTS <span>09</span>" and the numbered entries beneath it.
+TOC_COUNT = re.compile(r"CONTENTS\s*<span>(\d+)</span>", re.I)
+TOC_ENTRY = re.compile(r'<a\s+href="#[^"]*"\s+class="is-active"|<a\s+href="#[^"]*"><span>\d{2}</span>', re.I)
 SW_CACHE = re.compile(r'const\s+CACHE\s*=\s*["\']dreamai-shell-v(\d+\.\d+\.\d+)["\']')
 APP_VERSION = re.compile(r'^VERSION\s*=\s*"([^"]+)"', re.M)
 PINNED_ASSET = re.compile(r'(?:"|\')(/[^"\']+\?v=\d+\.\d+\.\d+)(?:"|\')')
@@ -144,7 +147,26 @@ def markup_issues(root: Path) -> list[str]:
             if control_id and control_id.group(1) in labelled:
                 continue
             issues.append(f"{page.name}: <{match.group(1).lower()}> has no accessible name")
+        # A table of contents that announces "CONTENTS 09" while listing eight
+        # entries is a stale label nobody reads until it is wrong.
+        issues.extend(_toc_issues(page.name, text))
     return sorted(issues)
+
+
+def _toc_issues(page_name: str, text: str) -> list[str]:
+    """The declared table-of-contents count must match the entries listed."""
+    declared = TOC_COUNT.search(text)
+    if not declared:
+        return []
+    entries = TOC_ENTRY.findall(text)
+    if not entries:
+        return []
+    if int(declared.group(1)) != len(entries):
+        return [
+            f"{page_name}: table of contents says {declared.group(1)} "
+            f"but lists {len(entries)} entries"
+        ]
+    return []
 
 
 def sw_issues(root: Path) -> list[str]:
