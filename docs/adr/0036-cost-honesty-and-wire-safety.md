@@ -48,6 +48,20 @@ values an operator puts in the environment.
 14. `dedupe_messages` and `build_digest` raised on `None` while every text
     helper in the same module tolerated it.
 15. `findDeepLink` threw `TypeError` when argv was not an array.
+16. `prepare_messages` sliced the history to `max_history_messages` *before*
+    calling `compress_history`, so every turn beyond the count window was
+    discarded with no digest — the exact silent loss the function's own
+    docstring says it fixed. A 200-turn conversation kept 30 and told the model
+    nothing about the other 170.
+17. `sse()` sanitised non-finite floats but passed any other unsupported value
+    (bytes, a set, a custom object) to `json.dumps`, which raised `TypeError`
+    inside the streaming generator and broke the reply. The fallback also used
+    the default repr, leaking a heap address to the client.
+18. The calculator let `ZeroDivisionError`, a complex result and an infinite
+    value escape: the first two aborted an autonomous run as unhandled
+    exceptions, and `1e400` printed `= inf` as if it were arithmetic.
+19. `findDeepLink`, `dedupe_messages` and `build_digest` raised on a shape they
+    could simply treat as empty.
 
 ## Decision
 
@@ -63,6 +77,10 @@ values an operator puts in the environment.
 - Tier classification asks "is there a real subject beside the strong word?"
   rather than counting characters.
 - Registration, file paths and tool names validate at the boundary they cross.
+- A digest for the turns beyond a cap is computed, not skipped, and every SSE
+  frame is made encodable before it is written.
+- Every tool that reports a failure reports it as `ToolError`: an arithmetic
+  failure is a tool result, not an exception that aborts the run.
 - Two new guards: every example must be named in the setup guide, and a
   declared table-of-contents count must match the entries listed.
 
@@ -72,6 +90,8 @@ values an operator puts in the environment.
 - No request body carries an invalid JSON token, so a corrupt sampling value
   cannot turn into an unexplained 400.
 - A short, substantive design question gets the room it needs.
+- A long conversation keeps its subject even when the window is capped, and no
+  stream frame can fail to serialise.
 - A misconfigured port, an unreachable tool name or an unusable path is named
   at startup rather than at the first use.
 
