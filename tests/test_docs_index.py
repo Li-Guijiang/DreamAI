@@ -126,8 +126,9 @@ def test_the_cli_emits_parseable_json(tmp_path):
 
     payload = json.loads(done.stdout)
     assert done.returncode == 0
-    assert set(payload) == {"adr", "docs", "ok"}
+    assert set(payload) == {"adr", "docs", "examples", "ok"}
     assert {"gaps", "duplicates"} <= set(payload["adr"])
+    assert "unmentioned" in payload["examples"]
 
 
 def test_the_cli_rejects_an_incomplete_index(tmp_path):
@@ -143,3 +144,24 @@ def test_the_cli_rejects_an_incomplete_index(tmp_path):
 
     assert done.returncode == 1
     assert "ADR GAP" in done.stdout
+
+
+def test_an_example_missing_from_the_setup_guide_is_reported(tmp_path):
+    root = make_tree(tmp_path)
+    (root / "examples").mkdir()
+    (root / "examples" / "demo.py").write_text("print('x')\n", encoding="utf-8")
+    (root / "docs" / "SETUP.md").write_text("# Setup\n", encoding="utf-8")
+
+    result = check_docs_index.check(root)
+
+    assert result["examples"]["unmentioned"] == ["demo.py"]
+    assert result["ok"] is False
+
+
+def test_a_documented_example_passes(tmp_path):
+    root = make_tree(tmp_path)
+    (root / "examples").mkdir()
+    (root / "examples" / "demo.py").write_text("print('x')\n", encoding="utf-8")
+    (root / "docs" / "SETUP.md").write_text("# Setup\n\npython examples/demo.py\n", encoding="utf-8")
+
+    assert check_docs_index.check(root)["examples"]["ok"] is True
