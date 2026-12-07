@@ -78,6 +78,12 @@ and writes at 1,000,000 characters. Tool arguments named `name` or `confirmed`
 are dropped before the call, so model output cannot select a different tool or
 approve its own state change.
 
+A path is also refused when it carries a control character (a NUL makes `open`
+raise an opaque error), names a Windows device (`CON` writes to the console, not
+to a file) or has a segment longer than 255 characters. A tool name that a model
+reply could never spell — blank, padded or containing whitespace — is refused at
+registration rather than registering an unreachable tool.
+
 ## Load and volume boundaries
 
 The rate limiter, circuit breaker and stream queue clamp their constructor
