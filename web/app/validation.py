@@ -69,6 +69,14 @@ def check_base_url(value: str) -> str | None:
         return "must not embed credentials"
     if parsed.query or parsed.fragment:
         return "must not carry a query or fragment"
+    # A port outside 1-65535 is accepted by urlparse but fails at connect time,
+    # which is exactly the runtime surprise this check exists to prevent.
+    try:
+        port = parsed.port
+    except ValueError:
+        return "has an invalid port"
+    if port is not None and not 1 <= port <= 65535:
+        return "has a port outside 1-65535"
     return None
 
 
