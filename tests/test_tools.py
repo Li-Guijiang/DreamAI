@@ -320,3 +320,27 @@ def test_an_overlong_path_segment_is_refused(tmp_path: Path) -> None:
     with pytest.raises(ToolError) as caught:
         writer.run(path="a" * 300, content="x")
     assert "longer than 255" in str(caught.value)
+
+
+@pytest.mark.parametrize(
+    ("name", "reason"),
+    [
+        ("", "non-empty"),
+        ("with space", "whitespace"),
+        (" padded", "whitespace"),
+        ("x" * 100, "longer than 64"),
+    ],
+)
+def test_a_tool_that_could_never_be_called_is_refused(name, reason) -> None:
+    # The parser rejects a blank name and trims spaces, so these used to be
+    # registered as tools no model reply could ever invoke.
+    from dream_ai.tools.registry import ToolRegistry
+
+    class NamedTool(CalculatorTool):
+        @property
+        def name(self) -> str:
+            return name
+
+    with pytest.raises(ToolError) as caught:
+        ToolRegistry().register(NamedTool())
+    assert reason in str(caught.value)
