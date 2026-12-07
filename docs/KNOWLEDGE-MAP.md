@@ -1320,3 +1320,67 @@ python -m pytest tests/test_stream_output_cap.py tests/test_stream_backpressure.
 python -m pytest tests/test_peer_headers.py tests/test_ip_masking.py -v
 python -m pytest tests/test_tools.py tests/test_site_check.py tests/test_version_map.py -v
 ```
+
+---
+
+## 32. 数字、线格式与启动期检查
+
+第 30 节处理的是「显示一下」的字符串，第 31 节处理的是「量」。这一节处理
+三类容易被当成小事的地方：给用户看的钱、真正发出去的 JSON、以及运维写在
+环境变量里的值。
+
+### 32.1 不知道就说不知道
+
+`estimate_cost` 遇到非有限的 token 数时把它归零，再算出一个看起来很确定的
+价格——比真实账单低，且没有任何提示。`format_cost` 本来就会把 `None` 显示成
+`unknown`，只是没人用。**数据读不出来时，输出「未知」比输出一个自信的错数
+更负责。**
+
+### 32.2 契约两端一起改
+
+定价有两份实现，parity 测试断言两侧对同一输入给同一结果。只改一侧，测试
+立刻失败——这正是它存在的意义。改契约时要两侧同改，并把 parity 测试的
+断言一起更新，让它描述**新的**共识，而不是删掉它。
+
+### 32.3 NaN 进不了 JSON
+
+`json.dumps` 默认允许 `NaN` / `Infinity`，写出来是裸 token，严格 JSON 解析
+方会拒收。上游收到这样的请求体，只会回一个 400，说不到真正的原因。
+在**构造请求体的唯一出口**上做净化：不可用的采样值直接省略，预算非法就退回
+默认值。可以用 `allow_nan=False` 序列化一遍作为断言。
+
+### 32.4 校验要检查 socket 也会拒绝的部分
+
+`urlparse` 接受 `:99999999` 这样的端口，socket 不接受。启动期校验的意义就是
+把「第一次连接才失败」提前到「启动就看到」。同理：工具名要能被模型拼出来，
+路径要能被文件系统接受（NUL、Windows 设备名 `CON`、超长段）。
+
+### 32.5 判定顺序决定分类结果
+
+难度分档里，「短问题」的快捷判定排在「强词」判定之前，于是
+`设计一个分布式系统架构`（11 字、含两个强词）被判成最轻的一档，
+拿到 768 token 和「一两句话答完」的提示。**先判强信号，再判弱快捷**；
+强词还要配一个真实主题——`为什么？` 本身不是设计问题。
+
+### 32.6 命令分隔符不止空格
+
+`/run` 后跟制表符是正常粘贴，但 `startswith("/run ")` 不认。参数提取用
+`partition(" ")` 同样只认空格。改 `split(maxsplit=1)`，并按空白字符判断边界，
+同时保留对 `/runner` 这类同形命令的拒绝。
+
+### 32.7 一次性输出要保持一行的形状
+
+自治报告是「每步一行」的编号列表，把多行工具结果原样粘进去，编号结构就散了。
+凡是把工具输出嵌入固定格式文本的地方，都要折叠空白并截断。
+
+动手验证：
+
+```bash
+python -m pytest tests/test_pricing.py tests/test_price_parity.py -v
+python -m pytest tests/test_adapters.py tests/test_url_validation.py -v
+python -m pytest tests/test_quality.py tests/test_tier_parity.py -v
+python -m pytest tests/test_cli_command_matching.py tests/test_tools.py -v
+python -m pytest tests/test_autonomy.py tests/test_examples_run.py -v
+python -m pytest tests/test_site_check.py tests/test_docs_index.py -v
+node desktop/test/ci.js
+```
