@@ -32,3 +32,24 @@ CORPUS = (
 @pytest.mark.parametrize("text", CORPUS)
 def test_both_surfaces_rate_the_same_question(text):
     assert local_classify(text) == web_classify(text), text
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "设计一个分布式系统架构",
+        "如何设计缓存",
+    ],
+)
+def test_a_short_design_question_is_deep_on_both_surfaces(text):
+    # The short-question shortcut used to win before the strong vocabulary:
+    # an 11-character architecture question got 768 tokens and a "one or two
+    # sentences" hint.
+    assert web_classify(text) == "deep"
+    assert local_classify(text) == "deep"
+
+
+@pytest.mark.parametrize("text", ["为什么？", "架构", "在设计吗"])
+def test_a_bare_strong_word_is_not_a_design_question(text):
+    assert web_classify(text) == local_classify(text)
+    assert web_classify(text) != "deep"
