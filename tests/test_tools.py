@@ -292,3 +292,31 @@ def test_a_reply_may_not_request_unbounded_tool_runs() -> None:
     assert len(parse_tool_calls(block * MAX_TOOL_CALLS)) == MAX_TOOL_CALLS
     with pytest.raises(ToolError):
         parse_tool_calls(block * (MAX_TOOL_CALLS + 1))
+
+
+@pytest.mark.parametrize(
+    ("path", "reason"),
+    [
+        ("a\x00b.txt", "control characters"),
+        ("CON", "Reserved device"),
+        ("con.txt", "Reserved device"),
+        ("NUL", "Reserved device"),
+        ("LPT9.log", "Reserved device"),
+    ],
+)
+def test_an_unusable_path_is_refused_with_a_reason(tmp_path: Path, path, reason) -> None:
+    from dream_ai.exceptions import ToolError
+
+    writer = FileWriteTool(tmp_path)
+    with pytest.raises(ToolError) as caught:
+        writer.run(path=path, content="x")
+    assert reason in str(caught.value)
+
+
+def test_an_overlong_path_segment_is_refused(tmp_path: Path) -> None:
+    from dream_ai.exceptions import ToolError
+
+    writer = FileWriteTool(tmp_path)
+    with pytest.raises(ToolError) as caught:
+        writer.run(path="a" * 300, content="x")
+    assert "longer than 255" in str(caught.value)
