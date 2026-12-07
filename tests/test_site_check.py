@@ -355,3 +355,16 @@ def test_hidden_and_checkbox_buttons_are_exempt(tmp_path):
     )
 
     assert check_site.check_site(site)["issues"]["markup"] == []
+
+
+def test_a_stale_table_of_contents_count_is_reported(tmp_path):
+    page = (
+        '<div class="docs-toc__label">CONTENTS <span>09</span></div>'
+        '<a href="#a"><span>01</span>A</a>'
+        '<a href="#b"><span>02</span>B</a>'
+    )
+    site = make_site(tmp_path, page)
+
+    issues = check_site.check_site(site)["issues"]["markup"]
+
+    assert any("table of contents says 09 but lists 2" in item for item in issues)
