@@ -5,6 +5,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "web"))
 
 from app.quality import (  # noqa: E402
@@ -194,3 +196,20 @@ def test_a_missing_history_is_treated_as_empty():
 
     assert build_digest(None) == ""
     assert dedupe_messages(None) == []
+
+
+@pytest.mark.parametrize("base", [float("inf"), float("nan"), float("-inf")])
+def test_a_non_finite_baseline_is_replaced_not_forwarded(base):
+    from app.quality import tier_params
+
+    temperature, budget, _hint = tier_params("deep", base, base)
+
+    assert 0.0 <= temperature <= 2.0
+    assert 0 < budget <= 8192
+
+
+@pytest.mark.parametrize("base", [float("inf"), float("nan"), None, "x", True])
+def test_the_sdk_reply_budget_never_raises(base):
+    from dream_ai.quality import reply_budget
+
+    assert 0 < reply_budget("deep", base) <= 8192
