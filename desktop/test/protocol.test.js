@@ -35,6 +35,10 @@ assert.strictEqual(
 );
 assert.strictEqual(protocol.findDeepLink(["Dream AI.exe"]), null);
 
+// 6b. A non-array argument is "no link", not a TypeError in the startup path.
+assert.strictEqual(protocol.findDeepLink("dreamai://probe"), null);
+assert.strictEqual(protocol.findDeepLink(null), null);
+
 // 7. The redirect keeps the original query and adds the answer.
 const redirect = protocol.probeRedirect("https://liguijiang.com/download.html?utm=mail", {
   version: "1.4.0",
