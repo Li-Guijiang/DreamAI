@@ -7,6 +7,7 @@ pure so they stay cheap to call on every turn.
 
 from __future__ import annotations
 
+import math
 import re
 
 _FENCE = "```"
@@ -166,8 +167,17 @@ def classify_tier(text: str) -> str:
 
 
 def reply_budget(tier: str, base: int) -> int:
-    """Token budget for a tier, given the caller's configured maximum."""
-    base = max(1, int(base or 0)) if base else 1024
+    """Token budget for a tier, given the caller's configured maximum.
+
+    A non-finite or non-numeric base used to reach ``int()`` and raise
+    (``OverflowError`` for infinity, ``ValueError`` for NaN); it now falls back
+    to the documented default.
+    """
+    if isinstance(base, bool) or not isinstance(base, (int, float)):
+        base = 1024
+    elif not math.isfinite(base):
+        base = 1024
+    base = max(1, int(base)) if base else 1024
     if tier == TIER_LIGHT:
         return min(base, _LIGHT_CAP)
     if tier == TIER_DEEP:
