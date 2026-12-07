@@ -29,6 +29,18 @@ if TYPE_CHECKING:
 ConfirmationCallback = Callable[[PlanStep, str, dict[str, Any]], bool]
 EventCallback = Callable[[TraceEntry], None]
 
+#: One step in the summary is one line. A tool result such as a file's contents
+#: is multi-line, and pasting it verbatim destroyed the numbered list.
+_SUMMARY_DETAIL_CHARS = 160
+
+
+def _one_line(text: str | None) -> str:
+    """Collapse a tool result to a single bounded line for the summary."""
+    flat = " ".join((text or "").split())
+    if len(flat) <= _SUMMARY_DETAIL_CHARS:
+        return flat
+    return flat[: _SUMMARY_DETAIL_CHARS - 1] + "…"
+
 
 class AutonomyEngine:
     """Run an ordered plan through a think → act → observe → reflect loop."""
@@ -265,6 +277,6 @@ class AutonomyEngine:
         ]
         for index, step in enumerate(steps, start=1):
             detail = step.observation if step.observation else step.error
-            suffix = f" → {detail}" if detail else ""
+            suffix = f" → {_one_line(detail)}" if detail else ""
             lines.append(f"  {index}. [{step.status.value}] {step.title}{suffix}")
         return "\n".join(lines)
