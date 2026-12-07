@@ -705,14 +705,26 @@ STYLE_TEMPERATURE = {"precise": -0.3, "creative": 0.25, "concise": -0.15}
 
 
 def _json_safe(value):
-    """Replace non-finite floats with None so a client can parse the frame."""
+    """Replace anything ``json.dumps`` would reject, so a frame always parses.
+
+    Non-finite floats become None. A bytes value (a provider that hands back
+    raw output) is decoded rather than left to raise ``TypeError`` inside the
+    streaming generator, and any other unsupported type is stringified: losing
+    the shape of one field is better than losing the whole reply.
+    """
     if isinstance(value, float) and not math.isfinite(value):
         return None
     if isinstance(value, dict):
-        return {key: _json_safe(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
+        return {str(key): _json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple, set, frozenset)):
         return [_json_safe(item) for item in value]
-    return value
+    if isinstance(value, bytes):
+        return value.decode("utf-8", errors="replace")
+    if isinstance(value, (str, int, bool)) or value is None:
+        return value
+    # The default repr carries a heap address, which would leak layout details
+    # to the client; the type name is enough to diagnose the shape.
+    return f"<{type(value).__name__}>"
 
 
 def sse(event: str, payload: dict) -> bytes:
