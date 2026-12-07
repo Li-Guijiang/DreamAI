@@ -19,6 +19,7 @@ Three ideas drive the module:
 
 from __future__ import annotations
 
+import math
 import re
 from collections.abc import Sequence
 
@@ -110,7 +111,17 @@ def tier_params(tier: str, base_temperature: float, base_max_tokens: int) -> tup
 
     The hint is appended to the system prompt: it tells the model how much room it
     has, which matters more than the raw numbers for a small model.
+
+    The two baselines are sanitised here as well as at the settings layer: a
+    non-finite temperature used to be returned unchanged by ``max``/``min`` and
+    reached the provider as ``nan``.
     """
+    base_temperature = (
+        min(max(base_temperature, 0.0), 2.0) if math.isfinite(base_temperature) else 0.7
+    )
+    base_max_tokens = (
+        max(0, int(base_max_tokens)) if math.isfinite(base_max_tokens) else 4096
+    )
     if tier == TIER_LIGHT:
         return (
             min(base_temperature, 0.4),
