@@ -90,6 +90,22 @@ TIER_DEEP = "deep"
 
 #: Each of these asks for reasoning rather than recall; one is enough.
 _STRONG_DEEP = ("为什么", "对比", "比较", "怎么实现", "如何设计", "架构", "原理")
+_TRAILING_PUNCT = " \t\u3002\uff1f?!，,\uff1b;\u2026"
+
+
+def _has_strong_signal(body: str) -> bool:
+    """Whether a strong word appears with a real subject beside it.
+
+    "为什么？" and "架构" alone are not questions about anything: the word is the
+    whole text. Requiring something beyond the matched word keeps a bare
+    "为什么？" out of the deep tier while "如何设计缓存" stays in it, which a
+    fixed character count got wrong in both directions.
+    """
+    stripped = body.strip().rstrip(_TRAILING_PUNCT)
+    for word in _STRONG_DEEP:
+        if word in body and len(stripped) > len(word):
+            return True
+    return False
 _DEEP_WORDS = (
     "为什么",
     "对比",
@@ -135,10 +151,13 @@ def classify_tier(text: str) -> str:
         return TIER_DEEP
 
     questions = body.count("?") + body.count("？")
+    # The strong vocabulary is checked before the short-question shortcut.
+    # Otherwise "设计一个分布式系统架构" (11 characters) was rated light and
+    # answered under a "one or two sentences" hint.
+    if _has_strong_signal(body):
+        return TIER_DEEP
     if len(body) <= _LIGHT_MAX_CHARS and questions <= 1:
         return TIER_LIGHT
-    if any(word in body for word in _STRONG_DEEP) and len(body) >= 12:
-        return TIER_DEEP
 
     deep_hits = sum(1 for word in _DEEP_WORDS if word in body)
     if len(body) >= _DEEP_MIN_CHARS or deep_hits >= 2 or questions >= 3:
