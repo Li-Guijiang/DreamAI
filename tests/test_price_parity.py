@@ -89,13 +89,15 @@ def test_a_negative_completion_is_treated_as_zero():
     assert web_estimate(model, 1000, -500) == web_estimate(model, 1000, 0)
 
 
-def test_non_finite_counts_are_zero_on_both_sides():
+def test_a_corrupt_count_is_unknown_on_both_sides():
+    # Non-finite counts are corrupt usage data, not an absent count: both
+    # surfaces report None (rendered as "unknown") instead of billing zero.
     model = "gpt-4o"
     for value in (float("nan"), float("inf"), float("-inf")):
         for estimate in (local_estimate, web_estimate):
-            assert estimate(model, value, 100) == estimate(model, 0, 100)
-            assert estimate(model, 100, value) == estimate(model, 100, 0)
-            assert estimate(model, 100, 10, cached=value) == estimate(model, 100, 10)
+            assert estimate(model, value, 100) is None
+            assert estimate(model, 100, value) is None
+            assert estimate(model, 100, 10, cached=value) is None
 
 
 def test_a_bool_is_never_a_token_count():
