@@ -344,3 +344,4 @@ def test_a_tool_that_could_never_be_called_is_refused(name, reason) -> None:
     with pytest.raises(ToolError) as caught:
         ToolRegistry().register(NamedTool())
     assert reason in str(caught.value)
+
