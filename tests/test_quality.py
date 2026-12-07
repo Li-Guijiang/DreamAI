@@ -187,3 +187,10 @@ def test_an_empty_or_plain_answer_is_left_alone():
 
     assert unclosed_fence("") is False
     assert unclosed_fence("先给结论。") is False
+
+
+def test_a_missing_history_is_treated_as_empty():
+    from app.quality import build_digest, dedupe_messages
+
+    assert build_digest(None) == ""
+    assert dedupe_messages(None) == []
