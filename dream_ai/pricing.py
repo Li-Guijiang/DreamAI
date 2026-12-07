@@ -52,6 +52,13 @@ def _count(value: object) -> int:
     return max(0, int(value))
 
 
+def _corrupt_count(value: object) -> bool:
+    """A non-finite number is corrupt usage data, not an absent count."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    return not math.isfinite(value)
+
+
 def estimate_cost(
     model: str,
     prompt_tokens: int,
@@ -62,6 +69,14 @@ def estimate_cost(
     """USD for one turn, or None when the model is not in the table."""
     price = PRICES.get(model)
     if price is None:
+        return None
+    # A non-finite count means the usage report is corrupt. Billing it as zero
+    # would understate the cost with no hint; None renders as "unknown". A bool
+    # is not a count either, but it is genuinely absent rather than corrupt, so
+    # it stays zero to match the historic behaviour.
+    if _corrupt_count(prompt_tokens) or _corrupt_count(completion_tokens):
+        return None
+    if _corrupt_count(cached):
         return None
     input_price, output_price = price
     prompt = _count(prompt_tokens)
