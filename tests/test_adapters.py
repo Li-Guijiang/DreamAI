@@ -222,3 +222,39 @@ def test_only_anthropic_needs_to_be_asked_for_a_cache():
     for provider_id in ("deepseek", "google"):
         _, _, payload = build(provider_id)
         assert "cache_control" not in json.dumps(payload)
+
+
+@pytest.mark.parametrize("kind", sorted(PROVIDERS))
+def test_a_non_finite_sampling_value_never_reaches_the_body(kind):
+    # json.dumps writes a NaN as the bare token NaN, which is invalid JSON; the
+    # vendor then rejects the whole request for a reason the log cannot explain.
+    url, headers, payload = build_request(
+        PROVIDERS[kind],
+        api_key="k",
+        model="m",
+        messages=MESSAGES,
+        temperature=float("nan"),
+        max_tokens=0,
+        top_p=float("inf"),
+        presence_penalty=float("-inf"),
+    )
+
+    body = json.dumps(payload, ensure_ascii=False, allow_nan=False)  # must not raise
+    assert "NaN" not in body and "Infinity" not in body
+
+
+@pytest.mark.parametrize("kind", sorted(PROVIDERS))
+def test_a_zero_budget_falls_back_to_the_default(kind):
+    _url, _headers, payload = build_request(
+        PROVIDERS[kind],
+        api_key="k",
+        model="m",
+        messages=MESSAGES,
+        temperature=0.7,
+        max_tokens=0,
+    )
+
+    if kind == "google":
+        assert payload["generationConfig"]["maxOutputTokens"] == 1024
+    else:
+        assert payload["max_tokens"] == 1024
