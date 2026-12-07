@@ -405,3 +405,13 @@ def test_disabled_autonomy_raises_configuration_error(tmp_path: Path) -> None:
 
     with pytest.raises(ConfigurationError):
         agent.autonomous_task("Anything")
+
+
+def test_a_multiline_tool_result_stays_on_one_summary_line(tmp_path: Path) -> None:
+    from dream_ai.autonomy.engine import _one_line
+
+    # A file's contents are multi-line; pasting them verbatim broke the
+    # numbered list in the final summary.
+    assert _one_line("line one\nline two\nline three") == "line one line two line three"
+    assert len(_one_line("x" * 500)) <= 160
+    assert _one_line(None) == ""
