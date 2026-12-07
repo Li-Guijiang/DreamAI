@@ -46,6 +46,7 @@ from .insight import (
 from .pricing import configure_prices, estimate_cost, format_cost
 from .providers import BYOK_PROVIDERS, get_provider, public_catalog, resolve_model
 from .quality import (
+    build_digest,
     compress_history,
     dedupe_messages,
     needs_context,
@@ -743,11 +744,22 @@ def prepare_messages(
     a follow-up. The dropped turns now come back as a short digest so the model
     still knows what the conversation was about.
     """
-    chat = [{"role": m.role, "content": m.content} for m in messages][
-        -settings.max_history_messages :
-    ]
+    chat = [{"role": m.role, "content": m.content} for m in messages]
+    # Older turns are folded into the digest, not sliced away. A plain
+    # ``[-limit:]`` dropped them *before* compress_history could see them, so a
+    # long conversation lost its subject with no digest at all - the exact bug
+    # this function claims to have fixed.
+    limit = settings.max_history_messages
+    head: list[dict[str, str]] = []
+    if limit > 0 and len(chat) > limit:
+        head, chat = chat[:-limit], chat[-limit:]
 
     chat, digest = compress_history(chat, settings.max_history_chars, keep_turns=6)
+    if head:
+        # Same default budget compress_history uses for its own digest, so the
+        # two halves of the summary stay comparable in size.
+        older = build_digest(head)
+        digest = "\n".join(part for part in (older, digest) if part)
 
     total = 0
     kept: list[dict[str, str]] = []
