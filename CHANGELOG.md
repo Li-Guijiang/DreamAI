@@ -17,6 +17,10 @@
   device names, control characters and overlong segments are refused.
 - New guards: every example must be named in the setup guide, and a declared
   table-of-contents count must match the entries listed.
+- A conversation longer than the count window now keeps a digest of the turns
+  it could not send, instead of dropping them.
+- An SSE frame can no longer fail to serialise, and the calculator reports
+  division by zero, complex results and infinities as tool errors.
 
 ### Concurrency windows and input ceilings
 
