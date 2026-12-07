@@ -41,7 +41,9 @@ UNLABELLED_TYPES = re.compile(r'\btype="(hidden|submit|button|reset)"', re.I)
 HIDDEN_ATTR = re.compile(r"(^|\s)hidden(\s|=|$)", re.I)
 #: "CONTENTS <span>09</span>" and the numbered entries beneath it.
 TOC_COUNT = re.compile(r"CONTENTS\s*<span>(\d+)</span>", re.I)
-TOC_ENTRY = re.compile(r'<a\s+href="#[^"]*"\s+class="is-active"|<a\s+href="#[^"]*"><span>\d{2}</span>', re.I)
+TOC_ENTRY = re.compile(
+    r'<a\s+href="#[^"]*"\s+class="is-active"|<a\s+href="#[^"]*"><span>\d{2}</span>', re.I
+)
 SW_CACHE = re.compile(r'const\s+CACHE\s*=\s*["\']dreamai-shell-v(\d+\.\d+\.\d+)["\']')
 APP_VERSION = re.compile(r'^VERSION\s*=\s*"([^"]+)"', re.M)
 PINNED_ASSET = re.compile(r'(?:"|\')(/[^"\']+\?v=\d+\.\d+\.\d+)(?:"|\')')

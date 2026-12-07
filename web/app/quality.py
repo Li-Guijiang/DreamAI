@@ -119,9 +119,7 @@ def tier_params(tier: str, base_temperature: float, base_max_tokens: int) -> tup
     base_temperature = (
         min(max(base_temperature, 0.0), 2.0) if math.isfinite(base_temperature) else 0.7
     )
-    base_max_tokens = (
-        max(0, int(base_max_tokens)) if math.isfinite(base_max_tokens) else 4096
-    )
+    base_max_tokens = max(0, int(base_max_tokens)) if math.isfinite(base_max_tokens) else 4096
     if tier == TIER_LIGHT:
         return (
             min(base_temperature, 0.4),

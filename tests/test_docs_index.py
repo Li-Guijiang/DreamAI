@@ -162,6 +162,8 @@ def test_a_documented_example_passes(tmp_path):
     root = make_tree(tmp_path)
     (root / "examples").mkdir()
     (root / "examples" / "demo.py").write_text("print('x')\n", encoding="utf-8")
-    (root / "docs" / "SETUP.md").write_text("# Setup\n\npython examples/demo.py\n", encoding="utf-8")
+    (root / "docs" / "SETUP.md").write_text(
+        "# Setup\n\npython examples/demo.py\n", encoding="utf-8"
+    )
 
     assert check_docs_index.check(root)["examples"]["ok"] is True

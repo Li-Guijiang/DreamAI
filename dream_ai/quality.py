@@ -107,6 +107,8 @@ def _has_strong_signal(body: str) -> bool:
         if word in body and len(stripped) > len(word):
             return True
     return False
+
+
 _DEEP_WORDS = (
     "为什么",
     "对比",

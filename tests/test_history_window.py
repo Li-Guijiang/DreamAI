@@ -18,7 +18,9 @@ def _messages(count: int):
     from app.main import ChatMessage
 
     return [
-        ChatMessage(role="user" if index % 2 == 0 else "assistant", content=f"msg{index} " + "y" * 20)
+        ChatMessage(
+            role="user" if index % 2 == 0 else "assistant", content=f"msg{index} " + "y" * 20
+        )
         for index in range(count)
     ]
 

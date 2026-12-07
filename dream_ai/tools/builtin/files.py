@@ -23,7 +23,14 @@ _MAX_WRITE_CHARS = 1_000_000
 #: Windows reserves these for devices; ``open("CON")`` writes to the console
 #: instead of a file in the workspace, which is not what "write a file" means.
 _RESERVED_DEVICE_NAMES = frozenset(
-    {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
+    {
+        "CON",
+        "PRN",
+        "AUX",
+        "NUL",
+        *(f"COM{i}" for i in range(1, 10)),
+        *(f"LPT{i}" for i in range(1, 10)),
+    }
 )
 
 #: Longest single path component most filesystems accept.
