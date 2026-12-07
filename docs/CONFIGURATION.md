@@ -27,7 +27,7 @@ python web/tools/check_env_docs.py
 | 变量 | 默认值 | 作用 | 约束 |
 |---|---|---|---|
 | `DREAMAI_TEMPERATURE` | `0.7` | 默认采样温度；仅温度不高于 0.3 的请求会查答案缓存 | 裁剪到 0～2；请求可覆盖 |
-| `DREAMAI_MAX_TOKENS` | `4096` | 单次生成的上限 | 最小 256 |
+| `DREAMAI_MAX_TOKENS` | `4096` | 单次生成的上限 | 最小 256；档位会在此基础上按难度缩放 |
 | `DREAMAI_TOP_P` | 未设置 | 核采样参数；设置后参与缓存键 | 合法浮点数，未设置时不发送该参数 |
 | `DREAMAI_PRESENCE_PENALTY` | 未设置 | 重复内容惩罚；设置后参与缓存键 | 合法浮点数，未设置时不发送该参数 |
 | `DREAMAI_SYSTEM_PROMPT` | 内置人格文本 | 追加到所有请求前的系统提示 | 不写入日志与公开配置 |
