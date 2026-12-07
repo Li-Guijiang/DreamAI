@@ -15,9 +15,9 @@ the environment comes from `web/requirements.txt`, and some scripts additionally
 |---|---|---|
 | `make_assets.py` | Generate the site icons (favicon, PWA icons, social card) from the brand assets | After a brand change, to rebuild `web/web/assets/img/` |
 | `check_assets.py` | Verify every local CSS/JS reference exists and all pages pin the same version | Before publishing; also runs in CI through `check_site.py` |
-| `check_site.py` | Check page links, `#anchor` targets, the download manifest and all asset references | Before publishing; also runs in CI |
+| `check_site.py` | Check page links, `#anchor` targets, the download manifest, every asset reference, image `alt` text, form-control names and the table-of-contents count | Before publishing; also runs in CI |
 | `check_env_docs.py` | Verify that server and CLI environment variables are documented | After adding a setting; also runs in CI |
-| `check_docs_index.py` | Verify that every ADR and top-level document appears in its index | After adding a document; also runs in CI |
+| `check_docs_index.py` | Verify that every ADR and top-level document appears in its index, and that every script in `examples/` is named in `docs/SETUP.md` | After adding a document or an example; also runs in CI |
 | `check_copy.py` | Keep documents (including `desktop/` and `assets/` readmes), CLI messages and frontend wording free of banned phrasing; also rejects pictographs in prose | After editing docs or user-facing copy; also runs in CI |
 | `check_meta.py` | Verify head metadata and Open Graph tags on every page | After editing a page head; also runs in CI |
 | `check_versions.py` | Keep server, service worker, installer and changelog versions coherent | Before a release; also runs in CI |
