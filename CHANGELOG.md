@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### Cost honesty, wire safety and startup validation
+
+- A non-finite token count now reports an unknown cost on both surfaces instead
+  of billing zero; `format_cost` was already able to render it.
+- No request body can carry a `NaN` or `Infinity`: sampling values are omitted
+  when unusable and a non-positive budget falls back to the default.
+- A base URL port outside 1-65535 is reported at startup rather than at the
+  first connection.
+- A short design question is no longer rated `light`; the strong vocabulary is
+  checked before the short-question shortcut.
+- `/run` accepts a tab separator, and the objective after it is kept.
+- Tool names and file paths are validated at the boundary: blank names, Windows
+  device names, control characters and overlong segments are refused.
+- New guards: every example must be named in the setup guide, and a declared
+  table-of-contents count must match the entries listed.
+
 ### Concurrency windows and input ceilings
 
 - A zero or negative rate limit, an infinite breaker cooldown, a zero retry
