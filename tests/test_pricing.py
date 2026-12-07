@@ -5,6 +5,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "web"))
 
 from app.pricing import (  # noqa: E402
@@ -118,3 +120,18 @@ def test_an_oversized_override_list_is_bounded():
     raw = ";".join(f"m{i}=1,2" for i in range(MAX_PRICE_ENTRIES + 10))
 
     assert len(parse_price_overrides(raw)) == MAX_PRICE_ENTRIES
+
+
+@pytest.mark.parametrize(
+    "counts",
+    [
+        (float("inf"), 10, 0),
+        (10, float("inf"), 0),
+        (10, 10, float("inf")),
+        (float("nan"), 10, 0),
+    ],
+)
+def test_a_non_finite_count_reports_an_unknown_cost(counts):
+    # Zeroing a corrupt count used to yield a confident, understated number.
+    prompt, completion, cached = counts
+    assert estimate_cost("deepseek-chat", prompt, completion, cached=cached) is None
