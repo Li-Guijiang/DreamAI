@@ -194,7 +194,9 @@ def build_digest(messages: list[dict[str, str]], max_chars: int = 600) -> str:
     """
     lines: list[str] = []
     budget = max_chars
-    for message in messages:
+    # None or a non-list is treated as "nothing to fold", like the text helpers
+    # in this module; a missing digest must not break the caller.
+    for message in messages or ():
         if budget <= 0:
             break
         role = "用户" if message.get("role") == "user" else "助手"

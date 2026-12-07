@@ -131,7 +131,9 @@ def build_digest(messages: Sequence[dict[str, str]], max_chars: int = 600) -> st
     """
     lines: list[str] = []
     budget = max_chars
-    for message in messages:
+    # None or a non-list is treated as "nothing to fold", like the text helpers
+    # in this module; a missing digest must not break the caller.
+    for message in messages or ():
         if budget <= 0:
             break
         role = "用户" if message.get("role") == "user" else "助手"
@@ -277,7 +279,9 @@ def dedupe_messages(messages: Sequence[dict[str, str]]) -> list[dict[str, str]]:
     twice, which doubles the budget for no extra information.
     """
     result: list[dict[str, str]] = []
-    for message in messages:
+    # A missing list is "no history", not an error; the module's text helpers
+    # already accept None the same way.
+    for message in messages or []:
         if (
             result
             and result[-1].get("role") == message.get("role")
