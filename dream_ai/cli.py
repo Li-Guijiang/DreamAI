@@ -119,10 +119,14 @@ def _print_tools(agent: DreamAIAgent, ui: Console) -> None:
 def is_run_command(command: str) -> bool:
     """Whether a REPL line is the autonomous-run command.
 
-    Matching the bare command or the command followed by a space prevents
-    lookalikes such as ``/runner`` from starting an autonomous run.
+    Any whitespace after the command counts as the separator, not just a space:
+    ``/run<TAB>objective`` is a normal paste and used to fall through to chat,
+    sending the literal text to the model. Matching the exact command or a
+    whitespace boundary keeps lookalikes such as ``/runner`` out.
     """
-    return command == "/run" or command.startswith("/run ")
+    if not command.startswith("/run"):
+        return False
+    return len(command) == 4 or command[4].isspace()
 
 
 def _run_tool(agent: DreamAIAgent, rest: str, ui: Console) -> None:
@@ -387,7 +391,10 @@ def main(argv: list[str] | None = None) -> int:
             continue
 
         if is_run_command(command):
-            _, _, rest = user_input.partition(" ")
+            # split(maxsplit=1) honours tabs as well as spaces; partition(" ")
+            # left "/run\tobjective" with no objective at all.
+            parts = user_input.split(maxsplit=1)
+            rest = parts[1] if len(parts) > 1 else ""
             _run_autonomous(agent, settings, rest.strip(), ui)
             continue
 
