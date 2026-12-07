@@ -1373,6 +1373,20 @@ python -m pytest tests/test_tools.py tests/test_site_check.py tests/test_version
 自治报告是「每步一行」的编号列表，把多行工具结果原样粘进去，编号结构就散了。
 凡是把工具输出嵌入固定格式文本的地方，都要折叠空白并截断。
 
+### 32.8 先切片，再折叠，等于没折叠
+
+按条数截断历史时，如果先 `history[-limit:]` 再交给 `compress_history`，
+被切掉的那些轮次**永远进不了摘要**——而函数的文档正写着「不再静默丢弃」。
+正确顺序是：先算摘要（对将被切掉的头部），再应用上限。这类缺陷的特点是
+看着完全正常：对话短的时候行为正确，只有长对话才丢主语。
+
+### 32.9 序列化之前先问「能不能序列化」
+
+`sse()` 把非有限浮点换成了 `None`，却把 `bytes`、`set`、自定义对象原样交给
+`json.dumps`，后者抛 `TypeError`，整个流当场断掉。凡是有「净化函数」的地方，
+都要保证净化后的结果**一定能**被下游编码；兜底也别用默认 `repr()`——
+它带着堆地址，等于把内存布局告诉客户端。
+
 动手验证：
 
 ```bash
@@ -1382,5 +1396,7 @@ python -m pytest tests/test_quality.py tests/test_tier_parity.py -v
 python -m pytest tests/test_cli_command_matching.py tests/test_tools.py -v
 python -m pytest tests/test_autonomy.py tests/test_examples_run.py -v
 python -m pytest tests/test_site_check.py tests/test_docs_index.py -v
+python -m pytest tests/test_history_window.py tests/test_history_fold_parity.py -v
+python -m pytest tests/test_sse_json_safe.py tests/test_calculator_limits.py -v
 node desktop/test/ci.js
 ```
