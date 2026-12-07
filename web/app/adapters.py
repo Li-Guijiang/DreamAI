@@ -16,6 +16,22 @@ from .providers import Provider
 ANTHROPIC_VERSION = "2023-06-01"
 
 
+def _usable_number(value: object) -> bool:
+    """A finite number a provider can serialise, and not a bool."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    return math.isfinite(value)
+
+
+def _sampling(value: float | None) -> float | None:
+    """A sampling knob that is safe to send, or None to leave it out."""
+    if value is None:
+        return None
+    if not _usable_number(value):
+        return None
+    return round(float(value), 4)
+
+
 def build_request(
     provider: Provider,
     *,
@@ -39,6 +55,16 @@ def build_request(
     the one vendor that has to be asked. OpenAI caches long prefixes on its own,
     and Gemini needs a separately created cache, so the flag is a no-op for both.
     """
+    # Sampling values are sanitised once, here, for every provider. A NaN or
+    # infinite value used to reach the payload verbatim: ``json.dumps`` writes it
+    # as the bare token NaN, which is invalid JSON, and the vendor rejects the
+    # whole request with a 400 that says nothing about the real cause.
+    temperature = _sampling(temperature)
+    top_p = _sampling(top_p)
+    presence_penalty = _sampling(presence_penalty)
+    # A zero or negative budget is not something any vendor accepts; fall back
+    # to the documented default rather than sending a value that fails.
+    max_tokens = int(max_tokens) if _usable_number(max_tokens) and max_tokens > 0 else 1024
     if provider.kind == "anthropic":
         system = "\n\n".join(m["content"] for m in messages if m["role"] == "system")
         chat = [m for m in messages if m["role"] != "system"]
@@ -46,9 +72,10 @@ def build_request(
             "model": model,
             "messages": chat,
             "max_tokens": max_tokens,
-            "temperature": temperature,
             "stream": True,
         }
+        if temperature is not None:
+            payload["temperature"] = temperature
         if system and prompt_cache:
             # The persona and the owner dossier are the same on every turn, which
             # is exactly the prefix a prompt cache is for. One breakpoint is
@@ -80,8 +107,10 @@ def build_request(
         system = "\n\n".join(m["content"] for m in messages if m["role"] == "system")
         payload: dict = {
             "contents": contents,
-            "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens},
+            "generationConfig": {"maxOutputTokens": max_tokens},
         }
+        if temperature is not None:
+            payload["generationConfig"]["temperature"] = temperature
         if system:
             payload["systemInstruction"] = {"parts": [{"text": system}]}
         if top_p is not None:
@@ -95,10 +124,11 @@ def build_request(
     payload = {
         "model": model,
         "messages": messages,
-        "temperature": temperature,
         "max_tokens": max_tokens,
         "stream": True,
     }
+    if temperature is not None:
+        payload["temperature"] = temperature
     if include_usage:
         # The final SSE chunk then carries a top-level `usage` object. Without
         # this field most vendors simply never send token counts on a stream.
