@@ -90,7 +90,26 @@ class CalculatorTool(Tool):
             raise ToolError(f"Invalid arithmetic expression: {expression!r}") from exc
         if sum(1 for _ in ast.walk(tree)) > MAX_AST_NODES:
             raise ToolError(f"Expression has too many terms (limit {MAX_AST_NODES}).")
-        return self._visit(tree.body)  # type: ignore[no-any-return]
+        try:
+            value = self._visit(tree.body)
+        except ToolError:
+            raise
+        except ZeroDivisionError as exc:
+            # The agent's tool boundary reports ToolError; a bare ZeroDivision
+            # aborted an autonomous run as an unhandled exception.
+            raise ToolError("Division by zero.") from exc
+        except (TypeError, ValueError, OverflowError) as exc:
+            # A negative base with a fractional exponent yields a complex number,
+            # which has no place in an arithmetic answer.
+            raise ToolError("The expression has no real numeric result.") from exc
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            # A complex result (`(-1)**0.5`) has no place in an arithmetic
+            # answer, and ``round`` on it raises a TypeError of its own.
+            raise ToolError("The expression has no real numeric result.")
+        if isinstance(value, float) and not math.isfinite(value):
+            # 1e400 parses to infinity; "= inf" is not an arithmetic answer.
+            raise ToolError("Result is not a finite number.")
+        return value  # type: ignore[no-any-return]
 
     def _visit(self, node: ast.AST) -> float:
         if isinstance(node, ast.Constant):
