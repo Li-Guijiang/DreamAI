@@ -79,7 +79,10 @@ function probeRedirect(returnUrl, info) {
  * @param {string[]} argv
  */
 function findDeepLink(argv) {
-  return (argv || []).find((arg) => typeof arg === "string" && arg.startsWith("dreamai://")) || null;
+  // A string has no ``find``; a caller mistake must read as "no link", not
+  // throw out of the startup path that decides what window to open.
+  const list = Array.isArray(argv) ? argv : [];
+  return list.find((arg) => typeof arg === "string" && arg.startsWith("dreamai://")) || null;
 }
 
 /** Everything the install registry would tell us, without reading the registry. */
