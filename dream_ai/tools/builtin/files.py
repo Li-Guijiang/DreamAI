@@ -15,9 +15,19 @@ from ...exceptions import ToolError
 from ..base import Tool
 
 _MAX_READ_CHARS = 2000
+
 # A model can emit a very long string in one tool call. Without a ceiling a
 # single write can fill the disk; with one, the tool returns a clear error.
 _MAX_WRITE_CHARS = 1_000_000
+
+#: Windows reserves these for devices; ``open("CON")`` writes to the console
+#: instead of a file in the workspace, which is not what "write a file" means.
+_RESERVED_DEVICE_NAMES = frozenset(
+    {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
+)
+
+#: Longest single path component most filesystems accept.
+_MAX_NAME_CHARS = 255
 
 
 class _SandboxedFileTool(Tool):
@@ -30,7 +40,23 @@ class _SandboxedFileTool(Tool):
         if not path or not str(path).strip():
             raise ToolError(f"{self.name} requires a non-empty 'path' argument.")
 
-        candidate = Path(str(path).strip())
+        text = str(path).strip()
+        # A NUL (or any control character) makes open() raise an opaque error,
+        # and on Windows a reserved device name such as CON does not create a
+        # file at all: it redirects to the console. Both are refused here, where
+        # the reason can be explained.
+        if any(ord(character) < 32 or ord(character) == 127 for character in text):
+            raise ToolError("Path must not contain control characters.")
+        segments = [part for part in text.replace("\\", "/").split("/") if part not in ("", ".")]
+        for segment in segments:
+            if segment.upper().split(".")[0] in _RESERVED_DEVICE_NAMES:
+                raise ToolError(f"Reserved device name cannot be used as a file: {segment!r}")
+            if len(segment) > _MAX_NAME_CHARS:
+                raise ToolError(
+                    f"Path segment is longer than {_MAX_NAME_CHARS} characters: {segment[:20]!r}..."
+                )
+
+        candidate = Path(text)
         if candidate.is_absolute():
             raise ToolError("Absolute paths are not allowed; use a workspace-relative path.")
 
