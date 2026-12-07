@@ -53,6 +53,13 @@ def _count(value: object) -> int:
     return max(0, int(value))
 
 
+def _finite_count(value: object) -> bool:
+    """Whether a token count is usable, so a corrupt one is not billed as zero."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    return math.isfinite(value)
+
+
 def estimate_cost(
     model: str,
     prompt_tokens: int,
@@ -70,6 +77,13 @@ def estimate_cost(
     """
     price = PRICES.get(model)
     if price is None:
+        return None
+    # A non-finite count means the usage report is corrupt. Returning a number
+    # computed from the zeroed count would understate the bill without a hint;
+    # None is rendered as "unknown" by format_cost.
+    if not _finite_count(prompt_tokens) or not _finite_count(completion_tokens):
+        return None
+    if not _finite_count(cached):
         return None
     input_price, output_price = price
     prompt = _count(prompt_tokens)
