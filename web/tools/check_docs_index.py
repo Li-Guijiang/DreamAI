@@ -82,13 +82,31 @@ def check_docs_index(root: Path = ROOT) -> dict:
     }
 
 
+def check_examples(root: Path = ROOT) -> dict:
+    """Every script in ``examples/`` must be mentioned in the setup guide.
+
+    An undocumented example is dead weight: nobody runs it, so it rots until
+    the next reader copies it and finds it broken.
+    """
+    examples = root / "examples"
+    guide = root / "docs" / "SETUP.md"
+    if not examples.is_dir() or not guide.is_file():
+        return {"files": 0, "unmentioned": [], "ok": True}
+    text = guide.read_text(encoding="utf-8")
+    names = sorted(path.name for path in examples.glob("*.py"))
+    unmentioned = [name for name in names if name not in text]
+    return {"files": len(names), "unmentioned": unmentioned, "ok": not unmentioned}
+
+
 def check(root: Path = ROOT) -> dict:
     adr = check_adr_index(root)
     docs = check_docs_index(root)
+    examples = check_examples(root)
     return {
         "adr": adr,
         "docs": docs,
-        "ok": adr["ok"] and docs["ok"],
+        "examples": examples,
+        "ok": adr["ok"] and docs["ok"] and examples["ok"],
     }
 
 
@@ -103,6 +121,8 @@ def _format(result: dict) -> str:
         lines.append(f"  ADR GAP: {number:04d}")
     for number in result["adr"]["duplicates"]:
         lines.append(f"  DUPLICATE ADR: {number:04d}")
+    for name in result.get("examples", {}).get("unmentioned", []):
+        lines.append(f"  UNDOCUMENTED EXAMPLE: {name}")
     lines.append("docs index: OK" if result["ok"] else "docs index: FAILED")
     return "\n".join(lines)
 
