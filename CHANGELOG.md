@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### Contracts held under odd input
+
+- A malformed upstream frame (a non-list `choices` or `candidates`) is ignored
+  instead of ending the stream.
+- The rate limiter, response cache and circuit breaker clamp an unusable setting
+  through `coerce.py` instead of raising before the clamp runs.
+- `算一下 2+3` reaches the calculator; the planner accepts a missing objective.
+- A non-string message or preference is refused with the module's own error type.
+- `format_cost` renders a non-numeric total as `unknown`.
+- `/tool` and `/remember` require a word boundary, so `/rememberxyz` is no longer
+  accepted as the remember command.
+- The desktop local-tools sanitiser strips control and bidi characters, and a
+  test keeps it in step with the document writer.
+- A finished flow only releases its own abort slot.
+- The SDK dedupes a repeated turn before compressing history, as the web does.
+- New guards: heading outline, table-of-contents count, ADR front matter and
+  relative links in the prose.
+
 ### Cost honesty, wire safety and startup validation
 
 - A non-finite token count now reports an unknown cost on both surfaces instead
@@ -554,7 +572,6 @@
 - Consecutive duplicate turns are collapsed before the model sees them.
 - Both prompts now ask where the uncertainty is and how to check it.
 
-## Unreleased
 
 ### Serving behaviour
 
@@ -569,7 +586,6 @@
 - Prompt-injection detection hardens the system prompt for that turn and logs it.
 - `/api/health` now reports breaker state and cache counters.
 
-## Unreleased
 
 ### Answer shape
 
@@ -582,7 +598,6 @@
 - `top_p` is supported by all three wire dialects and `presence_penalty` by
   OpenAI-compatible ones; both stay unset unless configured.
 
-## Unreleased
 
 ### Turn planning
 
@@ -601,7 +616,6 @@
 - The CLI and desktop shell repair whole replies locally: close an unclosed code
   fence, drop a repeated sentence, retry once when the reply is empty.
 
-## Unreleased
 
 ### Models
 
@@ -612,7 +626,6 @@
   contents/thought parts are handled natively.
 - Custom model ids are accepted, so any gateway name works without a code change.
 
-## Unreleased
 
 ### Thinking panel
 
@@ -630,7 +643,6 @@
 - `limit_emoji()` enforces it after generation, stashing fenced and inline code
   first so a script that prints emoji is left alone.
 
-## Unreleased
 
 ### Answer quality
 
@@ -650,7 +662,6 @@
 
 - Unchanged in content; only the surrounding prompt grew.
 
-## Unreleased
 
 ### AI core
 
@@ -665,8 +676,6 @@
   store refuses past 200 notes instead of truncating.
 - Privacy is enforced in code: contacts never enter the system prompt, and model
   output on a public surface passes through a contact mask.
-
-
 
 
 ## v1.5.0 — 2026-10-31
