@@ -39,3 +39,31 @@ def test_a_broken_delay_never_produces_an_infinite_sleep(delay):
 def test_an_attempt_below_one_still_waits():
     # A zero attempt index would otherwise multiply the base to nothing.
     assert retry_delay(0.6, 0) > 0
+
+def test_the_wait_has_a_ceiling():
+    from app.llm import MAX_RETRY_DELAY
+
+    # A long retry chain used to grow without bound and read as a hung request.
+    for attempt in (10, 50, 200):
+        assert retry_delay(0.6, attempt) <= MAX_RETRY_DELAY
+
+
+def test_the_attempt_count_is_bounded_at_both_ends():
+    import asyncio
+
+    from app.llm import MAX_ATTEMPTS, LLMError, stream_with_retry
+
+    calls = []
+
+    async def always_fails():
+        calls.append(1)
+        raise LLMError("upstream down", status_code=503)
+        yield ("content", "never")  # pragma: no cover - keeps the generator type
+
+    async def run():
+        with pytest.raises(LLMError):
+            async for _item in stream_with_retry(always_fails, attempts=50, delay=0.0):
+                pass
+
+    asyncio.run(run())
+    assert len(calls) == MAX_ATTEMPTS
