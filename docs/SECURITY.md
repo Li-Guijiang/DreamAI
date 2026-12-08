@@ -84,6 +84,11 @@ to a file) or has a segment longer than 255 characters. A tool name that a model
 reply could never spell — blank, padded or containing whitespace — is refused at
 registration rather than registering an unreachable tool.
 
+Generated file names keep neither control characters nor bidi overrides, in both
+desktop writers (`documents.js` and `local-tools.js`); a test compares the two so
+one cannot be fixed without the other. Replies and tool names are still the only
+inputs a model can influence, so those two are where the checks matter most.
+
 ## Load and volume boundaries
 
 The rate limiter, circuit breaker and stream queue clamp their constructor
