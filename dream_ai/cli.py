@@ -116,17 +116,27 @@ def _print_tools(agent: DreamAIAgent, ui: Console) -> None:
     ui.blank()
 
 
+def is_command(command: str, name: str) -> bool:
+    """Whether a lowered REPL line is ``name`` or ``name`` plus arguments.
+
+    A bare ``startswith`` let a typo through: ``/rememberxyz hello`` recorded
+    "hello" as a preference instead of reporting an unknown command, and
+    ``/toolbox`` ran the tool command. Requiring the exact command or a
+    whitespace boundary keeps the lookalikes out.
+    """
+    if not command.startswith(name):
+        return False
+    return len(command) == len(name) or command[len(name)].isspace()
+
+
 def is_run_command(command: str) -> bool:
     """Whether a REPL line is the autonomous-run command.
 
     Any whitespace after the command counts as the separator, not just a space:
-    ``/run<TAB>objective`` is a normal paste and used to fall through to chat,
-    sending the literal text to the model. Matching the exact command or a
-    whitespace boundary keeps lookalikes such as ``/runner`` out.
+    ``/run<TAB>objective`` is a normal paste and would otherwise fall through to
+    chat, sending the literal text to the model.
     """
-    if not command.startswith("/run"):
-        return False
-    return len(command) == 4 or command[4].isspace()
+    return is_command(command, "/run")
 
 
 def _run_tool(agent: DreamAIAgent, rest: str, ui: Console) -> None:
@@ -410,14 +420,14 @@ def main(argv: list[str] | None = None) -> int:
             _print_tools(agent, ui)
             continue
 
-        if command.startswith("/tool"):
-            _, _, rest = user_input.partition(" ")
-            _run_tool(agent, rest, ui)
+        if is_command(command, "/tool"):
+            parts = user_input.split(maxsplit=1)
+            _run_tool(agent, parts[1] if len(parts) > 1 else "", ui)
             continue
 
-        if command.startswith("/remember"):
-            _, _, note = user_input.partition(" ")
-            note = note.strip()
+        if is_command(command, "/remember"):
+            parts = user_input.split(maxsplit=1)
+            note = (parts[1] if len(parts) > 1 else "").strip()
             if not note:
                 ui.line("Usage: /remember <your preference>")
                 ui.blank()
