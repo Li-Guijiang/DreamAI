@@ -267,3 +267,14 @@ def test_a_docs_page_that_omits_the_cli_version_is_reported(tmp_path):
     result = check_versions.check(root)
 
     assert any("does not quote the CLI version" in item for item in result["issues"])
+
+
+def test_a_second_unreleased_heading_is_reported(tmp_path):
+    root = tmp_path
+    (root / "CHANGELOG.md").write_text(
+        "# Changelog\n\n## Unreleased\n\n### A\n\n## Unreleased\n\n### B\n", encoding="utf-8"
+    )
+
+    issues = check_versions.changelog_issues(root)
+
+    assert any("## Unreleased" in issue for issue in issues)
