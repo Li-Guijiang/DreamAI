@@ -368,3 +368,19 @@ def test_a_stale_table_of_contents_count_is_reported(tmp_path):
     issues = check_site.check_site(site)["issues"]["markup"]
 
     assert any("table of contents says 09 but lists 2" in item for item in issues)
+
+
+def test_a_skipped_heading_level_is_reported(tmp_path):
+    site = make_site(tmp_path, "<h1>A</h1><h3>B</h3>")
+
+    issues = check_site.check_site(site)["issues"]["markup"]
+
+    assert any("skips a level" in item for item in issues)
+
+
+def test_two_h1_elements_are_reported(tmp_path):
+    site = make_site(tmp_path, "<h1>A</h1><h1>B</h1>")
+
+    issues = check_site.check_site(site)["issues"]["markup"]
+
+    assert any("exactly one <h1>" in item for item in issues)
