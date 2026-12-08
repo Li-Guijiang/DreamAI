@@ -132,10 +132,11 @@ def test_the_cli_emits_parseable_json(tmp_path):
 
     payload = json.loads(done.stdout)
     assert done.returncode == 0
-    assert set(payload) == {"adr", "docs", "examples", "frontMatter", "ok"}
+    assert set(payload) == {"adr", "docs", "examples", "frontMatter", "links", "ok"}
     assert {"gaps", "duplicates"} <= set(payload["adr"])
     assert "unmentioned" in payload["examples"]
     assert "problems" in payload["frontMatter"]
+    assert "problems" in payload["links"]
 
 
 def test_the_cli_rejects_an_incomplete_index(tmp_path):
