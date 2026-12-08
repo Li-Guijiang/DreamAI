@@ -104,3 +104,12 @@ def test_a_bool_is_never_a_token_count():
     model = "gpt-4o"
     for estimate in (local_estimate, web_estimate):
         assert estimate(model, True, 10) == estimate(model, 0, 10)
+
+
+@pytest.mark.parametrize("value", ["x", True, [1], {}, object()])
+def test_a_non_numeric_total_renders_as_unknown(value):
+    # math.isfinite on a non-number raises TypeError and broke the bubble.
+    from dream_ai.pricing import format_cost as local_format
+
+    for format_cost in (local_format, web_format):
+        assert format_cost(value) == "unknown"
