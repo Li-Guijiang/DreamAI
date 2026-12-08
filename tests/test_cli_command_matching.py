@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from dream_ai.cli import is_run_command
 
 
@@ -39,3 +41,21 @@ def test_any_whitespace_separates_the_command_from_its_objective():
 
 def test_a_lookalike_without_a_separator_is_still_rejected():
     assert is_run_command("/runaway") is False
+
+@pytest.mark.parametrize(
+    ("line", "name", "expected"),
+    [
+        ("/tool", "/tool", True),
+        ("/tool calculator {}", "/tool", True),
+        ("/toolbox", "/tool", False),
+        ("/tools", "/tool", False),
+        ("/remember", "/remember", True),
+        ("/remember 少用感叹号", "/remember", True),
+        # A typo used to record "hi" as a preference instead of being unknown.
+        ("/rememberxyz hi", "/remember", False),
+    ],
+)
+def test_a_command_requires_a_word_boundary(line, name, expected):
+    from dream_ai.cli import is_command
+
+    assert is_command(line, name) is expected
