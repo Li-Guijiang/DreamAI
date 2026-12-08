@@ -23,6 +23,9 @@ INDEX = DOCS / "README.md"
 ADR_INDEX = ADR / "README.md"
 LOCAL_LINK = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
 ADR_FILE = re.compile(r"^\d{4}-.+\.md$")
+ADR_STATUS = re.compile(r"\*\*Status:\*\*\s*(\w+)")
+ADR_DATE = re.compile(r"\*\*Date:\*\*\s*\d{4}-\d{2}-\d{2}")
+ADR_STATUSES = ("Accepted", "Deprecated", "Proposed", "Superseded")
 
 
 def links_in(text: str) -> list[str]:
@@ -32,6 +35,29 @@ def links_in(text: str) -> list[str]:
         for target in LOCAL_LINK.findall(text)
         if not target.startswith(("http://", "https://", "#", "mailto:"))
     ]
+
+
+def check_adr_front_matter(root: Path = ROOT) -> dict:
+    """Every ADR states its status and the day it was accepted.
+
+    A decision record without a date cannot be ordered against the others, and
+    "when did we change this?" is the first question anyone asks of it.
+    """
+    adr = root / "docs" / "adr"
+    problems: list[str] = []
+    files = sorted(p for p in adr.glob("*.md") if ADR_FILE.match(p.name))
+    for path in files:
+        text = path.read_text(encoding="utf-8")
+        status = ADR_STATUS.search(text)
+        if not status:
+            problems.append(f"{path.name}: no **Status:** line")
+        elif status.group(1) not in ADR_STATUSES:
+            problems.append(
+                f"{path.name}: status {status.group(1)!r} is not one of {', '.join(ADR_STATUSES)}"
+            )
+        if not ADR_DATE.search(text):
+            problems.append(f"{path.name}: no **Date:** line in YYYY-MM-DD form")
+    return {"files": len(files), "problems": problems, "ok": not problems}
 
 
 def check_adr_index(root: Path = ROOT) -> dict:
@@ -102,11 +128,13 @@ def check(root: Path = ROOT) -> dict:
     adr = check_adr_index(root)
     docs = check_docs_index(root)
     examples = check_examples(root)
+    front = check_adr_front_matter(root)
     return {
         "adr": adr,
         "docs": docs,
         "examples": examples,
-        "ok": adr["ok"] and docs["ok"] and examples["ok"],
+        "frontMatter": front,
+        "ok": adr["ok"] and docs["ok"] and examples["ok"] and front["ok"],
     }
 
 
@@ -123,6 +151,8 @@ def _format(result: dict) -> str:
         lines.append(f"  DUPLICATE ADR: {number:04d}")
     for name in result.get("examples", {}).get("unmentioned", []):
         lines.append(f"  UNDOCUMENTED EXAMPLE: {name}")
+    for problem in result.get("frontMatter", {}).get("problems", []):
+        lines.append(f"  ADR FRONT MATTER: {problem}")
     lines.append("docs index: OK" if result["ok"] else "docs index: FAILED")
     return "\n".join(lines)
 
