@@ -48,3 +48,4 @@ New decisions should be added as numbered Markdown files, e.g.
 | [0034](./0034-auth-privacy-and-log-integrity.md) | Auth, privacy and log integrity |
 | [0035](./0035-concurrency-windows-and-input-ceilings.md) | Concurrency windows and input ceilings |
 | [0036](./0036-cost-honesty-and-wire-safety.md) | Cost honesty, wire safety and startup validation |
+| [0037](./0037-contracts-under-odd-input.md) | Contracts held under odd input |
