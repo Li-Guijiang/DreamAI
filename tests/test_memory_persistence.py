@@ -328,3 +328,21 @@ def test_a_file_with_nan_is_not_loaded(tmp_path: Path) -> None:
     path.write_text('{"preferences": [NaN]}', encoding="utf-8")
 
     assert read_json(path, {"fallback": True}) == {"fallback": True}
+
+@pytest.mark.parametrize("content", [None, 123, ""])
+def test_a_non_string_message_is_a_clean_refusal(content) -> None:
+    # None used to reach ``.strip()`` and surface as AttributeError.
+    from dream_ai.exceptions import DreamAIError
+    from dream_ai.memory.session_memory import InMemorySessionMemory
+
+    with pytest.raises(DreamAIError):
+        InMemorySessionMemory().append("user", content)
+
+
+@pytest.mark.parametrize("text", [None, 123, ""])
+def test_a_non_string_preference_is_a_clean_refusal(tmp_path: Path, text) -> None:
+    from dream_ai.exceptions import DreamAIError
+    from dream_ai.memory.preferences import PreferenceMemory
+
+    with pytest.raises(DreamAIError):
+        PreferenceMemory(tmp_path / "prefs.json").remember(text)
