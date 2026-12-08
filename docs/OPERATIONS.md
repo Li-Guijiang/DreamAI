@@ -564,6 +564,15 @@ service worker 缓存版本与下载清单。
 | `MISSING ASSET` | HTML 引用了不存在的 CSS/JS | 补文件，或修正路径 |
 | `VERSION CONFLICT` | 两个页面给同一个文件标了不同版本 | 统一到最新 `?v=`，并确认该版本文件已更新 |
 | `BROKEN PAGE LINK` / `BROKEN ANCHOR` | 页面或锚点目标不存在 | 同步修改导航或 `id` |
+| `BAD MARKUP` | 图片缺 `alt`、表单控件没有可访问名称、标题跳级或出现多个 `h1` | 给控件补 `aria-label` 或 `<label for>`；调整标题层级 |
+| 目录声明数与条目数不符 | `CONTENTS 09` 与实际条目数不同 | 增删条目的同时更新声明数字 |
+| `ADR FRONT MATTER` | ADR 缺 `**Status:**` 或 `**Date:**`，或状态词不在允许集合内 | 补上元信息；状态只能是 Accepted / Deprecated / Proposed / Superseded |
+| `BROKEN LINK IN PROSE` | 文档正文里的相对链接指向不存在的文件 | 改路径，或删掉已经过时的引用 |
+| `UNDOCUMENTED EXAMPLE` | `examples/` 里新增脚本但 `SETUP.md` 没提 | 在快速开始的命令列表里补一行 |
+| 变更日志出现多个 `## Unreleased` | 每轮发布都新加了一个块 | 只保留一个，把新段落放进它下面 |
+
+文档类守卫失败不阻断运行，但会阻断发布：一条指向已删除文件的链接，
+比没有链接更容易误导读者。
 | `STALE SERVICE WORKER` | `sw.js` 的缓存版本低于服务端 `VERSION` | 提升 `dreamai-shell-vX.Y.Z`，否则访客会继续拿到旧页面 |
 | `BAD MANIFEST` | 下载清单的版本、文件名、哈希、大小或日期不自洽 | 修正 `downloads/latest.json` |
 | `unversioned (warning)` | 本地图片没有 `?v=` | 默认不阻断；需要全量管控时用 `--strict` |
