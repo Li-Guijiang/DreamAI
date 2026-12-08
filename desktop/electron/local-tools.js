@@ -252,6 +252,11 @@ const RESERVED_NAMES = /^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?$/i;
 
 function sanitizeFilename(name) {
   let cleaned = String(name || "")
+    // Control characters are invalid on Windows and bidi overrides let a name
+    // display an extension it does not have. documents.js strips the same set;
+    // the two copies drifted once already.
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "")
     .replace(/[\\/:*?"<>|]/g, "-")
     .replace(/\s+/g, " ")
     .trim()
