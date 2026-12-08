@@ -97,8 +97,29 @@ def read_versions_safe(root: Path) -> dict[str, str | None]:
         return {}
 
 
+def changelog_issues(root: Path = ROOT) -> list[str]:
+    """One "Unreleased" heading holds every section that has not shipped.
+
+    A second one is the artefact of appending a whole block per round, and it
+    makes the file read as if there were two pending releases.
+    """
+    changelog = root / "CHANGELOG.md"
+    if not changelog.is_file():
+        return []
+    unreleased = sum(
+        1
+        for line in changelog.read_text(encoding="utf-8").splitlines()
+        if line.strip() == "## Unreleased"
+    )
+    if unreleased > 1:
+        return [f"CHANGELOG.md has {unreleased} '## Unreleased' headings; keep one"]
+    return []
+
+
 def check(root: Path = ROOT) -> dict:
     issues: list[str] = []
+
+    issues.extend(changelog_issues(root))
 
     required = (
         root / "web" / "app" / "config.py",
