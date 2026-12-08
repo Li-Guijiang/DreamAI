@@ -34,9 +34,16 @@ code, documentation, bug reports, ideas, and feedback.
   ruff check dream_ai tests examples web/app web/tools
   ruff format --check dream_ai tests examples web/app web/tools
   node desktop/test/ci.js
-  python web/tools/check_site.py
-  python web/tools/check_copy.py
+  python web/tools/make_downloads.py --check
+  for tool in check_assets check_site check_env_docs check_docs_index \
+              check_meta check_versions check_dom_refs check_sitemap check_copy; do
+    python web/tools/$tool.py || exit 1
+  done
+  node --check web/web/assets/js/app.js
   ```
+
+  That list is the same set CI runs. Running only the two or three checks a
+  change seems to touch is the usual reason a green local branch fails in CI.
 
   `web/tools/archive/` is excluded from lint and format checks: those are
   one-off operational scripts kept for traceability (see `web/tools/README.md`).
