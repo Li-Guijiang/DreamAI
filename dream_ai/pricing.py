@@ -91,7 +91,11 @@ def estimate_cost(
 
 def format_cost(total: float | None) -> str:
     """Human form: fractions of a cent are unreadable at full precision."""
-    if total is None or not math.isfinite(total) or total < 0:
+    # A non-number reaches ``math.isfinite`` and raises TypeError; a caller that
+    # passed a stray string should see "unknown", not a broken chat bubble.
+    if isinstance(total, bool) or not isinstance(total, (int, float)):
+        return "unknown"
+    if not math.isfinite(total) or total < 0:
         # Keep the two surfaces identical: a broken price shows "unknown".
         return "unknown"
     if total == 0:
