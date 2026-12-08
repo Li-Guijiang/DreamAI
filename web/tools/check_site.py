@@ -39,6 +39,8 @@ LABEL_FOR = re.compile(r'<label\b[^>]*\bfor="([^"]+)"', re.I)
 # explicitly hidden control is not rendered for assistive tech either.
 UNLABELLED_TYPES = re.compile(r'\btype="(hidden|submit|button|reset)"', re.I)
 HIDDEN_ATTR = re.compile(r"(^|\s)hidden(\s|=|$)", re.I)
+HEADING = re.compile(r"<h([1-6])\b", re.I)
+
 #: "CONTENTS <span>09</span>" and the numbered entries beneath it.
 TOC_COUNT = re.compile(r"CONTENTS\s*<span>(\d+)</span>", re.I)
 TOC_ENTRY = re.compile(
@@ -152,7 +154,27 @@ def markup_issues(root: Path) -> list[str]:
         # A table of contents that announces "CONTENTS 09" while listing eight
         # entries is a stale label nobody reads until it is wrong.
         issues.extend(_toc_issues(page.name, text))
+        issues.extend(_heading_issues(page.name, text))
     return sorted(issues)
+
+
+def _heading_issues(page_name: str, text: str) -> list[str]:
+    """One ``h1`` per page, and no skipped level in the outline.
+
+    A screen reader announces the outline in order, so an ``h3`` that follows an
+    ``h1`` reads as a subsection of nothing.
+    """
+    levels = [int(level) for level in HEADING.findall(text)]
+    if not levels:
+        return []
+    issues: list[str] = []
+    if levels.count(1) != 1:
+        issues.append(f"{page_name}: expected exactly one <h1>, found {levels.count(1)}")
+    for previous, current in zip(levels, levels[1:], strict=False):
+        if current > previous + 1:
+            issues.append(f"{page_name}: <h{current}> follows <h{previous}> and skips a level")
+            break
+    return issues
 
 
 def _toc_issues(page_name: str, text: str) -> list[str]:
