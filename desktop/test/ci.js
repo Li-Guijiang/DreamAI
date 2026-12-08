@@ -20,6 +20,7 @@ const { spawnSync } = require("child_process");
 const suites = [
   "local-tools.test.js",
   "documents-filenames.test.js",
+  "filename-parity.test.js",
   "agent-read.test.js",
   "agent-log.test.js",
   "update.test.js",
