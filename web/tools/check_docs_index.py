@@ -37,6 +37,31 @@ def links_in(text: str) -> list[str]:
     ]
 
 
+def check_doc_links(root: Path = ROOT) -> dict:
+    """Every relative link in the prose points at a file that exists.
+
+    A link that rots is worse than no link: the reader assumes the page was
+    written against a tree that still exists. This covers the README, every
+    page under ``docs/`` and the two sub-readmes that carry paths.
+    """
+    candidates = [root / "README.md", *sorted((root / "docs").rglob("*.md"))]
+    for extra in ("desktop/README.md", "web/tools/README.md", "assets/README.md"):
+        candidates.append(root / extra)
+    # Count only the pages that are actually read, so the summary line is honest.
+    pages = [page for page in candidates if page.is_file()]
+    problems: list[str] = []
+    for page in pages:
+        for target in LOCAL_LINK.findall(page.read_text(encoding="utf-8")):
+            if target.startswith(("http://", "https://", "mailto:", "#")):
+                continue
+            clean = target.split("#", 1)[0]
+            if not clean:
+                continue
+            if not (page.parent / clean).exists():
+                problems.append(f"{page.relative_to(root).as_posix()} -> {clean}")
+    return {"pages": len(pages), "problems": problems, "ok": not problems}
+
+
 def check_adr_front_matter(root: Path = ROOT) -> dict:
     """Every ADR states its status and the day it was accepted.
 
@@ -129,12 +154,14 @@ def check(root: Path = ROOT) -> dict:
     docs = check_docs_index(root)
     examples = check_examples(root)
     front = check_adr_front_matter(root)
+    links = check_doc_links(root)
     return {
         "adr": adr,
         "docs": docs,
         "examples": examples,
         "frontMatter": front,
-        "ok": adr["ok"] and docs["ok"] and examples["ok"] and front["ok"],
+        "links": links,
+        "ok": adr["ok"] and docs["ok"] and examples["ok"] and front["ok"] and links["ok"],
     }
 
 
@@ -153,6 +180,8 @@ def _format(result: dict) -> str:
         lines.append(f"  UNDOCUMENTED EXAMPLE: {name}")
     for problem in result.get("frontMatter", {}).get("problems", []):
         lines.append(f"  ADR FRONT MATTER: {problem}")
+    for problem in result.get("links", {}).get("problems", []):
+        lines.append(f"  BROKEN LINK IN PROSE: {problem}")
     lines.append("docs index: OK" if result["ok"] else "docs index: FAILED")
     return "\n".join(lines)
 
