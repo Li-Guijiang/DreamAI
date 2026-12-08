@@ -32,6 +32,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 from . import llm, owner_auth, owner_store, peer
 from .adapters import FINISH_LENGTH
 from .cache import ResponseCache, make_key
+from .coerce import as_count
 from .config import IDENTITY_ANSWER, VERSION, WEB_DIR, is_identity_question, load_settings
 from .errors import error_payload, final_message, validation_reason
 from .guard import CircuitBreaker
@@ -182,8 +183,8 @@ class RateLimiter:
         # A zero limit made ``hit()`` read ``bucket[0]`` on an empty deque and
         # raise IndexError. Clamp here, as ResponseCache does for its sizes, so
         # a caller-supplied zero degrades to "one per window" instead.
-        self._limit = max(1, int(limit))
-        self._window = max(0, int(window))
+        self._limit = as_count(limit, default=1, minimum=1)
+        self._window = as_count(window, default=60)
         self._hits: dict[str, deque[float]] = defaultdict(deque)
         self._lock = asyncio.Lock()
 

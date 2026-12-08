@@ -24,6 +24,8 @@ import time
 from collections import OrderedDict
 from collections.abc import Callable, Sequence
 
+from .coerce import as_count, as_ratio, as_seconds
+
 
 def make_key(
     provider: str,
@@ -76,14 +78,14 @@ class ResponseCache:
         ttl_jitter: float = 0.0,
         rng: random.Random | None = None,
     ) -> None:
-        self.max_items = max(1, max_items)
-        self.ttl = max(0.0, ttl)
+        self.max_items = as_count(max_items, default=128, minimum=1)
+        self.ttl = as_seconds(ttl, default=300.0)
         self.enabled = self.ttl > 0
         # Zero disables the byte ceiling; anything else is a hard budget.
-        self.max_bytes = max(0, max_bytes)
+        self.max_bytes = as_count(max_bytes, default=DEFAULT_MAX_BYTES)
         # Answers written in one burst would otherwise all expire together and
         # send every repeat question upstream at the same instant.
-        self.ttl_jitter = min(0.5, max(0.0, ttl_jitter))
+        self.ttl_jitter = as_ratio(ttl_jitter, default=0.0, maximum=0.5)
         self._rng = rng if rng is not None else random.Random()
         self._clock = clock
         self._items: OrderedDict[str, tuple[str, float]] = OrderedDict()

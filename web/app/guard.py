@@ -14,9 +14,10 @@ States follow the usual three-phase model:
 
 from __future__ import annotations
 
-import math
 import time
 from collections.abc import Callable
+
+from .coerce import as_count, as_seconds
 
 CLOSED = "closed"
 OPEN = "open"
@@ -32,11 +33,11 @@ class CircuitBreaker:
         cooldown: float = 30.0,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
-        self.threshold = max(1, threshold)
         # An infinite cooldown would keep the breaker open forever, since
-        # ``clock() - opened_at`` can never reach it. Fall back to a normal
-        # cooldown for a non-finite value, as the settings parser does.
-        self.cooldown = max(1.0, cooldown if math.isfinite(cooldown) else 30.0)
+        # ``clock() - opened_at`` can never reach it; a non-numeric one used to
+        # raise before the clamp could run. Both fall back to the default.
+        self.threshold = as_count(threshold, default=3, minimum=1)
+        self.cooldown = as_seconds(cooldown, default=30.0, minimum=1.0)
         self._clock = clock
         self._failures = 0
         self._state = CLOSED
