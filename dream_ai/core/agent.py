@@ -34,6 +34,7 @@ from ..quality import (
     classify_tier,
     close_fences,
     compress_history,
+    dedupe_messages,
     dedupe_sentences,
     looks_empty,
     needs_context,
@@ -211,8 +212,12 @@ class DreamAIAgent:
             return local
 
         self._conversation.add_user(trim_long_input(user_text))
+        # The same turn twice is one turn: pressing enter twice, or replaying a
+        # shell history line, used to spend the budget on an identical question
+        # and make the model answer it as if asked twice. The web already
+        # deduped; the SDK did not.
         history, digest = compress_history(
-            list(self._conversation.history()), self._max_history_chars
+            dedupe_messages(list(self._conversation.history())), self._max_history_chars
         )
         if digest:
             # The folded turns are gone from this request; without the note, a
