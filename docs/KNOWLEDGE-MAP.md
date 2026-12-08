@@ -1400,3 +1400,74 @@ python -m pytest tests/test_history_window.py tests/test_history_fold_parity.py 
 python -m pytest tests/test_sse_json_safe.py tests/test_calculator_limits.py -v
 node desktop/test/ci.js
 ```
+
+---
+
+## 33. 用「喂坏数据」的方式找契约
+
+前几节都是从具体现象出发：一个 500、一段丢失的历史、一次误判。
+这一节换方向：**主动把畸形数据灌进去**，看谁先崩，再判断「崩」是不是
+一条本该存在的边界。
+
+### 33.1 校验容器，再下标访问
+
+`finish_from_chunk` 读 `choices[0]`，只做了真值判断：
+`chunk.get("choices")` 若返回一个 dict、数字或 `True`，`[0]` 就会抛
+`KeyError` 或 `TypeError`，而这段代码正跑在流式循环里——一个畸形分块
+就能终止整条回答。同一个文件里的 `parse_chunk` 已用 `_as_list` 兜底，
+`finish` 与 `usage` 没有。**凡是要下标的地方，先确认它是列表。**
+
+### 33.2 钳制要发生在 int() 之前
+
+限流器、缓存、熔断器都写着「越界就取默认」，实现却是
+`max(1, int(limit))`。`int("x")` 抛 `ValueError`，`int(inf)` 抛
+`OverflowError`，`max(1, None)` 抛 `TypeError`——钳制还没轮到就先崩了。
+把顺序倒过来：**先判类型与有限性，再钳制**，并把这套判断收进一个
+`coerce.py`，三个组件共用，避免各自写一份略有差异的版本。
+
+### 33.3 拒绝要用自己的异常类型
+
+`append("user", None)` 曾经抛 `AttributeError`（`.strip()` 落空），而
+`append("user", "")` 抛的是文档写明的 `DreamAIError`。同一个函数对两种
+「空」给出两种错误类型，调用方无法统一处理。**边界上的拒绝，应该长成
+该模块自己的样子。**
+
+### 33.4 命令前缀要卡词边界
+
+`/run` 在 0036 已改成「精确或空白分隔」，`/tool` 与 `/remember` 却仍是
+`startswith`。后果具体：`/rememberxyz 你好` 会把「你好」存进长期记忆，
+而不是报未知命令。三个命令现在共用一个 `is_command`，改一处即可。
+
+### 33.5 同一规则的两份实现，必须互相对照
+
+桌面端有两个文件名清洗函数：`documents.js` 与 `local-tools.js`。
+0036 给前者补了控制字符与双向覆盖字符的处理，后者漏了——于是
+`报表\u202Etxt.exe` 在这条路径上仍能伪装扩展名。
+修完之后加了一个**对照测试**：同一批输入喂给两个函数，结果必须一致。
+重复本身不可怕，**重复而无人对照**才可怕。
+
+### 33.6 共享槽位只由主人释放
+
+`state.abort` 是一个槽位，四个流程都会写。`finally` 里无条件
+`state.abort = null`，意味着先结束的流程会摘掉后开始流程的「停止」按钮。
+改成 `if (state.abort === controller)` 只释放自己的那份。
+浏览器代码没有单测框架，就退一步：**用源码契约测试**断言
+每一处释放都被这行条件包着。
+
+### 33.7 契约测试也能发现「文档比代码乐观」
+
+给 `resolve_model` 写测试时假设「未知模型名会回退到默认」，实际是原样
+透传。查文档发现这正是设计（网关可能暴露枚举不到的模型名）。
+结论：**测试写不下去时，先读文档**；两者不一致时，先判断哪边才是意图。
+
+动手验证：
+
+```bash
+python -m pytest tests/test_adapter_fuzz.py tests/test_coerce.py -v
+python -m pytest tests/test_planner.py tests/test_memory_persistence.py -v
+python -m pytest tests/test_cli_command_matching.py tests/test_provider_catalog.py -v
+python -m pytest tests/test_style_temperature.py tests/test_retry_backoff.py -v
+python -m pytest tests/test_frontend_abort_slot.py tests/test_history_pipeline.py -v
+python -m pytest tests/test_doc_links.py tests/test_adr_front_matter.py -v
+node desktop/test/ci.js
+```
