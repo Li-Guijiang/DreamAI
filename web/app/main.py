@@ -700,6 +700,19 @@ STYLE_PROMPTS = {
 }
 STYLE_TEMPERATURE = {"precise": -0.3, "creative": 0.25, "concise": -0.15}
 
+#: Providers accept 0-2 in practice; the site keeps its own answers inside this
+#: band so a style cannot push a model into nonsense or into a frozen reply.
+MIN_TEMPERATURE = 0.0
+MAX_TEMPERATURE = 1.5
+
+
+def apply_style_temperature(temperature: float, style: str) -> float:
+    """The style offset, kept inside the band the site will actually send."""
+    shifted = temperature + STYLE_TEMPERATURE.get(style, 0.0)
+    # ``max``/``min`` order matters: max(0.0, nan) is 0.0, which keeps a NaN from
+    # escaping, while min would return the NaN.
+    return min(MAX_TEMPERATURE, max(MIN_TEMPERATURE, shifted))
+
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -1134,7 +1147,7 @@ async def chat(payload: ChatRequest, request: Request) -> Response:
     ]
     messages, dropped = prepare_messages(safe_history, system_prompt)
     temperature = payload.temperature if payload.temperature is not None else settings.temperature
-    temperature = min(1.5, max(0.0, temperature + STYLE_TEMPERATURE.get(style, 0.0)))
+    temperature = apply_style_temperature(temperature, style)
 
     # Size the reply to the question: a greeting does not need 4k tokens, and a
     # design question should not be cut off at 768.
