@@ -1772,7 +1772,10 @@ ${results.map((r, i) => `步骤 ${i + 1}（${steps[i].title}）：\n${r}`).join(
       repaint();
     } finally {
       setStreaming(false);
-      state.abort = null;
+      // Only release the slot if it still holds this flow's controller. A
+      // second flow that started meanwhile owns the slot now, and clearing it
+      // would leave its 停止 button wired to nothing.
+      if (state.abort === controller) state.abort = null;
       setAgentState("空闲", false);
       if (work.steps.length || work.final || work.error) {
         session.messages.push(work);
@@ -2039,7 +2042,10 @@ ${task}`;
       }
     } finally {
       setStreaming(false);
-      state.abort = null;
+      // Only release the slot if it still holds this flow's controller. A
+      // second flow that started meanwhile owns the slot now, and clearing it
+      // would leave its 停止 button wired to nothing.
+      if (state.abort === controller) state.abort = null;
       setAgentState("空闲", false);
       scrollToBottom();
     }
@@ -2590,7 +2596,10 @@ ${task}`;
       repaint();
     } finally {
       setStreaming(false);
-      state.abort = null;
+      // Only release the slot if it still holds this flow's controller. A
+      // second flow that started meanwhile owns the slot now, and clearing it
+      // would leave its 停止 button wired to nothing.
+      if (state.abort === controller) state.abort = null;
       setAgentState("空闲", false);
       scrollToBottom();
     }
@@ -2960,7 +2969,10 @@ ${task}`;
       }
       stopReveal();
       setStreaming(false);
-      state.abort = null;
+      // Only release the slot if it still holds this flow's controller. A
+      // second flow that started meanwhile owns the slot now, and clearing it
+      // would leave its 停止 button wired to nothing.
+      if (state.abort === controller) state.abort = null;
       setAgentState("空闲", false);
       if (!errored && assistant.content) {
         agentLog("done", `回答完成 · ${assistant.content.length} 字`);
