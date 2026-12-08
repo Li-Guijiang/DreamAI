@@ -293,12 +293,14 @@ def finish_from_chunk(kind: str, event: str, data: str) -> str | None:
         return normalise_finish(delta.get("stop_reason"))
 
     if kind == "google":
-        candidates = chunk.get("candidates") or []
+        # ``_as_list`` matters: a whole-dict or numeric ``candidates`` field
+        # made ``candidates[0]`` raise and took the stream down.
+        candidates = _as_list(chunk.get("candidates"))
         if not candidates or not isinstance(candidates[0], dict):
             return None
         return normalise_finish(candidates[0].get("finishReason"))
 
-    choices = chunk.get("choices") or []
+    choices = _as_list(chunk.get("choices"))
     if not choices or not isinstance(choices[0], dict):
         return None
     return normalise_finish(choices[0].get("finish_reason"))
