@@ -24,7 +24,9 @@ class InMemorySessionMemory(Memory):
     def append(self, role: str, content: str) -> None:
         if role not in _VALID_ROLES:
             raise DreamAIError(f"Invalid message role: {role!r}")
-        if not content.strip():
+        # A non-string would reach ``.strip()`` and raise AttributeError, which
+        # reads as a bug in the caller rather than as the documented refusal.
+        if not isinstance(content, str) or not content.strip():
             raise DreamAIError("Cannot append an empty message.")
         self._messages.append({"role": role, "content": content})
 

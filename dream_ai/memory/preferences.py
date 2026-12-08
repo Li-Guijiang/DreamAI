@@ -29,6 +29,10 @@ class PreferenceMemory:
 
     def remember(self, text: str) -> None:
         """Record a preference, ignoring duplicates and blank input."""
+        # ``text.split()`` raises on None or a number; the documented refusal
+        # for blank input is a DreamAIError, and a non-string is the same case.
+        if not isinstance(text, str):
+            raise DreamAIError("Preference text cannot be empty.")
         note = " ".join(text.split())[: self.MAX_NOTE_CHARS]
         if not note:
             raise DreamAIError("Preference text cannot be empty.")
