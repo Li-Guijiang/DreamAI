@@ -213,3 +213,14 @@ def test_the_sdk_reply_budget_never_raises(base):
     from dream_ai.quality import reply_budget
 
     assert 0 < reply_budget("deep", base) <= 8192
+
+def test_a_repeated_turn_is_sent_once():
+    from dream_ai.quality import dedupe_messages
+
+    turns = [
+        {"role": "user", "content": "同一个问题"},
+        {"role": "user", "content": "同一个问题"},
+        {"role": "assistant", "content": "答案"},
+        {"role": "user", "content": "同一个问题"},
+    ]
+    assert dedupe_messages(turns) == [turns[0], turns[2], turns[3]]
