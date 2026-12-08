@@ -40,6 +40,10 @@ _CALC_KEYWORDS = (
     "多少",
     "计算",
     "求和",
+    # "算一下 2+3" is the way most people phrase "calculate"; without this the
+    # planner fell through to a plain conversation step. A bare "算了" cannot
+    # produce a calculator step because no expression is found.
+    "算",
 )
 
 _EXPRESSION_PATTERN = re.compile(r"[A-Za-z]*(?:[0-9]|\()[0-9A-Za-z+\-*/().%\s]*(?:[0-9)]|\()")
@@ -63,7 +67,8 @@ class RuleBasedPlanner(Planner):
     """
 
     def decompose(self, objective: str) -> list[PlanStep]:
-        text = objective.lower()
+        # A missing objective is an empty plan request, not an AttributeError.
+        text = (objective or "").lower()
         steps: list[PlanStep] = []
 
         if any(keyword in text for keyword in _TIME_KEYWORDS):
