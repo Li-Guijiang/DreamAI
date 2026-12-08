@@ -283,6 +283,14 @@ async def _stream_raw(
         raise LLMError("无法连接模型服务，请稍后重试。", 503) from exc
 
 
+#: No backoff should outlast the client's patience; a longer wait is a hang.
+MAX_RETRY_DELAY = 8.0
+
+#: Enough attempts to ride out a blip, few enough to fail before the visitor
+#: gives up and reloads.
+MAX_ATTEMPTS = 5
+
+
 def retry_delay(delay: float, attempt: int) -> float:
     """Seconds to wait before retry number ``attempt`` (1-based).
 
@@ -294,7 +302,9 @@ def retry_delay(delay: float, attempt: int) -> float:
     # A non-finite delay would make the sleep infinite (or undefined); treat it
     # as no wait so a retry still happens.
     wait = delay if math.isfinite(delay) else 0.0
-    base = max(0.0, wait) * max(1, attempt)
+    # The wait grows with the attempt, so without a ceiling a long retry chain
+    # would look like a hung request while it holds a concurrency slot.
+    base = min(MAX_RETRY_DELAY, max(0.0, wait) * max(1, attempt))
     return base / 2 + random.uniform(0, base / 2)
 
 
@@ -313,8 +323,12 @@ async def stream_with_retry(
     with no error, so the visitor got a blank answer and the breaker never
     learned about the failure.
     """
+    # Clamped at both ends: zero used to produce an empty stream, and an
+    # unbounded value would keep a single request alive through dozens of
+    # attempts, each with its own backoff.
+    attempts = min(MAX_ATTEMPTS, max(1, attempts))
     produced = False
-    for attempt in range(1, max(1, attempts) + 1):
+    for attempt in range(1, attempts + 1):
         try:
             async for item in factory():
                 produced = True
