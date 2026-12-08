@@ -329,6 +329,7 @@ def test_a_file_with_nan_is_not_loaded(tmp_path: Path) -> None:
 
     assert read_json(path, {"fallback": True}) == {"fallback": True}
 
+
 @pytest.mark.parametrize("content", [None, 123, ""])
 def test_a_non_string_message_is_a_clean_refusal(content) -> None:
     # None used to reach ``.strip()`` and surface as AttributeError.

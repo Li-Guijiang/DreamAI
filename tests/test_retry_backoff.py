@@ -40,6 +40,7 @@ def test_an_attempt_below_one_still_waits():
     # A zero attempt index would otherwise multiply the base to nothing.
     assert retry_delay(0.6, 0) > 0
 
+
 def test_the_wait_has_a_ceiling():
     from app.llm import MAX_RETRY_DELAY
 

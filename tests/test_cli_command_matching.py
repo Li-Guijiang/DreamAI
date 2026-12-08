@@ -42,6 +42,7 @@ def test_any_whitespace_separates_the_command_from_its_objective():
 def test_a_lookalike_without_a_separator_is_still_rejected():
     assert is_run_command("/runaway") is False
 
+
 @pytest.mark.parametrize(
     ("line", "name", "expected"),
     [

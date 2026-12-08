@@ -37,6 +37,8 @@ def as_seconds(value: object, default: float = DEFAULT_SECONDS, minimum: float =
     return max(minimum, float(value))
 
 
-def as_ratio(value: object, default: float = 0.0, minimum: float = 0.0, maximum: float = 1.0) -> float:
+def as_ratio(
+    value: object, default: float = 0.0, minimum: float = 0.0, maximum: float = 1.0
+) -> float:
     """A finite fraction clipped to ``[minimum, maximum]``."""
     return min(maximum, as_seconds(value, default, minimum))

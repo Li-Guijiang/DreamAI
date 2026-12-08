@@ -214,6 +214,7 @@ def test_the_sdk_reply_budget_never_raises(base):
 
     assert 0 < reply_budget("deep", base) <= 8192
 
+
 def test_a_repeated_turn_is_sent_once():
     from dream_ai.quality import dedupe_messages
 

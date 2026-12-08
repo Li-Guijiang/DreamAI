@@ -263,6 +263,7 @@ def compress_history(
         return list(messages), ""
     return tail, build_digest(head)
 
+
 def dedupe_messages(messages: list[dict[str, str]]) -> list[dict[str, str]]:
     """Drop consecutive messages that repeat the same role and text.
 
@@ -275,10 +276,9 @@ def dedupe_messages(messages: list[dict[str, str]]) -> list[dict[str, str]]:
     for message in messages or []:
         if result:
             previous = result[-1]
-            if (
-                previous.get("role") == message.get("role")
-                and previous.get("content") == message.get("content")
-            ):
+            if previous.get("role") == message.get("role") and previous.get(
+                "content"
+            ) == message.get("content"):
                 continue
         result.append(message)
     return result
