@@ -262,3 +262,23 @@ def compress_history(
     if total <= max_chars:
         return list(messages), ""
     return tail, build_digest(head)
+
+def dedupe_messages(messages: list[dict[str, str]]) -> list[dict[str, str]]:
+    """Drop consecutive messages that repeat the same role and text.
+
+    Pressing enter twice, or replaying a shell history line, sends the same turn
+    twice; the model then answers as if it were asked twice, which spends the
+    budget for no extra information. Mirrors ``web/app/quality.py``.
+    """
+    result: list[dict[str, str]] = []
+    # A missing list is "no history", not an error.
+    for message in messages or []:
+        if result:
+            previous = result[-1]
+            if (
+                previous.get("role") == message.get("role")
+                and previous.get("content") == message.get("content")
+            ):
+                continue
+        result.append(message)
+    return result
