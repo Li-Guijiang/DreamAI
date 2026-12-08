@@ -18,7 +18,9 @@ def make_tree(tmp_path: Path) -> Path:
     docs = tmp_path / "docs"
     adr = docs / "adr"
     adr.mkdir(parents=True)
-    (adr / "0001-first.md").write_text("# first", encoding="utf-8")
+    (adr / "0001-first.md").write_text(
+        "# first\n\n- **Status:** Accepted\n- **Date:** 2026-01-02\n", encoding="utf-8"
+    )
     (adr / "README.md").write_text(
         "| ADR | Title |\n|---|---|\n| [0001](./0001-first.md) | First |\n",
         encoding="utf-8",
@@ -41,7 +43,9 @@ def test_the_published_indexes_are_complete():
 
 def test_an_unindexed_adr_is_reported(tmp_path):
     root = make_tree(tmp_path)
-    (root / "docs" / "adr" / "0002-second.md").write_text("# second", encoding="utf-8")
+    (root / "docs" / "adr" / "0002-second.md").write_text(
+        "# second\n\n- **Status:** Accepted\n- **Date:** 2026-01-02\n", encoding="utf-8"
+    )
 
     result = check_docs_index.check_adr_index(root)
 
@@ -61,7 +65,9 @@ def test_a_broken_adr_link_is_reported(tmp_path):
 
 def test_a_gap_in_adr_numbering_is_reported(tmp_path):
     root = make_tree(tmp_path)
-    (root / "docs" / "adr" / "0003-third.md").write_text("# third", encoding="utf-8")
+    (root / "docs" / "adr" / "0003-third.md").write_text(
+        "# third\n\n- **Status:** Accepted\n- **Date:** 2026-01-02\n", encoding="utf-8"
+    )
 
     result = check_docs_index.check_adr_index(root)
 
@@ -126,14 +132,17 @@ def test_the_cli_emits_parseable_json(tmp_path):
 
     payload = json.loads(done.stdout)
     assert done.returncode == 0
-    assert set(payload) == {"adr", "docs", "examples", "ok"}
+    assert set(payload) == {"adr", "docs", "examples", "frontMatter", "ok"}
     assert {"gaps", "duplicates"} <= set(payload["adr"])
     assert "unmentioned" in payload["examples"]
+    assert "problems" in payload["frontMatter"]
 
 
 def test_the_cli_rejects_an_incomplete_index(tmp_path):
     root = make_tree(tmp_path)
-    (root / "docs" / "adr" / "0003-third.md").write_text("# third", encoding="utf-8")
+    (root / "docs" / "adr" / "0003-third.md").write_text(
+        "# third\n\n- **Status:** Accepted\n- **Date:** 2026-01-02\n", encoding="utf-8"
+    )
 
     done = subprocess.run(
         [sys.executable, str(TOOL), "--root", str(root)],
