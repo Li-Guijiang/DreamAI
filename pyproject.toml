@@ -28,7 +28,15 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0", "ruff>=0.6"]
+# Mirrors requirements-dev.txt: without the web extras the web test files are
+# skipped by importorskip in CI and from an editable install alike.
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.6",
+  "fastapi>=0.115,<1.0",
+  "uvicorn[standard]>=0.30,<1.0",
+  "httpx>=0.27,<1.0",
+]
 
 [project.scripts]
 dream-ai = "dream_ai.cli:main"
