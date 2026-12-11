@@ -21,6 +21,9 @@ def make_tree(tmp_path: Path) -> Path:
     workflow.parent.mkdir(parents=True)
     names = sorted(path.name for path in TOOL.parent.glob("check_*.py"))
     workflow.write_text("\n".join(names) + "\n", encoding="utf-8")
+    (tmp_path / "pyproject.toml").write_text(
+        '[project]\nrequires-python = ">=3.11"\n', encoding="utf-8"
+    )
 
     docs = tmp_path / "docs"
     adr = docs / "adr"
