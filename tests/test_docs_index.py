@@ -15,6 +15,13 @@ import check_docs_index  # noqa: E402
 
 
 def make_tree(tmp_path: Path) -> Path:
+    # A synthetic CI workflow that names every real delivery tool: the CI
+    # coverage check is part of this CLI too.
+    workflow = tmp_path / ".github" / "workflows" / "ci.yml"
+    workflow.parent.mkdir(parents=True)
+    names = sorted(path.name for path in TOOL.parent.glob("check_*.py"))
+    workflow.write_text("\n".join(names) + "\n", encoding="utf-8")
+
     docs = tmp_path / "docs"
     adr = docs / "adr"
     adr.mkdir(parents=True)
@@ -132,11 +139,12 @@ def test_the_cli_emits_parseable_json(tmp_path):
 
     payload = json.loads(done.stdout)
     assert done.returncode == 0
-    assert set(payload) == {"adr", "docs", "examples", "frontMatter", "links", "ok"}
+    assert set(payload) == {"adr", "docs", "examples", "frontMatter", "links", "ciTools", "ok"}
     assert {"gaps", "duplicates"} <= set(payload["adr"])
     assert "unmentioned" in payload["examples"]
     assert "problems" in payload["frontMatter"]
     assert "problems" in payload["links"]
+    assert "problems" in payload["ciTools"]
 
 
 def test_the_cli_rejects_an_incomplete_index(tmp_path):
