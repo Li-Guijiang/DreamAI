@@ -1,4 +1,8 @@
 # Development & testing dependencies
 -r requirements.txt
+# The web test suite imports fastapi/httpx through app.main. Without this line
+# CI installed only the CLI dependencies and 40+ test files were silently
+# skipped by importorskip while the job still reported success.
+-r web/requirements.txt
 pytest>=8.0
 ruff>=0.6
