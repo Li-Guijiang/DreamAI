@@ -81,12 +81,20 @@ class PersistentSessionMemory(Memory):
                 self._core.append(role, content)
 
     def _persist(self) -> None:
-        """Write the saved turns (excluding the system prompt) to disk."""
+        """Write the saved turns (excluding the system prompt) to disk.
+
+        Only the tail that `_restore` will read is written. Saving the whole
+        history made the file grow without bound: once it crossed the 8 MB read
+        limit, `read_json` returned its default and the next launch silently
+        lost *every* turn - including the recent ones that were the only ones
+        ever restored. Writing the tail also keeps each append O(200) instead of
+        rewriting an ever larger file.
+        """
         if self._file is None:
             return
-        history = [
+        saved = [
             message
             for message in self.messages()
             if message["role"] != "system" and not _is_demo_reply(message)
-        ]
-        write_json_atomic(self._file, {"messages": history})
+        ][-MAX_RESTORED_TURNS:]
+        write_json_atomic(self._file, {"messages": saved})
