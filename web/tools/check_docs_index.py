@@ -37,6 +37,37 @@ def links_in(text: str) -> list[str]:
     ]
 
 
+def check_ci_matrix(root: Path = ROOT) -> dict:
+    """The CI Python matrix must start at the minimum version the package allows.
+
+    Testing only newer interpreters leaves the declared floor unverified; a
+    syntax or dependency that requires 3.12 would pass CI and break every user
+    on 3.11.
+    """
+    import tomllib
+
+    workflow = root / ".github" / "workflows" / "ci.yml"
+    pyproject = root / "pyproject.toml"
+    if not workflow.is_file() or not pyproject.is_file():
+        return {"problems": ["ci.yml or pyproject.toml is missing"], "ok": False}
+    text = workflow.read_text(encoding="utf-8")
+    versions = re.findall(r'"(\d+\.\d+)"', re.search(r"python-version: \[([^\]]+)\]", text).group(1)) if re.search(r"python-version: \[([^\]]+)\]", text) else []
+    data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
+    required = data.get("project", {}).get("requires-python", "")
+    match = re.search(r">=(\d+\.\d+)", required)
+    problems: list[str] = []
+    if not versions:
+        problems.append("ci.yml: no Python version matrix")
+    if not match:
+        problems.append(f"pyproject.toml: no >=X.Y floor in requires-python ({required!r})")
+    if versions and match and match.group(1) not in versions:
+        problems.append(
+            f"CI matrix {versions} does not test the declared floor {match.group(1)}"
+        )
+    return {"versions": versions, "floor": match.group(1) if match else None,
+            "problems": problems, "ok": not problems}
+
+
 def check_ci_tool_coverage(root: Path = ROOT) -> dict:
     """Every delivery tool in ``web/tools`` is invoked by CI.
 
@@ -174,6 +205,7 @@ def check(root: Path = ROOT) -> dict:
     front = check_adr_front_matter(root)
     links = check_doc_links(root)
     ci = check_ci_tool_coverage(root)
+    matrix = check_ci_matrix(root)
     return {
         "adr": adr,
         "docs": docs,
@@ -181,9 +213,10 @@ def check(root: Path = ROOT) -> dict:
         "frontMatter": front,
         "links": links,
         "ciTools": ci,
+        "ciMatrix": matrix,
         "ok": (
             adr["ok"] and docs["ok"] and examples["ok"] and front["ok"]
-            and links["ok"] and ci["ok"]
+            and links["ok"] and ci["ok"] and matrix["ok"]
         ),
     }
 
@@ -207,6 +240,8 @@ def _format(result: dict) -> str:
         lines.append(f"  BROKEN LINK IN PROSE: {problem}")
     for problem in result.get("ciTools", {}).get("problems", []):
         lines.append(f"  GUARD NOT RUN BY CI: {problem}")
+    for problem in result.get("ciMatrix", {}).get("problems", []):
+        lines.append(f"  CI PYTHON MATRIX: {problem}")
     lines.append("docs index: OK" if result["ok"] else "docs index: FAILED")
     return "\n".join(lines)
 
