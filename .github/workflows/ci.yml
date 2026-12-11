@@ -6,6 +6,16 @@ on:
   pull_request:
     branches: [main]
 
+# The other workflows declare explicit permissions; CI used the repository
+# default, which can grant write access to a job that only reads and tests.
+permissions:
+  contents: read
+
+# A second push to the same branch makes the earlier matrix run pointless.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     name: Lint & Test (Python ${{ matrix.python-version }})
