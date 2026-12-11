@@ -37,6 +37,24 @@ def links_in(text: str) -> list[str]:
     ]
 
 
+def check_ci_tool_coverage(root: Path = ROOT) -> dict:
+    """Every delivery tool in ``web/tools`` is invoked by CI.
+
+    A guard nobody runs cannot rot, but it also cannot protect anything. When a
+    new check is added locally and forgotten in the workflow, the local suite is
+    greener than CI with no explanation.
+    """
+    workflow = root / ".github" / "workflows" / "ci.yml"
+    tools = sorted(
+        path.name for path in (root / "web" / "tools").glob("check_*.py")
+    )
+    if not workflow.is_file():
+        return {"tools": tools, "problems": ["ci.yml is missing"], "ok": False}
+    text = workflow.read_text(encoding="utf-8")
+    problems = [name for name in tools if name not in text]
+    return {"tools": tools, "problems": problems, "ok": not problems}
+
+
 def check_doc_links(root: Path = ROOT) -> dict:
     """Every relative link in the prose points at a file that exists.
 
@@ -155,13 +173,18 @@ def check(root: Path = ROOT) -> dict:
     examples = check_examples(root)
     front = check_adr_front_matter(root)
     links = check_doc_links(root)
+    ci = check_ci_tool_coverage(root)
     return {
         "adr": adr,
         "docs": docs,
         "examples": examples,
         "frontMatter": front,
         "links": links,
-        "ok": adr["ok"] and docs["ok"] and examples["ok"] and front["ok"] and links["ok"],
+        "ciTools": ci,
+        "ok": (
+            adr["ok"] and docs["ok"] and examples["ok"] and front["ok"]
+            and links["ok"] and ci["ok"]
+        ),
     }
 
 
@@ -182,6 +205,8 @@ def _format(result: dict) -> str:
         lines.append(f"  ADR FRONT MATTER: {problem}")
     for problem in result.get("links", {}).get("problems", []):
         lines.append(f"  BROKEN LINK IN PROSE: {problem}")
+    for problem in result.get("ciTools", {}).get("problems", []):
+        lines.append(f"  GUARD NOT RUN BY CI: {problem}")
     lines.append("docs index: OK" if result["ok"] else "docs index: FAILED")
     return "\n".join(lines)
 
