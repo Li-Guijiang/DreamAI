@@ -22,7 +22,23 @@ DISTRIBUTION = {
 }
 
 
-def declared_distributions() -> set[str]:
+def declared_distributions(extra: str | None = None) -> set[str]:
+    """Declared packages from requirements-dev, or from a pyproject extra.
+
+    Both install paths must cover the web tests: CI uses the requirements file,
+    while an editable install uses the ``dev`` extra.
+    """
+    if extra is not None:
+        import tomllib
+
+        data = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+        values = data.get("project", {}).get("optional-dependencies", {}).get(extra, [])
+        return {
+            re.match(r"^([A-Za-z0-9_.-]+)", item).group(1).lower().replace("_", "-")
+            for item in values
+            if re.match(r"^([A-Za-z0-9_.-]+)", item)
+        }
+
     seen: set[Path] = set()
 
     def collect(path: Path) -> set[str]:
@@ -73,3 +89,13 @@ def test_requirements_dev_includes_the_web_suite() -> None:
 
     assert "web/requirements.txt" in text
     assert "fastapi" in declared_distributions()
+
+
+def test_the_editable_dev_extra_agrees_with_ci() -> None:
+    # ``pip install -e .[dev]`` must skip no test that CI runs.
+    ci = declared_distributions()
+    extra = declared_distributions("dev")
+
+    assert "fastapi" in extra
+    assert "httpx" in extra
+    assert "pytest" in extra and "pytest" in ci
