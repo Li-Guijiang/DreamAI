@@ -3508,7 +3508,8 @@ body.desktop-app .canvas-panel {
   overflow-y: auto;
   border: 1px solid var(--line-2);
   border-radius: 12px;
-  background: var(--panel);
+  /* --panel was never defined in either theme, leaving this popover transparent. */
+  background: var(--surface);
   box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.9);
   scrollbar-width: thin;
 }
