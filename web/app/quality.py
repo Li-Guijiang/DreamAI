@@ -159,12 +159,18 @@ def build_digest(messages: Sequence[dict[str, str]], max_chars: int = 600) -> st
     a follow-up needs in order to know what "it" refers to.
     """
     lines: list[str] = []
-    budget = max_chars
+    # A hand-edited settings snapshot can carry None; an unbounded or broken
+    # budget must mean "no room", not a TypeError on the first comparison.
+    budget = max_chars if isinstance(max_chars, (int, float)) and math.isfinite(max_chars) else 0
     # None or a non-list is treated as "nothing to fold", like the text helpers
     # in this module; a missing digest must not break the caller.
     for message in messages or ():
         if budget <= 0:
             break
+        # A hand-edited snapshot can hold a non-dict entry. Skipping it keeps a
+        # damaged history from aborting the whole reply.
+        if not isinstance(message, dict):
+            continue
         role = "用户" if message.get("role") == "user" else "助手"
         content = re.sub(r"\s+", " ", message.get("content") or "").strip()
         if not content:
