@@ -36,7 +36,8 @@ code, documentation, bug reports, ideas, and feedback.
   node desktop/test/ci.js
   python web/tools/make_downloads.py --check
   for tool in check_assets check_site check_env_docs check_docs_index \
-              check_meta check_versions check_dom_refs check_sitemap check_copy; do
+              check_meta check_versions check_dom_refs check_sitemap check_copy \
+              check_css check_classes; do
     python web/tools/$tool.py || exit 1
   done
   node --check web/web/assets/js/app.js
