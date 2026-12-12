@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Digest budgets and installer boundaries
+
+- A broken character budget (None, NaN, infinity) no longer aborts history
+  compression or digest building; it degrades to a bounded summary.
+- `keep_turns=0` no longer reuses the history budget as the digest budget.
+- A non-dict entry in a saved snapshot is skipped instead of raising.
+- Installer URLs must resolve under `/downloads/`, closing a traversal that
+  still pointed at the trusted host.
+- New tests: owner cookies, forwarded headers, file sandbox, routing maps,
+  configuration findings, digest budgets, semver/navigation and installer URLs.
+
 ### Regression tests for security boundaries
 
 - Owner cookies, forwarded headers, the file sandbox, routing maps, history
