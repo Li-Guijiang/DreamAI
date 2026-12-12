@@ -84,6 +84,12 @@ to a file) or has a segment longer than 255 characters. A tool name that a model
 reply could never spell — blank, padded or containing whitespace — is refused at
 registration rather than registering an unreachable tool.
 
+The desktop preload bridge validates IPC payloads at the entry point: a null
+update manifest, a malformed installer name or a non-string file name produces
+a validation error rather than a native TypeError in the main process. An
+installer URL must resolve under `/downloads/` on the configured host, so a
+relative name with `../` cannot redirect the download.
+
 Generated file names keep neither control characters nor bidi overrides, in both
 desktop writers (`documents.js` and `local-tools.js`); a test compares the two so
 one cannot be fixed without the other. Replies and tool names are still the only
