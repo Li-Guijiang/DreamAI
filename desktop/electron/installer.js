@@ -26,6 +26,13 @@ function installerUrl(manifest) {
   if (url.protocol !== "https:" || url.hostname !== "liguijiang.com") {
     throw new Error("更新地址无效");
   }
+  // A relative name with ../ still resolves to the same host but escapes the
+  // downloads directory. validateManifest catches this earlier; keep the check
+  // here too so a caller that skips validation cannot download an arbitrary
+  // path and then spend time hashing it.
+  if (!url.pathname.startsWith("/downloads/") || url.pathname.includes("/../")) {
+    throw new Error("更新地址无效");
+  }
   return url;
 }
 
