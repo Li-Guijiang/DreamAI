@@ -20,7 +20,10 @@ def make_tree(tmp_path: Path) -> Path:
     workflow = tmp_path / ".github" / "workflows" / "ci.yml"
     workflow.parent.mkdir(parents=True)
     names = sorted(path.name for path in TOOL.parent.glob("check_*.py"))
-    workflow.write_text("\n".join(names) + "\n", encoding="utf-8")
+    workflow.write_text(
+        'python-version: ["3.11", "3.12", "3.13"]\n' + "\n".join(names) + "\n",
+        encoding="utf-8",
+    )
     (tmp_path / "pyproject.toml").write_text(
         '[project]\nrequires-python = ">=3.11"\n', encoding="utf-8"
     )
