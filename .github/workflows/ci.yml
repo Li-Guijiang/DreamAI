@@ -88,6 +88,12 @@ jobs:
       - name: Check page head metadata
         run: python web/tools/check_meta.py
 
+      - name: Check CSS variable references
+        run: python web/tools/check_css.py
+
+      - name: Check CSS variable references
+        run: python web/tools/check_css.py
+
       - name: Check the version map
         run: python web/tools/check_versions.py
 
