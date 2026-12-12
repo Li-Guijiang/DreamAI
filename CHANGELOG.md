@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### IPC boundaries and silent style failures
+
+- Desktop helpers now validate IPC payloads before dereferencing them: a null
+  update manifest produces a validation error instead of a TypeError in the
+  main process.
+- The slash-menu popover uses a defined surface colour; it used to be
+  transparent in both themes because `--panel` was never declared.
+- New guards: every CSS variable reference must resolve, and every class
+  selector used by a script must be declared in markup or at runtime.
+- The test fixtures now declare a Python matrix, so the CI coverage guard can
+  run against the synthetic tree.
+
 ### Contracts held under odd input
 
 - A malformed upstream frame (a non-list `choices` or `candidates`) is ignored
