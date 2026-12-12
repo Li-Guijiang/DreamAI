@@ -20,6 +20,8 @@ the environment comes from `web/requirements.txt`, and some scripts additionally
 | `check_docs_index.py` | Verify that every ADR and top-level document appears in its index, that every script in `examples/` is named in `docs/SETUP.md`, that each ADR carries a status and a date, and that every relative link in the prose resolves | After adding a document or an example; also runs in CI |
 | `check_copy.py` | Keep documents (including `desktop/` and `assets/` readmes), CLI messages and frontend wording free of banned phrasing; also rejects pictographs in prose | After editing docs or user-facing copy; also runs in CI |
 | `check_meta.py` | Verify head metadata and Open Graph tags on every page | After editing a page head; also runs in CI |
+| `check_css.py` | Verify that every `var(--x)` reference is defined in CSS or injected by JavaScript | After editing styles; also runs in CI |
+| `check_classes.py` | Verify that every class selector used by a script is declared in markup or created at runtime | After editing scripts; also runs in CI |
 | `check_versions.py` | Keep server, service worker, installer and changelog versions coherent, and keep one `## Unreleased` section in the changelog | Before a release; also runs in CI |
 | `check_dom_refs.py` | Verify that literal id selectors in site scripts have matching nodes | After editing JS or page markup; also runs in CI |
 | `check_sitemap.py` | Verify the sitemap lists every indexable page and the server serves the published file | After adding a page; also runs in CI |
