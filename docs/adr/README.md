@@ -49,3 +49,4 @@ New decisions should be added as numbered Markdown files, e.g.
 | [0035](./0035-concurrency-windows-and-input-ceilings.md) | Concurrency windows and input ceilings |
 | [0036](./0036-cost-honesty-and-wire-safety.md) | Cost honesty, wire safety and startup validation |
 | [0037](./0037-contracts-under-odd-input.md) | Contracts held under odd input |
+| [0038](./0038-ipc-boundaries-and-silent-failures.md) | IPC boundaries and silent failures |
