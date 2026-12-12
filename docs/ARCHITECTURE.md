@@ -258,6 +258,8 @@ CLI 的 `os.getenv` 变量都写在 `SETUP.md` 中，
 预缓存的资源版本与页面实际引用，并校验图片 `alt`、表单控件的可访问名称、
 标题层级（单一 `h1`、不跳级）与目录声明数是否等于条目数。
 `check_versions.py` 还要求 `CHANGELOG.md` 只有一个 `## Unreleased` 段落。
+`check_css.py` 与 `check_classes.py` 分别核对 CSS 变量引用和脚本 class 选择器，
+两者都能发现"不报错但样式或功能静默失效"的问题。
 
 转发头的可信范围由 `web/app/peer.py` 单点定义：限流器与 owner cookie
 共用它，只有直连对端位于 `DREAMAI_TRUSTED_PROXIES` 时才采信
