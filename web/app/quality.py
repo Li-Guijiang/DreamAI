@@ -185,16 +185,22 @@ def compress_history(
     empty when nothing was dropped.
     """
     keep = max(0, int(keep_turns))
+    # The caller passes a character budget from settings, but a hand-edited
+    # snapshot can carry None. Comparing an int against None raised before any
+    # folding could happen; a broken budget now means "fold aggressively".
+    budget = max_chars if isinstance(max_chars, (int, float)) and math.isfinite(max_chars) else 0
     if keep == 0:
-        # messages[-0:] is the whole list in Python, not an empty tail.
-        return [], build_digest(list(messages), max_chars)
+        # messages[-0:] is the whole list in Python, not an empty tail. The
+        # digest budget is a separate concept; reusing the history budget here
+        # used to produce a multi-thousand-character "summary".
+        return [], build_digest(list(messages))
     if len(messages) <= keep:
         return list(messages), ""
 
     tail = list(messages)[-keep:]
     head = list(messages)[:-keep]
     total = sum(len(m.get("content") or "") for m in tail)
-    if total <= max_chars:
+    if budget > 0 and total <= budget:
         return list(messages), ""
     return tail, build_digest(head)
 
