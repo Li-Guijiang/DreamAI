@@ -16,6 +16,12 @@ const MAX_BYTES = 512 * 1024 * 1024;
 const MAX_REDIRECTS = 5;
 
 function installerUrl(manifest) {
+  // The manifest arrives from the update feed, i.e. from the network. A null
+  // or malformed release must produce a validation error, not a TypeError
+  // that escapes into the main process.
+  if (!manifest || typeof manifest !== "object" || typeof manifest.file !== "string" || !manifest.file.trim()) {
+    throw new Error("更新清单缺少安装包地址");
+  }
   const url = new URL(manifest.file, DOWNLOAD_BASE);
   if (url.protocol !== "https:" || url.hostname !== "liguijiang.com") {
     throw new Error("更新地址无效");

@@ -86,6 +86,9 @@ function listTopLevel() {
 }
 
 function categoryOf(filename) {
+  // The renderer can send a malformed IPC payload; path.extname would throw a
+  // TypeError that is not ours. Treat anything that is not a name as "other".
+  if (typeof filename !== "string") return "其他";
   const ext = path.extname(filename).slice(1).toLowerCase();
   return EXT_TO_CATEGORY.get(ext) || "其他";
 }

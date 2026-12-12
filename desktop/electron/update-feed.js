@@ -53,8 +53,12 @@ function validateManifest(raw) {
  * @returns {Promise<{ status: "ok" | "not-modified" | "error", manifest?: object, etag?: string | null, checkedAt: number, error?: Error }>}
  */
 function fetchManifest(options = {}) {
-  const url = new URL(options.url || MANIFEST_URL);
-  const timeoutMs = options.timeoutMs || TIMEOUT_MS;
+  // An IPC caller can pass null explicitly. Reading ``options.url`` before the
+  // Promise is created would throw synchronously in the main process, outside
+  // the fail() handler below.
+  const opts = options && typeof options === "object" ? options : {};
+  const url = new URL(opts.url || MANIFEST_URL);
+  const timeoutMs = opts.timeoutMs || TIMEOUT_MS;
   const checkedAt = Date.now();
 
   return new Promise((resolve) => {
@@ -66,7 +70,7 @@ function fetchManifest(options = {}) {
         headers: {
           "User-Agent": "DreamAI-Desktop-Updater",
           Accept: "application/json",
-          ...(options.etag ? { "If-None-Match": options.etag } : {}),
+          ...(opts.etag ? { "If-None-Match": opts.etag } : {}),
         },
       },
       (response) => {
