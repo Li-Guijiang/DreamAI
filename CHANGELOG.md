@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Regression tests for security boundaries
+
+- Owner cookies, forwarded headers, the file sandbox, routing maps, history
+  compression, desktop semver/navigation and installer URLs now have dedicated
+  tests that pin their refusal behaviour.
+
 ### IPC boundaries and silent style failures
 
 - Desktop helpers now validate IPC payloads before dereferencing them: a null
