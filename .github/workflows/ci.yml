@@ -91,6 +91,9 @@ jobs:
       - name: Check CSS variable references
         run: python web/tools/check_css.py
 
+      - name: Check class selector references
+        run: python web/tools/check_classes.py
+
       - name: Check CSS variable references
         run: python web/tools/check_css.py
 
