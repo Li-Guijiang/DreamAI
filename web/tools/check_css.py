@@ -48,8 +48,14 @@ def check(root: Path = ROOT) -> dict:
         for name, pages in sorted(used.items())
         if name not in defined and name not in runtime
     ]
-    return {"ok": not problems, "problems": problems, "files": len(files),
-            "defined": len(defined), "used": len(used), "runtime": len(runtime)}
+    return {
+        "ok": not problems,
+        "problems": problems,
+        "files": len(files),
+        "defined": len(defined),
+        "used": len(used),
+        "runtime": len(runtime),
+    }
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -62,7 +68,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
-        print(f"css variables: {result['files']} files, {result['defined']} defined, {result['used']} used")
+        print(
+            f"css variables: {result['files']} files, {result['defined']} defined, {result['used']} used"
+        )
         for problem in result["problems"]:
             print(f"  UNDEFINED CSS VARIABLE: {problem}")
         print("css variables: OK" if result["ok"] else "css variables: FAILED")

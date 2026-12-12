@@ -51,7 +51,11 @@ def check_ci_matrix(root: Path = ROOT) -> dict:
     if not workflow.is_file() or not pyproject.is_file():
         return {"problems": ["ci.yml or pyproject.toml is missing"], "ok": False}
     text = workflow.read_text(encoding="utf-8")
-    versions = re.findall(r'"(\d+\.\d+)"', re.search(r"python-version: \[([^\]]+)\]", text).group(1)) if re.search(r"python-version: \[([^\]]+)\]", text) else []
+    versions = (
+        re.findall(r'"(\d+\.\d+)"', re.search(r"python-version: \[([^\]]+)\]", text).group(1))
+        if re.search(r"python-version: \[([^\]]+)\]", text)
+        else []
+    )
     data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
     required = data.get("project", {}).get("requires-python", "")
     match = re.search(r">=(\d+\.\d+)", required)
@@ -61,11 +65,13 @@ def check_ci_matrix(root: Path = ROOT) -> dict:
     if not match:
         problems.append(f"pyproject.toml: no >=X.Y floor in requires-python ({required!r})")
     if versions and match and match.group(1) not in versions:
-        problems.append(
-            f"CI matrix {versions} does not test the declared floor {match.group(1)}"
-        )
-    return {"versions": versions, "floor": match.group(1) if match else None,
-            "problems": problems, "ok": not problems}
+        problems.append(f"CI matrix {versions} does not test the declared floor {match.group(1)}")
+    return {
+        "versions": versions,
+        "floor": match.group(1) if match else None,
+        "problems": problems,
+        "ok": not problems,
+    }
 
 
 def check_ci_tool_coverage(root: Path = ROOT) -> dict:
@@ -76,9 +82,7 @@ def check_ci_tool_coverage(root: Path = ROOT) -> dict:
     greener than CI with no explanation.
     """
     workflow = root / ".github" / "workflows" / "ci.yml"
-    tools = sorted(
-        path.name for path in (root / "web" / "tools").glob("check_*.py")
-    )
+    tools = sorted(path.name for path in (root / "web" / "tools").glob("check_*.py"))
     if not workflow.is_file():
         return {"tools": tools, "problems": ["ci.yml is missing"], "ok": False}
     text = workflow.read_text(encoding="utf-8")
@@ -215,8 +219,13 @@ def check(root: Path = ROOT) -> dict:
         "ciTools": ci,
         "ciMatrix": matrix,
         "ok": (
-            adr["ok"] and docs["ok"] and examples["ok"] and front["ok"]
-            and links["ok"] and ci["ok"] and matrix["ok"]
+            adr["ok"]
+            and docs["ok"]
+            and examples["ok"]
+            and front["ok"]
+            and links["ok"]
+            and ci["ok"]
+            and matrix["ok"]
         ),
     }
 

@@ -14,7 +14,10 @@ from app.quality import build_digest, respect_cap  # noqa: E402
 
 
 def messages(count: int) -> list[dict[str, str]]:
-    return [{"role": "user" if i % 2 else "assistant", "content": f"第{i}轮：" + "内容" * 20} for i in range(count)]
+    return [
+        {"role": "user" if i % 2 else "assistant", "content": f"第{i}轮：" + "内容" * 20}
+        for i in range(count)
+    ]
 
 
 def test_an_empty_history_has_no_digest():

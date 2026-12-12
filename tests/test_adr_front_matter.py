@@ -58,6 +58,7 @@ def test_the_published_adrs_all_pass() -> None:
     assert result["ok"] is True, result["problems"]
     assert result["files"] >= 30
 
+
 def test_every_delivery_guard_is_invoked_by_ci() -> None:
     from check_docs_index import check_ci_tool_coverage
 
@@ -67,6 +68,7 @@ def test_every_delivery_guard_is_invoked_by_ci() -> None:
 
     assert result["ok"] is True, result["problems"]
     assert len(result["tools"]) >= 9
+
 
 def test_the_ci_matrix_tests_the_declared_floor() -> None:
     from check_docs_index import check_ci_matrix

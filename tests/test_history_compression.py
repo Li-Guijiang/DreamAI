@@ -14,7 +14,10 @@ from app.quality import compress_history  # noqa: E402
 
 
 def messages(count: int) -> list[dict[str, str]]:
-    return [{"role": "user" if i % 2 == 0 else "assistant", "content": f"第{i}轮问题与回答"} for i in range(count)]
+    return [
+        {"role": "user" if i % 2 == 0 else "assistant", "content": f"第{i}轮问题与回答"}
+        for i in range(count)
+    ]
 
 
 def test_a_short_history_is_left_alone():

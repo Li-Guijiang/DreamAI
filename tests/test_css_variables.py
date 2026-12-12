@@ -20,7 +20,9 @@ def make_tree(root: Path) -> Path:
 
 def test_a_defined_variable_passes(tmp_path: Path) -> None:
     css, _js = make_tree(tmp_path)
-    (css / "app.css").write_text(":root { --panel: #fff; }\n.x { background: var(--panel); }\n", encoding="utf-8")
+    (css / "app.css").write_text(
+        ":root { --panel: #fff; }\n.x { background: var(--panel); }\n", encoding="utf-8"
+    )
 
     result = check_css.check(tmp_path)
 

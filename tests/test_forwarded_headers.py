@@ -25,7 +25,10 @@ def test_an_untrusted_peer_cannot_set_the_client_address(peer):
 
 def test_a_trusted_proxy_can_forward_a_real_address():
     assert forwarded_ip("10.1.2.3", {"x-real-ip": "203.0.113.7"}, TRUSTED) == "203.0.113.7"
-    assert forwarded_ip("10.1.2.3", {"x-forwarded-for": "203.0.113.8, 10.0.0.1"}, TRUSTED) == "203.0.113.8"
+    assert (
+        forwarded_ip("10.1.2.3", {"x-forwarded-for": "203.0.113.8, 10.0.0.1"}, TRUSTED)
+        == "203.0.113.8"
+    )
 
 
 @pytest.mark.parametrize("value", ["unknown", "localhost", "x", "", "1.2.3.4:5678"])
