@@ -1471,3 +1471,52 @@ python -m pytest tests/test_frontend_abort_slot.py tests/test_history_pipeline.p
 python -m pytest tests/test_doc_links.py tests/test_adr_front_matter.py -v
 node desktop/test/ci.js
 ```
+
+---
+
+## 34. 不报错的失效最难发现
+
+上一节关注的是"抛异常"，这一节关注相反的情况：**功能悄悄不工作，页面照常渲染**。
+
+### 34.1 未定义的 CSS 变量
+
+`.slash-menu` 用 `background: var(--panel)`，但 `--panel` 既没写在任何一套主题的
+`:root` 里，也没有脚本注入。浏览器对未解析的 `var()` 直接丢弃声明，不报错、
+不告警。结果就是两种主题下弹层都是透明的。
+修复后新增 `check_css.py`：所有 `var(--x)` 引用必须能追溯到 CSS 定义或
+JS 的 `setProperty("--x", …)`。
+
+### 34.2 改名后的 class 选择器
+
+`check_dom_refs.py` 只检查 `#id`。脚本里的 `querySelector(".name")` 若指向
+已改名的 class，函数会拿到 `null`、走 guard clause 返回，功能永远不会执行，
+而静态页面看起来完全正常。新增 `check_classes.py` 覆盖四种声明来源：
+HTML 的 `class="…"`、`el(..., { class: "…" })`、模板字符串前缀、
+`classList` 与 `className`。
+
+### 34.3 IPC 与网络入参要先判类型
+
+桌面端三个函数会直接解引用外部传来的值：
+`fetchManifest(null)` 在创建 Promise 之前读 `options.url`，异常逃出主进程；
+`installerUrl(manifest)` 假设 manifest 一定是对象；
+`categoryOf(x)` 把非字符串交给 `path.extname`。
+这些都不是"用户不会这么传"——网络清单和 IPC 消息本来就可能畸形。
+统一做法：**入口先判类型，给出自己的错误类型与可读消息**。
+
+### 34.4 两个同名但不同语义的预算
+
+`compress_history(messages, max_chars, keep_turns)` 里，`max_chars` 是"保留历史的
+字符预算"，`build_digest` 的第二个参数是"摘要的字符预算"。`keep_turns=0` 分支把
+前者当后者传进去，于是"折叠全部历史"会生成几千字的摘要。
+另外 `max_chars=None` 时 `total <= max_chars` 直接抛 `TypeError`。
+**同名参数跨函数复用前，先确认语义是否相同。**
+
+动手验证：
+
+```bash
+python web/tools/check_css.py
+python web/tools/check_classes.py
+node desktop/test/ipc-boundaries.test.js
+node desktop/test/installer-url.test.js
+python -m pytest tests/test_history_compression.py tests/test_css_variables.py tests/test_class_refs.py -v
+```
