@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Error sentences survive a missing status
+
+- `user_message`, `final_message` and `usable_detail` no longer raise when a
+  status or provider body is not the expected type; the visitor gets the generic
+  sentence instead of a traceback in the log.
+- The error payload keeps its four keys for every input, with `code` always a
+  switchable string.
+
 ### Screen readers, focus rings and untrusted tool payloads
 
 - The conversation log is marked `aria-busy` while an answer streams, so a
