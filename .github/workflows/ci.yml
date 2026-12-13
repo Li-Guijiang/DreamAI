@@ -100,6 +100,9 @@ jobs:
       - name: Check theme contrast
         run: python web/tools/check_contrast.py
 
+      - name: Check static asset budgets
+        run: python web/tools/check_budget.py
+
       - name: Check theme contrast
         run: python web/tools/check_contrast.py
 
