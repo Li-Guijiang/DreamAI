@@ -1520,3 +1520,48 @@ node desktop/test/ipc-boundaries.test.js
 node desktop/test/installer-url.test.js
 python -m pytest tests/test_history_compression.py tests/test_css_variables.py tests/test_class_refs.py -v
 ```
+
+---
+
+## 35. 只存在于服务器和读屏器里的缺陷
+
+自动化测试跑在 Python 进程内，看不见三类问题：部署配置、浏览器渲染、辅助技术。
+
+### 35.1 改了样式但没改版本号
+
+`app.css` 的对比度调整完成，`?v=2.1.0` 未变。配合 `/assets/` 的缓存策略，
+回访用户一周内仍加载旧样式——修复等于没做。既然资源 URL 带版本号，
+**内容变更必须同步提升版本**，并把缓存期设为一年（`immutable` 的收益）。
+
+### 35.2 对比度是算出来的，不是看出来的
+
+浅色主题 `--text-3` 3.56:1、`--gold` 2.81:1，深色主题 `--text-3` 在卡片面
+4.22:1，均低于 AA 的 4.5:1。肉眼"看起来还行"正是问题所在。
+`check_contrast.py` 按 WCAG 公式逐对计算，文字色 4.5、装饰色 3.0。
+注意 `docs.css` 与 `download.css` 各自有 `:root`，只查 `app.css` 会漏。
+
+### 35.3 部署配置没有测试
+
+安全响应头、缓存指令、服务加固项只存在于 nginx 与 systemd 文件里，
+删掉一行不会让任何测试变红。`check_deploy.py` 把它们变成可执行断言。
+
+### 35.4 流式输出与读屏器
+
+`aria-live="polite"` 配合逐 token 渲染，会让读屏器反复播报整段回答。
+正确做法是流式期间标记 `aria-busy="true"`，完成后置为 `false`，
+让辅助技术只读最终结果。此类缺陷只有读屏用户会遇到，代码评审看不出来。
+
+### 35.5 预算要覆盖真正的体积
+
+232 KB 样式与 231 KB 脚本之外，还有 151 KB 第三方库（marked / Prism / DOMPurify）。
+只统计自有目录的预算会漏掉最可能膨胀的部分。
+
+动手验证：
+
+```bash
+python web/tools/check_contrast.py
+python web/tools/check_budget.py
+python web/tools/check_deploy.py
+python web/tools/check_ipc.py
+python -m pytest tests/test_contrast.py tests/test_stream_announcement.py -v
+```
