@@ -92,6 +92,11 @@ def error_payload(
 
 def user_message(status: int, label: str = "") -> str:
     """A message that says what to do next, not what the provider returned."""
+    # A caller can pass None or a string where a status belongs (an exception
+    # without response metadata, a hand-edited fixture). Comparing it to 429
+    # raised TypeError while composing the very error message.
+    if isinstance(status, bool) or not isinstance(status, int):
+        status = 0
     who = f"{label} " if label else ""
     if status in BYOK_STATUS:
         return f"{who}拒绝了这次请求：Key 无效、无权限或余额不足，请在设置中更新后重试。"
@@ -171,7 +176,11 @@ def validation_reason(error: dict) -> str:
 
 def usable_detail(raw: str, limit: int = 160) -> bool:
     """Whether the provider's own words are worth repeating to a visitor."""
-    body = (raw or "").strip()
+    # ``raw or ""`` keeps a falsy non-string such as 0 or False, and .strip()
+    # then raised AttributeError while deciding what to show the visitor.
+    if not isinstance(raw, str):
+        return False
+    body = raw.strip()
     if not body or len(body) > limit:
         return False
     if body[:1] in "{<[":
@@ -186,6 +195,11 @@ def final_message(status: int | None, label: str = "", raw: str = "") -> str:
         # No status at all: the request never reached a server (DNS, TCP, TLS).
         # llm.py already wrote a sentence worth showing for those cases.
         return raw.strip() if usable_detail(raw) else GENERIC
+    if isinstance(status, bool) or not isinstance(status, int):
+        # Same guard as user_message: an exception without response metadata can
+        # carry a string here, and comparing it to 500 raised while composing
+        # the sentence shown to the visitor.
+        status = 0
     if status >= 500 or status in CURATED_STATUS:
         return user_message(status, label)
     if usable_detail(raw):
