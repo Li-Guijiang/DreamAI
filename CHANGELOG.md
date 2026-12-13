@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Screen readers, focus rings and untrusted tool payloads
+
+- The conversation log is marked `aria-busy` while an answer streams, so a
+  screen reader reads the finished reply once instead of re-announcing tokens.
+- Range inputs show a focus ring; the track had `outline: none` with no
+  replacement, leaving keyboard users unable to see which slider had focus.
+- `parse_tool_calls` returns no calls for a non-text reply instead of raising
+  `TypeError` from inside `re`.
+- Tests pin provider finish reasons, usage counts, the model table cap and the
+  malformed tool-call paths.
+
 ### Contrast, deployment and weight guards
 
 - Secondary text (`--text-3`) now reaches AA contrast in both themes; five light
