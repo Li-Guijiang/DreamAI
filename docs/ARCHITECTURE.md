@@ -258,6 +258,9 @@ CLI 的 `os.getenv` 变量都写在 `SETUP.md` 中，
 预缓存的资源版本与页面实际引用，并校验图片 `alt`、表单控件的可访问名称、
 标题层级（单一 `h1`、不跳级）与目录声明数是否等于条目数。
 `check_versions.py` 还要求 `CHANGELOG.md` 只有一个 `## Unreleased` 段落。
+`check_deploy.py` 核对部署配置的安全头、缓存策略与服务加固项；
+`check_contrast.py` 用 WCAG 公式核对主题色对比度；
+`check_budget.py` 约束静态资源的字节预算。
 `check_css.py` 与 `check_classes.py` 分别核对 CSS 变量引用和脚本 class 选择器，
 两者都能发现"不报错但样式或功能静默失效"的问题。
 
