@@ -1565,3 +1565,38 @@ python web/tools/check_deploy.py
 python web/tools/check_ipc.py
 python -m pytest tests/test_contrast.py tests/test_stream_announcement.py -v
 ```
+
+---
+
+## 36. 报错路径本身也会报错
+
+错误处理代码常被认为是"最后兜底"，但它同样接收外部数据，也一样会崩。
+
+### 36.1 缺失的状态码
+
+`user_message(status)` 用 `status >= 500` 分支，`final_message` 与
+`usable_detail` 同理。当异常对象没有响应元数据（DNS 失败、TLS 中断），
+status 可能是 `None`；代理返回畸形值时可能是字符串。
+于是**在组合错误提示的过程中抛出 TypeError**，用户看到的是空白气泡。
+
+修法是入口先归一化：非整数或布尔值一律按"未知状态"处理，
+不能假定调用方一定传入合法状态码。
+
+### 36.2 `raw or ""` 不保证是字符串
+
+`usable_detail` 用 `(raw or "").strip()`，看起来已经防了 None，
+但 `0`、`False` 这些**假值会原样留下**，`.strip()` 随即抛
+AttributeError。改判 `isinstance(raw, str)` 才是真正的类型守卫。
+
+### 36.3 契约要区分"透传"与"分类"
+
+`error_payload` 把 `status` 原样透传（客户端用于日志），分类交给 `code`。
+测试若断言"status 一定落在 100—599"会与设计冲突。
+**先确认契约再写断言**，否则修的是测试而不是缺陷。
+
+动手验证：
+
+```bash
+python -m pytest tests/test_error_contract_keys.py -v
+python -m pytest tests/test_finish_usage_limits.py -v
+```
