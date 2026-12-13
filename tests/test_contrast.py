@@ -85,4 +85,6 @@ def test_the_published_stylesheet_passes() -> None:
     result = check_contrast.check(root)
 
     assert result["ok"] is True, result["problems"]
-    assert result["pairs"] >= 30
+    # app.css alone contributes 48 pairs; the other stylesheets add their own.
+    assert result["pairs"] >= 70
+    assert result["files"] >= 6
