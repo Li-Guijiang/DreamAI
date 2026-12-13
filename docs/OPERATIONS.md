@@ -570,6 +570,9 @@ service worker 缓存版本与下载清单。
 | `BROKEN LINK IN PROSE` | 文档正文里的相对链接指向不存在的文件 | 改路径，或删掉已经过时的引用 |
 | `UNDOCUMENTED EXAMPLE` | `examples/` 里新增脚本但 `SETUP.md` 没提 | 在快速开始的命令列表里补一行 |
 | 变更日志出现多个 `## Unreleased` | 每轮发布都新加了一个块 | 只保留一个，把新段落放进它下面 |
+| `LOW CONTRAST` | 主题色对比度低于 WCAG AA | 文字色须 ≥ 4.5:1，装饰色 ≥ 3:1；调深或调亮该 token |
+| `DEPLOY INVARIANT` | nginx 或 systemd 配置缺项 | 补齐安全头、缓存指令或服务加固项，勿只改一处 |
+| `OVER BUDGET` | 静态资源超出字节预算 | 拆分文件或确认增长合理后同步调高 `BUDGETS` 并注明日期 |
 | `UNDEFINED CSS VARIABLE` | `var(--x)` 没有定义，且 JS 也未注入 | 在 `:root` 补定义，或确认脚本确实调用 `setProperty` |
 | `UNRESOLVED CLASS` | 脚本查询的 class 没有在任何页面或脚本中声明 | 同步修改选择器与页面 class；模板字符串前缀也计入声明 |
 
