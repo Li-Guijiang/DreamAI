@@ -21,6 +21,9 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 BUDGETS = {
     "css_total": 250 * 1024,
     "js_total": 250 * 1024,
+    # Third-party libraries under assets/vendor are pre-cached too. They were
+    # outside every budget, which is where the largest single file now lives.
+    "vendor_total": 180 * 1024,
     "html_page": 64 * 1024,
     "file": 200 * 1024,
 }
@@ -37,8 +40,11 @@ def check(root: Path = ROOT) -> dict:
         return {"ok": False, "problems": ["web/web is missing"], "files": 0}
 
     problems: list[str] = []
-    groups = {"css": list((site / "assets" / "css").glob("*.css")),
-              "js": list((site / "assets" / "js").glob("*.js"))}
+    groups = {
+        "css": list((site / "assets" / "css").glob("*.css")),
+        "js": list((site / "assets" / "js").glob("*.js")),
+        "vendor": [path for path in (site / "assets" / "vendor").glob("*") if path.suffix in (".js", ".css")],
+    }
     totals: dict[str, int] = {}
 
     for kind, files in groups.items():
@@ -68,6 +74,7 @@ def check(root: Path = ROOT) -> dict:
         "files": sum(len(files) for files in groups.values()) + len(pages),
         "css": totals.get("css", 0),
         "js": totals.get("js", 0),
+        "vendor": totals.get("vendor", 0),
     }
 
 
@@ -83,7 +90,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(
             f"budget: {result['files']} files, css {result['css'] / 1024:.1f} KB, "
-            f"js {result['js'] / 1024:.1f} KB"
+            f"js {result['js'] / 1024:.1f} KB, vendor {result['vendor'] / 1024:.1f} KB"
         )
         for problem in result["problems"]:
             print(f"  OVER BUDGET: {problem}")
