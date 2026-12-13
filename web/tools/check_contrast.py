@@ -1,12 +1,13 @@
-"""Check WCAG contrast for the theme colours that carry text.
+"""Check WCAG contrast for every theme block in the site's stylesheets.
 
 Colour tokens are the one part of the stylesheet nobody can review by reading:
-``--text-3: #7b8292`` looks harmless, but on the light background it is 3.56:1,
-below the 4.5:1 WCAG AA floor for body text. Five tokens were in that state.
+``--text-3: #767e90`` looks harmless, but on a card surface it is 4.22:1, below
+the 4.5:1 WCAG AA floor for body text. Several tokens were in that state across
+three separate stylesheets, each with its own ``:root`` palette.
 
-The guard reads each theme block, pairs text tokens with the surfaces they sit
-on, and fails below the floor. Decorative tokens only need 3:1, which is the
-graphical-object threshold.
+The guard reads every ``:root`` and ``html[data-theme="light"]`` block, pairs
+text tokens with the surfaces they sit on, and fails below the floor. Decorative
+tokens only need 3:1, which is the graphical-object threshold.
 """
 
 from __future__ import annotations
@@ -60,44 +61,52 @@ def contrast(foreground: str, background: str) -> float | None:
     return (lighter + 0.05) / (darker + 0.05)
 
 
-def check(root: Path = ROOT) -> dict:
-    stylesheet = root / "web" / "web" / "assets" / "css" / "app.css"
-    if not stylesheet.is_file():
-        return {"ok": False, "problems": ["app.css is missing"], "pairs": 0}
-
-    source = stylesheet.read_text(encoding="utf-8")
+def check_stylesheet(path: Path) -> tuple[list[str], int]:
+    source = path.read_text(encoding="utf-8")
     problems: list[str] = []
     checked = 0
     for name, pattern in THEMES:
-        match = pattern.search(source)
-        if not match:
-            problems.append(f"{name}: theme block not found")
-            continue
-        tokens = dict(TOKEN.findall(match.group(1)))
-        for token in TEXT_TOKENS:
-            for background in BACKGROUNDS:
-                if token not in tokens or background not in tokens:
-                    continue
-                value = contrast(tokens[token], tokens[background])
+        for match in pattern.finditer(source):
+            tokens = dict(TOKEN.findall(match.group(1)))
+            for token in TEXT_TOKENS:
+                for background in BACKGROUNDS:
+                    if token not in tokens or background not in tokens:
+                        continue
+                    value = contrast(tokens[token], tokens[background])
+                    if value is None:
+                        continue
+                    checked += 1
+                    if value < TEXT_MINIMUM:
+                        problems.append(
+                            f"{path.name} {name}: --{token} on --{background} is "
+                            f"{value:.2f}:1 (needs {TEXT_MINIMUM})"
+                        )
+            for token in GRAPHIC_TOKENS:
+                value = contrast(tokens.get(token, ""), tokens.get("bg", ""))
                 if value is None:
                     continue
                 checked += 1
-                if value < TEXT_MINIMUM:
+                if value < GRAPHIC_MINIMUM:
                     problems.append(
-                        f"{name}: --{token} on --{background} is {value:.2f}:1 "
-                        f"(needs {TEXT_MINIMUM})"
+                        f"{path.name} {name}: --{token} on --bg is {value:.2f}:1 "
+                        f"(needs {GRAPHIC_MINIMUM} for graphics)"
                     )
-        for token in GRAPHIC_TOKENS:
-            value = contrast(tokens.get(token, ""), tokens.get("bg", ""))
-            if value is None:
-                continue
-            checked += 1
-            if value < GRAPHIC_MINIMUM:
-                problems.append(
-                    f"{name}: --{token} on --bg is {value:.2f}:1 "
-                    f"(needs {GRAPHIC_MINIMUM} for graphics)"
-                )
-    return {"ok": not problems, "problems": problems, "pairs": checked}
+    return problems, checked
+
+
+def check(root: Path = ROOT) -> dict:
+    directory = root / "web" / "web" / "assets" / "css"
+    if not directory.is_dir():
+        return {"ok": False, "problems": ["css directory is missing"], "pairs": 0}
+
+    problems: list[str] = []
+    checked = 0
+    files = sorted(directory.glob("*.css"))
+    for path in files:
+        found, count = check_stylesheet(path)
+        problems.extend(found)
+        checked += count
+    return {"ok": not problems, "problems": problems, "pairs": checked, "files": len(files)}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -110,7 +119,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
-        print(f"contrast: {result['pairs']} token pairs checked")
+        print(f"contrast: {result['pairs']} token pairs across {result['files']} stylesheets")
         for problem in result["problems"]:
             print(f"  LOW CONTRAST: {problem}")
         print("contrast: OK" if result["ok"] else "contrast: FAILED")
