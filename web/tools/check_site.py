@@ -31,6 +31,8 @@ BLANK_LINK = re.compile(r"<a\b[^>]*target=\"_blank\"[^>]*>", re.I)
 NOOPENER = re.compile(r"\brel=\"[^\"]*\bnoopener\b", re.I)
 IMG_TAG = re.compile(r"<img\b[^>]*>", re.I)
 ALT_ATTR = re.compile(r"\balt\s*=", re.I)
+SIZE_ATTR = re.compile(r"\b(?:width|height)\s*=", re.I)
+INLINE_BLOCK = re.compile(r"<(script|style)\b(?![^>]*\bsrc\s*=)[^>]*>", re.I)
 FORM_CONTROL = re.compile(r"<(input|textarea|select)\b([^>]*)>", re.I)
 CONTROL_NAME = re.compile(r"\b(aria-label|aria-labelledby)\s*=", re.I)
 CONTROL_ID = re.compile(r'\bid="([^"]+)"')
@@ -137,6 +139,16 @@ def markup_issues(root: Path) -> list[str]:
         for tag in IMG_TAG.findall(text):
             if not ALT_ATTR.search(tag):
                 issues.append(f"{page.name}: <img> without alt attribute")
+            # Without intrinsic dimensions the browser reserves no space and the
+            # text below jumps once the image arrives (layout shift). The one
+            # preview image shipped this way.
+            if len(SIZE_ATTR.findall(tag)) < 2:
+                issues.append(f"{page.name}: <img> without width and height")
+        # The site's CSP has no 'unsafe-inline'. An inline <script> or <style>
+        # would be blocked in production while working in a local preview that
+        # relaxes the policy, so it must not reach the page.
+        if INLINE_BLOCK.search(text):
+            issues.append(f"{page.name}: inline <script> or <style> blocked by the CSP")
         # A text field with no accessible name is invisible to a screen reader.
         # An id alone only helps when a <label for=...> points at it, so accept
         # aria-label, aria-labelledby, or a matching label.
