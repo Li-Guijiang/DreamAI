@@ -20,6 +20,9 @@ the environment comes from `web/requirements.txt`, and some scripts additionally
 | `check_docs_index.py` | Verify that every ADR and top-level document appears in its index, that every script in `examples/` is named in `docs/SETUP.md`, that each ADR carries a status and a date, and that every relative link in the prose resolves | After adding a document or an example; also runs in CI |
 | `check_copy.py` | Keep documents (including `desktop/` and `assets/` readmes), CLI messages and frontend wording free of banned phrasing; also rejects pictographs in prose | After editing docs or user-facing copy; also runs in CI |
 | `check_meta.py` | Verify head metadata and Open Graph tags on every page | After editing a page head; also runs in CI |
+| `check_deploy.py` | Verify the nginx site file keeps its six security headers, gzip, versioned-asset caching, HTML no-cache and the hardened service unit | Before changing deployment files; also runs in CI |
+| `check_contrast.py` | Compute WCAG contrast for theme text tokens (AA 4.5:1) and decorative tokens (3:1) | After editing theme colours; also runs in CI |
+| `check_budget.py` | Keep CSS, JS and HTML inside declared byte budgets and reject incompressible assets | After adding assets; also runs in CI |
 | `check_css.py` | Verify that every `var(--x)` reference is defined in CSS or injected by JavaScript | After editing styles; also runs in CI |
 | `check_classes.py` | Verify that every class selector used by a script is declared in markup or created at runtime | After editing scripts; also runs in CI |
 | `check_versions.py` | Keep server, service worker, installer and changelog versions coherent, and keep one `## Unreleased` section in the changelog | Before a release; also runs in CI |
