@@ -8,7 +8,7 @@ const SHELL = [
   "/index.html",
   "/offline.html",
   "/manifest.webmanifest",
-  "/assets/css/app.css?v=2.1.1",
+  "/assets/css/app.css?v=2.1.2",
   "/assets/css/motion.css?v=2.0.0",
   "/assets/css/landing.css?v=2.0.5",
   "/assets/css/desktop-shell.css?v=1.0.0",

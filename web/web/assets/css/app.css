@@ -2959,6 +2959,14 @@ html[data-theme="light"] .segmented button[aria-checked="true"] {
   outline: none;
 }
 
+/* The track hides the focus ring; without this a keyboard user cannot see
+   which slider has focus while adjusting message size or motion speed. */
+.field input[type="range"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 999px;
+}
+
 .field input[type="range"]::-webkit-slider-thumb {
   appearance: none;
   width: 14px;
