@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Contrast, deployment and weight guards
+
+- Secondary text (`--text-3`) now reaches AA contrast in both themes; five light
+  theme tokens were between 2.81:1 and 4.34:1, below the 4.5:1 floor.
+- Versioned assets cache for a year instead of a week, and every HTML page sends
+  `expires -1` so a release is visible immediately.
+- Three new guards: deployment invariants (headers, caching, service hardening),
+  WCAG contrast for theme tokens, and byte budgets for CSS, JS and HTML.
+
 ### Digest budgets and installer boundaries
 
 - A broken character budget (None, NaN, infinity) no longer aborts history
