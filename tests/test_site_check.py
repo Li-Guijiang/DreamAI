@@ -317,7 +317,7 @@ def test_an_image_without_alt_is_reported(tmp_path):
 
 
 def test_a_decorative_empty_alt_is_allowed(tmp_path):
-    site = make_site(tmp_path, '<img src="/assets/img/mark.svg" alt="" width="8">')
+    site = make_site(tmp_path, '<img src="/assets/img/mark.svg" alt="" width="8" height="8">')
 
     issues = check_site.check_site(site)["issues"]["markup"]
 
@@ -384,3 +384,28 @@ def test_two_h1_elements_are_reported(tmp_path):
     issues = check_site.check_site(site)["issues"]["markup"]
 
     assert any("exactly one <h1>" in item for item in issues)
+
+def test_an_image_without_dimensions_is_reported(tmp_path):
+    site = make_site(tmp_path, '<img src="/assets/img/mark.svg" alt="logo">')
+
+    issues = check_site.check_site(site)["issues"]["markup"]
+
+    assert any("without width and height" in item for item in issues)
+
+
+def test_an_inline_script_is_reported(tmp_path):
+    # The published CSP has no 'unsafe-inline'; this would be blocked in
+    # production but works in a relaxed local preview.
+    site = make_site(tmp_path, "<script>console.log(1)</script>")
+
+    issues = check_site.check_site(site)["issues"]["markup"]
+
+    assert any("inline" in item for item in issues)
+
+
+def test_an_external_script_is_allowed(tmp_path):
+    site = make_site(tmp_path, '<script src="/assets/js/app.js" defer></script>')
+
+    issues = check_site.check_site(site)["issues"]["markup"]
+
+    assert not any("inline" in item for item in issues)
