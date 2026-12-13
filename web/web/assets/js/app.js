@@ -2686,6 +2686,11 @@ ${task}`;
     state.streaming = on;
     $("#composer").classList.toggle("is-streaming", on);
     $("#sendBtn").setAttribute("aria-label", on ? "停止生成" : "发送消息");
+    // #chat is aria-live="polite". While tokens arrive one at a time a screen
+    // reader re-announces the growing paragraph on every update, which is
+    // unusable. Marking the log busy makes assistive tech wait for the final
+    // answer, then read it once.
+    $("#chat").setAttribute("aria-busy", on ? "true" : "false");
   }
 
   async function sendMessage(text) {
