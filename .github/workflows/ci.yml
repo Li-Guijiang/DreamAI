@@ -97,6 +97,9 @@ jobs:
       - name: Check deployment invariants
         run: python web/tools/check_deploy.py
 
+      - name: Check theme contrast
+        run: python web/tools/check_contrast.py
+
       - name: Check deployment invariants
         run: python web/tools/check_deploy.py
 
