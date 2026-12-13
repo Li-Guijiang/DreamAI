@@ -52,3 +52,4 @@ New decisions should be added as numbered Markdown files, e.g.
 | [0038](./0038-ipc-boundaries-and-silent-failures.md) | IPC boundaries and silent failures |
 | [0039](./0039-two-budgets-and-a-digest.md) | Two budgets and a digest |
 | [0040](./0040-cache-lifetime-contrast-and-deployment-checks.md) | Cache lifetime, contrast and deployment checks |
+| [0041](./0041-announcements-and-focus.md) | Announcements and focus |
