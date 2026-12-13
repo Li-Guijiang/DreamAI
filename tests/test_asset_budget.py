@@ -75,3 +75,22 @@ def test_the_published_assets_pass() -> None:
 
     assert result["ok"] is True, result["problems"]
     assert result["files"] >= 20
+
+def test_an_oversized_vendor_library_is_reported(tmp_path: Path) -> None:
+    site = make_tree(tmp_path)
+    vendor = site / "assets" / "vendor"
+    vendor.mkdir(parents=True)
+    (vendor / "lib.min.js").write_text("v" * (check_budget.BUDGETS["vendor_total"] + 1), encoding="utf-8")
+
+    result = check_budget.check(tmp_path)
+
+    assert any("vendor" in problem for problem in result["problems"])
+
+
+def test_vendor_files_are_included_in_the_snapshot() -> None:
+    root = Path(__file__).resolve().parent.parent
+
+    result = check_budget.check(root)
+
+    assert result["vendor"] > 0
+    assert result["files"] >= 24
