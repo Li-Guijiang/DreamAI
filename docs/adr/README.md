@@ -51,3 +51,4 @@ New decisions should be added as numbered Markdown files, e.g.
 | [0037](./0037-contracts-under-odd-input.md) | Contracts held under odd input |
 | [0038](./0038-ipc-boundaries-and-silent-failures.md) | IPC boundaries and silent failures |
 | [0039](./0039-two-budgets-and-a-digest.md) | Two budgets and a digest |
+| [0040](./0040-cache-lifetime-contrast-and-deployment-checks.md) | Cache lifetime, contrast and deployment checks |
