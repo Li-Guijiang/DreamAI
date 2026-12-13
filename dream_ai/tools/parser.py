@@ -56,8 +56,13 @@ class ToolCall:
 
 def parse_tool_calls(text: str) -> list[ToolCall]:
     """Return every tool-call block found in ``text``; empty list when none."""
+    # A provider that returns a non-string payload, or a hand-edited snapshot,
+    # reached the regex as an int and raised TypeError from inside re. A text
+    # without tool calls is the honest reading of "not text".
+    if not isinstance(text, str):
+        return []
     calls: list[ToolCall] = []
-    for match in _BLOCK_PATTERN.finditer(text or ""):
+    for match in _BLOCK_PATTERN.finditer(text):
         raw = match.group(0)
         payload = match.group(1)
         if len(payload) > MAX_TOOL_CALL_CHARS:
