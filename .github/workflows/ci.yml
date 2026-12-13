@@ -94,6 +94,12 @@ jobs:
       - name: Check class selector references
         run: python web/tools/check_classes.py
 
+      - name: Check deployment invariants
+        run: python web/tools/check_deploy.py
+
+      - name: Check deployment invariants
+        run: python web/tools/check_deploy.py
+
       - name: Check class selector references
         run: python web/tools/check_classes.py
 
