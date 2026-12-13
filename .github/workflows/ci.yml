@@ -106,6 +106,9 @@ jobs:
       - name: Check desktop IPC channels
         run: python web/tools/check_ipc.py
 
+      - name: Check desktop IPC channels
+        run: python web/tools/check_ipc.py
+
       - name: Check theme contrast
         run: python web/tools/check_contrast.py
 
