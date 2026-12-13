@@ -25,7 +25,7 @@ def test_the_log_is_marked_busy_while_streaming():
     assert block, "setStreaming was renamed; update this contract"
     body = block.group(1)
     assert 'setAttribute("aria-busy"' in body
-    assert "$(\"#chat\")" in body
+    assert '$("#chat")' in body
 
 
 def test_transient_messages_are_assertive():

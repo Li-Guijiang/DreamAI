@@ -18,8 +18,19 @@ from app.adapters import (  # noqa: E402
 )
 
 KINDS = ["openai", "anthropic", "google", "unknown"]
-ODD = ["", "   ", "{}", "[]", "null", '{"choices": {}}', '{"choices": [null]}',
-       '{"candidates": "x"}', '{"content": 1}', "not json", "\x00"]
+ODD = [
+    "",
+    "   ",
+    "{}",
+    "[]",
+    "null",
+    '{"choices": {}}',
+    '{"choices": [null]}',
+    '{"candidates": "x"}',
+    '{"content": 1}',
+    "not json",
+    "\x00",
+]
 
 
 @pytest.mark.parametrize("kind", KINDS)
@@ -62,6 +73,8 @@ def test_an_openai_delta_is_read():
 
 
 def test_a_google_candidate_is_read():
-    delta = parse_chunk("google", "message", '{"candidates": [{"content": {"parts": [{"text": "hi"}]}}]}')
+    delta = parse_chunk(
+        "google", "message", '{"candidates": [{"content": {"parts": [{"text": "hi"}]}}]}'
+    )
 
     assert any(text == "hi" for _kind, text in delta)

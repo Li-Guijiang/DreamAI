@@ -43,7 +43,11 @@ def check(root: Path = ROOT) -> dict:
     groups = {
         "css": list((site / "assets" / "css").glob("*.css")),
         "js": list((site / "assets" / "js").glob("*.js")),
-        "vendor": [path for path in (site / "assets" / "vendor").glob("*") if path.suffix in (".js", ".css")],
+        "vendor": [
+            path
+            for path in (site / "assets" / "vendor").glob("*")
+            if path.suffix in (".js", ".css")
+        ],
     }
     totals: dict[str, int] = {}
 
@@ -53,10 +57,14 @@ def check(root: Path = ROOT) -> dict:
             size = path.stat().st_size
             total += size
             if size > BUDGETS["file"]:
-                problems.append(f"{kind}: {path.name} is {size // 1024} KB (limit {BUDGETS['file'] // 1024})")
+                problems.append(
+                    f"{kind}: {path.name} is {size // 1024} KB (limit {BUDGETS['file'] // 1024})"
+                )
             compressed = _gzip_size(path.read_bytes())
             if size > 4096 and compressed / size > 0.9:
-                problems.append(f"{kind}: {path.name} barely compresses ({compressed * 100 // size}%)")
+                problems.append(
+                    f"{kind}: {path.name} barely compresses ({compressed * 100 // size}%)"
+                )
         totals[kind] = total
         limit = BUDGETS[f"{kind}_total"]
         if total > limit:
@@ -66,7 +74,9 @@ def check(root: Path = ROOT) -> dict:
     for page in pages:
         size = page.stat().st_size
         if size > BUDGETS["html_page"]:
-            problems.append(f"html: {page.name} is {size // 1024} KB (limit {BUDGETS['html_page'] // 1024})")
+            problems.append(
+                f"html: {page.name} is {size // 1024} KB (limit {BUDGETS['html_page'] // 1024})"
+            )
 
     return {
         "ok": not problems,

@@ -51,7 +51,9 @@ def test_an_invoked_channel_without_handler_is_reported(tmp_path: Path) -> None:
 
 
 def test_a_listener_without_emitter_is_reported(tmp_path: Path) -> None:
-    root = make_tree(tmp_path, main=MAIN.replace('win.webContents.send("win:maximized", true);', ""))
+    root = make_tree(
+        tmp_path, main=MAIN.replace('win.webContents.send("win:maximized", true);', "")
+    )
 
     result = check_ipc.check(root)
 
@@ -59,7 +61,7 @@ def test_a_listener_without_emitter_is_reported(tmp_path: Path) -> None:
 
 
 def test_a_missing_bridge_is_reported(tmp_path: Path) -> None:
-    root = make_tree(tmp_path, preload='const x = 1;\n')
+    root = make_tree(tmp_path, preload="const x = 1;\n")
 
     result = check_ipc.check(root)
 

@@ -66,7 +66,9 @@ def test_a_dropped_security_header_is_reported(tmp_path: Path) -> None:
 def test_an_unsafe_csp_is_rejected(tmp_path: Path) -> None:
     root = make_tree(tmp_path)
     conf = root / "web" / "deploy" / "nginx.conf"
-    conf.write_text(CONF.replace("default-src 'self'", "default-src 'self' 'unsafe-inline'"), encoding="utf-8")
+    conf.write_text(
+        CONF.replace("default-src 'self'", "default-src 'self' 'unsafe-inline'"), encoding="utf-8"
+    )
 
     result = check_deploy.check(root)
 

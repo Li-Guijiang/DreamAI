@@ -385,6 +385,7 @@ def test_two_h1_elements_are_reported(tmp_path):
 
     assert any("exactly one <h1>" in item for item in issues)
 
+
 def test_an_image_without_dimensions_is_reported(tmp_path):
     site = make_site(tmp_path, '<img src="/assets/img/mark.svg" alt="logo">')
 
