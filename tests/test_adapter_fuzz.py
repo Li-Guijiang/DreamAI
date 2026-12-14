@@ -48,7 +48,7 @@ for _ in range(60):
     CASES.append(json.dumps(_value(_rng), default=str))
 
 
-@pytest.mark.parametrize("payload", CASES)
+@pytest.mark.parametrize("payload", CASES, ids=[f"shape-{index}" for index in range(len(CASES))])
 @pytest.mark.parametrize("kind", ["openai", "anthropic", "google"])
 def test_no_upstream_shape_raises(payload: str, kind: str) -> None:
     for event in ("content_block_delta", "message_delta", ""):

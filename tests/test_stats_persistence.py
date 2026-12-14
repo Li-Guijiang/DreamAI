@@ -79,6 +79,10 @@ def test_the_import_is_a_copy_too():
         lambda d: d.pop("truncated"),
         lambda d: d.pop("_by_model"),
     ],
+    ids=[
+        "requests-string", "requests-negative", "cost-nan", "known-cost-string",
+        "tier-mapping", "model-mapping", "finish-list", "drop-truncated", "drop-model",
+    ],
 )
 def test_a_damaged_snapshot_changes_nothing(damage):
     counters = copy.deepcopy(_busy().export_counters())
