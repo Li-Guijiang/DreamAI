@@ -1,0 +1,36 @@
+# Pre-commit configuration
+#
+# These hooks mirror the local part of CI. The full delivery-guard suite stays
+# in CI because it needs a working virtual environment and the site assets;
+# a hook that passes locally but fails in CI teaches contributors to ignore it.
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: \.(svg|png|jpg|webp|ico)$
+      - id: end-of-file-fixer
+        exclude: \.(svg|png|jpg|webp|ico)$
+      - id: check-yaml
+      - id: check-toml
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.3
+    hooks:
+      - id: ruff
+        name: ruff (lint)
+        args: [--fix]
+      - id: ruff-format
+        name: ruff (format)
+
+  - repo: local
+    hooks:
+      - id: guard-inventory
+        name: every delivery guard is invoked once by CI
+        entry: python web/tools/check_docs_index.py
+        language: system
+        pass_filenames: false
+        always_run: true
