@@ -352,9 +352,12 @@ exact id, paste the key.
 | `/remember <text>` | Store a long-term preference |
 | `/memory` | Show remembered preferences |
 | `/forget` | Clear all remembered preferences |
-| `/clear` | Clear the current conversation |
 | `/motion` | Toggle the terminal launch / typing / spinner effects for this session |
 | `/about` | Show backend, tool count, autonomy status, and preference count |
+| `/stats` | Show session turns, tokens, cost and truncations |
+| `/profile` | Show the owner dossier |
+| `/clear` | Clear the current conversation |
+| `/quit` · `/exit` | Leave Dream AI |
 
 </details>
 
