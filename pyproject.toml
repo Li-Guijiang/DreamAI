@@ -76,5 +76,13 @@ select = [
   "PIE",  # flake8-pie: unnecessary indirection
   "RET",  # flake8-return: consistent return statements
   "YTT",  # flake8-2020: Python version-specific traps
+  "RUF",  # ruff-specific rules
 ]
+
+# Ambiguous Unicode is checked by hand: the copy is predominantly Chinese, so
+# RUF001/002/003 would flag nearly every sentence. RUF100 is excluded because
+# noqa comments here are validated against the full rule set in CI, not a
+# single-rule run that would delete E402 suppressions needed by importorskip.
+extend-ignore = ["RUF001", "RUF002", "RUF003", "RUF100"]
+
 ignore = ["E501"]
