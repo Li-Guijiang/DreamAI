@@ -78,6 +78,7 @@ select = [
   "YTT",  # flake8-2020: Python version-specific traps
   "RUF",  # ruff-specific rules
   "SIM",  # flake8-simplify: remove unnecessary control flow
+  "PLW1510",  # subprocess.run must state how failures are handled
 ]
 
 # Ambiguous Unicode is checked by hand: the copy is predominantly Chinese, so
