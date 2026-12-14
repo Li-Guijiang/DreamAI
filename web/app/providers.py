@@ -108,7 +108,12 @@ BYOK_PROVIDERS: tuple[str, ...] = tuple(PROVIDERS)
 
 
 def get_provider(provider_id: str) -> Provider | None:
-    return PROVIDERS.get((provider_id or "").strip().lower())
+    # Provider ids come from configuration and request payloads. A numeric or
+    # boolean value used to reach .strip() and raise AttributeError instead of
+    # being treated as the unknown provider it is.
+    if not isinstance(provider_id, str):
+        return None
+    return PROVIDERS.get(provider_id.strip().lower())
 
 
 def provider_ids() -> tuple[str, ...]:
@@ -130,9 +135,11 @@ def resolve_model(provider_id: str, requested: str | None) -> str:
     entry so the request still has a chance to succeed.
     """
     provider = get_provider(provider_id)
+    if not isinstance(requested, str):
+        requested = ""
     if not provider or not provider.models:
-        return (requested or "").strip()
-    candidate = (requested or "").strip()
+        return requested.strip()
+    candidate = requested.strip()
     if candidate:
         return candidate
     return provider.models[0].id
