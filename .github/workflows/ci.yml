@@ -115,5 +115,8 @@ jobs:
       - name: Check the sitemap
         run: python web/tools/check_sitemap.py
 
+      - name: Check hot-path performance envelope
+        run: python web/tools/bench.py
+
       - name: Run tests with pytest
         run: pytest
