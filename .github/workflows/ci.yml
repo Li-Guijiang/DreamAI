@@ -103,6 +103,9 @@ jobs:
       - name: Check static asset budgets
         run: python web/tools/check_budget.py
 
+      - name: Check desktop IPC channels
+        run: python web/tools/check_ipc.py
+
       - name: Check the version map
         run: python web/tools/check_versions.py
 
