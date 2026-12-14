@@ -53,6 +53,9 @@ include = ["dream_ai*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+# An unregistered or misspelled marker must fail the run. Without strict the
+# test is silently unfiltered, so a "skip" marker can quietly stop skipping.
+strict = true
 
 [tool.ruff]
 line-length = 100
