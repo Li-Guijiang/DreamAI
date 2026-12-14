@@ -1,0 +1,46 @@
+# Dependabot configuration
+
+# Keep dependencies current without a calendar reminder. Weekly is frequent
+# enough to stay inside security windows and rare enough that the resulting
+# pull requests can be reviewed rather than rubber-stamped.
+
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "03:00"
+      timezone: Asia/Shanghai
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "deps(python)"
+    groups:
+      # Bump the test toolchain together: pytest and ruff are used as a pair
+      # in CI and should never be reviewed in isolation.
+      test-toolchain:
+        patterns:
+          - pytest
+          - ruff
+      web-framework:
+        patterns:
+          - fastapi
+          - uvicorn
+          - httpx
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "03:00"
+      timezone: Asia/Shanghai
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+      - ci
+    commit-message:
+      prefix: "ci(deps)"
