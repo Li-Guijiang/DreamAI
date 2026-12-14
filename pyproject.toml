@@ -64,5 +64,12 @@ target-version = "py311"
 extend-exclude = ["web/tools/archive"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B"]
+select = [
+  "E",    # pycodestyle errors
+  "F",    # Pyflakes
+  "I",    # isort
+  "UP",   # pyupgrade
+  "B",    # flake8-bugbear
+  "C4",   # flake8-comprehensions: favour clear literal builders
+]
 ignore = ["E501"]
