@@ -55,3 +55,4 @@ New decisions should be added as numbered Markdown files, e.g.
 | [0041](./0041-announcements-and-focus.md) | Announcements and focus |
 | [0042](./0042-workflow-checks-from-mature-projects.md) | Workflow checks from mature projects |
 | [0043](./0043-command-docs-contract.md) | Command documentation contract |
+| [0044](./0044-workflow-configuration-guard.md) | Workflow configuration guard |
