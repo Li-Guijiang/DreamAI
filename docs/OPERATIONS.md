@@ -570,6 +570,8 @@ service worker 缓存版本与下载清单。
 | `BROKEN LINK IN PROSE` | 文档正文里的相对链接指向不存在的文件 | 改路径，或删掉已经过时的引用 |
 | `UNDOCUMENTED EXAMPLE` | `examples/` 里新增脚本但 `SETUP.md` 没提 | 在快速开始的命令列表里补一行 |
 | 变更日志出现多个 `## Unreleased` | 每轮发布都新加了一个块 | 只保留一个，把新段落放进它下面 |
+| 文档索引报告命令缺失 | `/help` 新增命令未同步到 README 命令表 | 在 README 的 Commands 表格补一行 |
+| 文档索引报告守卫重复 | 同一 `check_*.py` 被 ci.yml 调用多次 | 保留一次调用，删除重复步骤 |
 | `LOW CONTRAST` | 主题色对比度低于 WCAG AA | 文字色须 ≥ 4.5:1，装饰色 ≥ 3:1；调深或调亮该 token |
 | `DEPLOY INVARIANT` | nginx 或 systemd 配置缺项 | 补齐安全头、缓存指令或服务加固项，勿只改一处 |
 | `OVER BUDGET` | 静态资源超出字节预算 | 拆分文件或确认增长合理后同步调高 `BUDGETS` 并注明日期 |
