@@ -1600,3 +1600,37 @@ AttributeError。改判 `isinstance(raw, str)` 才是真正的类型守卫。
 python -m pytest tests/test_error_contract_keys.py -v
 python -m pytest tests/test_finish_usage_limits.py -v
 ```
+
+---
+
+## 37. 两处事实来源必须互相校对
+
+第三轮出现两次同型缺陷：CI 工作流里五个守卫被调用了两遍；README 的命令表比
+CLI 的 `/help` 少四条。两处都是"各自正确、彼此不同步"，测试不会失败。
+
+### 37.1 计数比搜索更可靠
+
+原先的 CI 覆盖检查只问"这个工具在 ci.yml 里出现过吗"，出现两次照样通过。
+改为提取所有 `python web/tools/check_*.py` 调用并计数，重复即失败。
+**存在性检查无法发现重复，数量检查才能。**
+
+### 37.2 用户可见的命令清单也是契约
+
+`HELP_TEXT` 与 README 表格来自同一组命令，但没有建立联系。
+新增的 `check_command_docs` 从 `HELP_TEXT` 提取命令名，逐一确认 README 中有对应条目。
+检查是单向的：CLI  Prints 但文档缺失才算失败；文档里多出的别名由人工判断，
+因为 `/reset` 这类别名不在 `/help` 中却确实可用。
+
+### 37.3 边界行为要跨入口一致
+
+同一份逻辑在 CLI 与 Web 中常有副本。本轮修了 Web 侧的 provider id、
+质量文案、档案笔记，探测发现 CLI 侧的 `quality.py` 与 `owner_profile.py`
+仍保留旧行为。修法是提取一个小的归一化函数（如 `_text`），
+让两个入口共用同一判定，再用参数化测试锁住。
+
+动手验证：
+
+```bash
+python web/tools/check_docs_index.py
+python -m pytest tests/test_ci_step_uniqueness.py tests/test_command_docs.py -v
+```
