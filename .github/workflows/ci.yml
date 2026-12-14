@@ -115,6 +115,9 @@ jobs:
       - name: Check the sitemap
         run: python web/tools/check_sitemap.py
 
+      - name: Check workflow invariants
+        run: python web/tools/check_workflow.py
+
       - name: Check hot-path performance envelope
         run: python web/tools/bench.py
 
