@@ -112,7 +112,7 @@ def save_snapshot(path: str | os.PathLike[str] | None, counters: dict[str, Any])
             ),
             encoding="utf-8",
         )
-        os.replace(temporary, target)
+        temporary.replace(target)
         return True
     except (OSError, TypeError, ValueError):
         # A stale .tmp must not be mistaken for a snapshot on the next start.

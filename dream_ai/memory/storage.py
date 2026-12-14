@@ -51,7 +51,7 @@ def write_json_atomic(path: Path, payload: Any) -> None:
             json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False),
             encoding="utf-8",
         )
-        os.replace(temporary, path)
+        temporary.replace(path)
     except (OSError, TypeError, ValueError):
         # A half-written temp file is not a memory file, but leaving it behind
         # is confusing during recovery and may hold stale private data.
