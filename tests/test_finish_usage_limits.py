@@ -15,7 +15,7 @@ from dream_ai.usage import MAX_TRACKED_MODELS, OTHER_MODEL, SessionUsage  # noqa
 ODD = [None, "", "  ", 0, -1, 3.5, float("nan"), float("inf"), True, [], {}, "x"]
 
 
-@pytest.mark.parametrize("reason", ODD + ["stop", "length", "content_filter", "tool_calls", "STOP"])
+@pytest.mark.parametrize("reason", [*ODD, "stop", "length", "content_filter", "tool_calls", "STOP"])
 def test_normalise_finish_returns_a_reason_or_none(reason):
     result = normalise_finish(reason)
 

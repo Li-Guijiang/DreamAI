@@ -82,7 +82,7 @@ def upload_and_install(
         sftp.close()
 
         def run(command: str, timeout: int = 600) -> str:
-            stdin, stdout, stderr = client.exec_command(command, timeout=timeout)
+            _, stdout, stderr = client.exec_command(command, timeout=timeout)
             out = stdout.read().decode("utf-8", "replace")
             err = stderr.read().decode("utf-8", "replace")
             status = stdout.channel.recv_exit_status()

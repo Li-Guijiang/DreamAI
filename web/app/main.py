@@ -681,7 +681,7 @@ class UpstreamError(Exception):
 class Upstream:
     """A resolved request target: which provider, which key, which model."""
 
-    __slots__ = ("provider", "api_key", "model", "kind", "label")
+    __slots__ = ("api_key", "kind", "label", "model", "provider")
 
     def __init__(self, provider, api_key: str, model: str, kind: str, label: str) -> None:
         self.provider = provider

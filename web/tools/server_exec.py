@@ -42,7 +42,7 @@ def connect() -> paramiko.SSHClient:
 
 
 def run(client: paramiko.SSHClient, command: str) -> int:
-    stdin, stdout, stderr = client.exec_command(command, timeout=600, get_pty=True)
+    stdin, stdout, _ = client.exec_command(command, timeout=600, get_pty=True)
     stdin.close()
     channel = stdout.channel
     while True:

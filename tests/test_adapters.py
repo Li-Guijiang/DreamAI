@@ -122,7 +122,7 @@ def test_openai_accepts_both_sampling_knobs():
 
 
 def test_anthropic_takes_top_p_only():
-    url, _, payload = build_request(
+    _, _, payload = build_request(
         PROVIDERS["anthropic"],
         api_key="k" * 40,
         model="m",
@@ -228,7 +228,7 @@ def test_only_anthropic_needs_to_be_asked_for_a_cache():
 def test_a_non_finite_sampling_value_never_reaches_the_body(kind):
     # json.dumps writes a NaN as the bare token NaN, which is invalid JSON; the
     # vendor then rejects the whole request for a reason the log cannot explain.
-    url, headers, payload = build_request(
+    _, _, payload = build_request(
         PROVIDERS[kind],
         api_key="k",
         model="m",

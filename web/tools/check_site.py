@@ -15,6 +15,7 @@ import json
 import re
 import sys
 from collections import Counter
+from itertools import pairwise
 from pathlib import Path
 
 from check_assets import DEFAULT_ROOT
@@ -182,7 +183,7 @@ def _heading_issues(page_name: str, text: str) -> list[str]:
     issues: list[str] = []
     if levels.count(1) != 1:
         issues.append(f"{page_name}: expected exactly one <h1>, found {levels.count(1)}")
-    for previous, current in zip(levels, levels[1:], strict=False):
+    for previous, current in pairwise(levels):
         if current > previous + 1:
             issues.append(f"{page_name}: <h{current}> follows <h{previous}> and skips a level")
             break

@@ -65,6 +65,6 @@ def test_the_cached_copy_includes_the_repair(client):
 
     # The patch is appended to `answered`, which is what gets cached; the second
     # (cached) response must not lose it.
-    cached = list(main._cache._items.values())[0][0] if len(main._cache) else ""
+    cached = next(iter(main._cache._items.values()))[0] if len(main._cache) else ""
     if cached:
         assert cached.endswith("\n```")

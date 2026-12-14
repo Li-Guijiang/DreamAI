@@ -3,4 +3,4 @@
 from .agent import DreamAIAgent
 from .conversation import Conversation
 
-__all__ = ["DreamAIAgent", "Conversation"]
+__all__ = ["Conversation", "DreamAIAgent"]

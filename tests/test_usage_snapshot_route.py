@@ -51,7 +51,7 @@ def _chat(client) -> None:
 
 
 def test_counters_are_written_every_n_turns(harness):
-    main, client, path = harness
+    _, client, path = harness
 
     _chat(client)
     assert not path.exists(), "one turn is not yet a checkpoint"
