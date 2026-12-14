@@ -13,6 +13,15 @@ import re
 _FENCE = "```"
 
 
+def _text(value: object) -> str:
+    """The text helpers receive model output and hand-edited snapshots.
+
+    ``value or ""`` still lets a truthy non-string through to ``.strip()``,
+    which raised AttributeError from inside a quality check.
+    """
+    return value if isinstance(value, str) else ""
+
+
 def close_fences(text: str) -> str:
     """Close a code fence the model left open, so the rest renders as code.
 
@@ -20,8 +29,8 @@ def close_fences(text: str) -> str:
     backtick delimiter contains `` ``` `` twice, so ``text.count("```")``
     reports an even number for a single open fence.
     """
-    if not text:
-        return text
+    if not _text(text):
+        return _text(text)
     open_fence = ""
     for line in text.splitlines():
         stripped = line.strip()
@@ -44,8 +53,8 @@ def close_fences(text: str) -> str:
 
 def dedupe_sentences(text: str) -> str:
     """Drop sentences repeated back to back, a common small-model loop."""
-    if not text:
-        return text
+    if not _text(text):
+        return _text(text)
     # Split off the whitespace too, so a repeated English sentence does not
     # glue its neighbour to the previous one ("How are you?Fine.").
     parts = re.split(r"(?<=[。！？!?])(\s*)", text)
@@ -70,7 +79,7 @@ def looks_empty(text: str) -> bool:
     more useful than an empty reply. Require at least one letter, digit or
     Han character, plus the known refusal phrases which do carry meaning.
     """
-    body = (text or "").strip()
+    body = _text(text).strip()
     if len(body) < 2:
         return True
     if body in {"抱歉，我无法回答。", "我无法回答这个问题。"}:
@@ -144,7 +153,7 @@ def classify_tier(text: str) -> str:
     right. Length, pasted code and the vocabulary of trade-off questions are
     enough signal for that.
     """
-    body = (text or "").strip()
+    body = _text(text).strip()
     if not body:
         return TIER_LIGHT
     if "```" in body or re.search(r"\b(traceback|exception|error|stack trace)\b", body, re.I):
@@ -203,7 +212,7 @@ def needs_context(text: str) -> bool:
     are the two shapes that fail without the previous turn; both are cheap to
     detect. Mirrors ``web/app/quality.py``.
     """
-    body = (text or "").strip()
+    body = _text(text).strip()
     if not body:
         return False
     if len(body) <= 20 and any(word in body for word in _PRONOUNS):
@@ -219,14 +228,15 @@ def build_digest(messages: list[dict[str, str]], max_chars: int = 600) -> str:
     ``web/app/quality.py``.
     """
     lines: list[str] = []
-    budget = max_chars
-    # None or a non-list is treated as "nothing to fold", like the text helpers
-    # in this module; a missing digest must not break the caller.
-    for message in messages or ():
+    budget = max_chars if isinstance(max_chars, (int, float)) and math.isfinite(max_chars) else 0
+    # A broken container or a damaged entry must not abort the reply.
+    for message in messages if isinstance(messages, (list, tuple)) else ():
         if budget <= 0:
             break
+        if not isinstance(message, dict):
+            continue
         role = "用户" if message.get("role") == "user" else "助手"
-        content = re.sub(r"\s+", " ", message.get("content") or "").strip()
+        content = re.sub(r"\s+", " ", _text(message.get("content"))).strip()
         if not content:
             continue
         clip = content[: max(40, min(120, budget // 2))]
@@ -267,8 +277,10 @@ def dedupe_messages(messages: list[dict[str, str]]) -> list[dict[str, str]]:
     budget for no extra information. Mirrors ``web/app/quality.py``.
     """
     result: list[dict[str, str]] = []
-    # A missing list is "no history", not an error.
-    for message in messages or []:
+    # A broken container or entry is "no history", not an error.
+    for message in messages if isinstance(messages, (list, tuple)) else []:
+        if not isinstance(message, dict):
+            continue
         if result:
             previous = result[-1]
             if previous.get("role") == message.get("role") and previous.get(
