@@ -86,7 +86,13 @@ def check_ci_tool_coverage(root: Path = ROOT) -> dict:
     if not workflow.is_file():
         return {"tools": tools, "problems": ["ci.yml is missing"], "ok": False}
     text = workflow.read_text(encoding="utf-8")
-    problems = [name for name in tools if name not in text]
+    invocations = re.findall(r"python web/tools/(check_[a-z_]+\.py)", text)
+    problems = [name for name in tools if name not in invocations]
+    # Five guards were once invoked twice after a repeated edit; the job was
+    # still green and the extra minutes went unnoticed. Counting rather than
+    # searching makes the duplication visible.
+    repeats = sorted({name for name in invocations if invocations.count(name) > 1})
+    problems.extend(f"{name} is invoked {invocations.count(name)} times in CI" for name in repeats)
     return {"tools": tools, "problems": problems, "ok": not problems}
 
 
