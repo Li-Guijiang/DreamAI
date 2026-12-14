@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Boundary parity between CLI and web
+
+- Non-string provider ids, owner notes and contact masks are now treated as
+  absent input instead of raising from `.strip()` or `.replace()`.
+- The CLI quality helpers accept the same malformed input as their web
+  counterparts through a shared `_text` normalization.
+- The README command table now lists every command printed by `/help`, checked
+  in CI.
+
 ### Engineering workflow
 
 - Added `dependabot.yml` (weekly, grouped Python and web stacks), a root
