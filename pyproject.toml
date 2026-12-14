@@ -77,6 +77,7 @@ select = [
   "RET",  # flake8-return: consistent return statements
   "YTT",  # flake8-2020: Python version-specific traps
   "RUF",  # ruff-specific rules
+  "SIM",  # flake8-simplify: remove unnecessary control flow
 ]
 
 # Ambiguous Unicode is checked by hand: the copy is predominantly Chinese, so
