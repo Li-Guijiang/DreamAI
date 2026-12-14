@@ -96,6 +96,29 @@ def check_ci_tool_coverage(root: Path = ROOT) -> dict:
     return {"tools": tools, "problems": problems, "ok": not problems}
 
 
+def check_command_docs(root: Path = ROOT) -> dict:
+    """Every command printed by ``/help`` appears in the README command table.
+
+    The in-chat command list is the user-facing API of the CLI. Four commands
+    existed in HELP_TEXT but not in the README, so readers had no way to know
+    they were there. Comparing the two sources keeps them from drifting again.
+    """
+    cli = root / "dream_ai" / "cli.py"
+    readme = root / "README.md"
+    if not cli.is_file() or not readme.is_file():
+        return {"ok": False, "problems": ["cli.py or README.md is missing"], "commands": []}
+
+    source = cli.read_text(encoding="utf-8")
+    match = re.search(r'HELP_TEXT\s*=\s*"""(.*?)"""', source, re.S)
+    if not match:
+        return {"ok": False, "problems": ["HELP_TEXT not found"], "commands": []}
+
+    declared = sorted(set(re.findall(r"^\s*/([\w-]+)", match.group(1), re.M)))
+    listed = set(re.findall(r"`/([\w-]+)", readme.read_text(encoding="utf-8")))
+    problems = [f"/{name} is printed by /help but absent from README" for name in declared if name not in listed]
+    return {"ok": not problems, "problems": problems, "commands": declared}
+
+
 def check_doc_links(root: Path = ROOT) -> dict:
     """Every relative link in the prose points at a file that exists.
 
@@ -216,6 +239,7 @@ def check(root: Path = ROOT) -> dict:
     links = check_doc_links(root)
     ci = check_ci_tool_coverage(root)
     matrix = check_ci_matrix(root)
+    commands = check_command_docs(root)
     return {
         "adr": adr,
         "docs": docs,
@@ -224,6 +248,7 @@ def check(root: Path = ROOT) -> dict:
         "links": links,
         "ciTools": ci,
         "ciMatrix": matrix,
+        "commands": commands,
         "ok": (
             adr["ok"]
             and docs["ok"]
@@ -232,6 +257,7 @@ def check(root: Path = ROOT) -> dict:
             and links["ok"]
             and ci["ok"]
             and matrix["ok"]
+            and commands["ok"]
         ),
     }
 
