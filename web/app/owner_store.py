@@ -11,6 +11,7 @@ share one private file without importing each other.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import math
 import os
@@ -118,24 +119,18 @@ def load_profile() -> OwnerProfile | None:
 def save_profile(profile: OwnerProfile) -> Path:
     path = profile_path().expanduser()
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    try:
+    with contextlib.suppress(OSError):
         path.parent.chmod(0o700)
-    except OSError:
-        pass
     temp = path.with_suffix(path.suffix + ".tmp")
     temp.write_text(
         json.dumps(profile.to_dict(), ensure_ascii=False, indent=2, allow_nan=False),
         encoding="utf-8",
     )
-    try:
+    with contextlib.suppress(OSError):
         temp.chmod(0o600)
-    except OSError:
-        pass
     temp.replace(path)
-    try:
+    with contextlib.suppress(OSError):
         path.chmod(0o600)
-    except OSError:
-        pass
     return path
 
 
@@ -157,10 +152,8 @@ def clear_profile() -> Path | None:
         return None
     backup = path.with_name(f"{path.name}.{time.strftime('%Y%m%d-%H%M%S')}.bak")
     shutil.move(str(path), str(backup))
-    try:
+    with contextlib.suppress(OSError):
         backup.chmod(0o600)
-    except OSError:
-        pass
     return backup
 
 

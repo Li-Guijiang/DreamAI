@@ -6,6 +6,7 @@ an existing memory file.
 
 from __future__ import annotations
 
+import contextlib
 import json
 from pathlib import Path
 from typing import Any
@@ -54,8 +55,6 @@ def write_json_atomic(path: Path, payload: Any) -> None:
     except (OSError, TypeError, ValueError):
         # A half-written temp file is not a memory file, but leaving it behind
         # is confusing during recovery and may hold stale private data.
-        try:
+        with contextlib.suppress(OSError):
             temporary.unlink(missing_ok=True)
-        except OSError:
-            pass
         raise

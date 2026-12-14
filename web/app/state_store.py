@@ -20,6 +20,7 @@ this module only guarantees that the file is a versioned JSON envelope.
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
@@ -116,10 +117,8 @@ def save_snapshot(path: str | os.PathLike[str] | None, counters: dict[str, Any])
         return True
     except (OSError, TypeError, ValueError):
         # A stale .tmp must not be mistaken for a snapshot on the next start.
-        try:
+        with contextlib.suppress(OSError):
             temporary.unlink(missing_ok=True)
-        except OSError:
-            pass
         return False
 
 

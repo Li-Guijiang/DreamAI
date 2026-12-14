@@ -17,7 +17,7 @@ import time
 import uuid
 from collections import defaultdict, deque
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from html.parser import HTMLParser
 from typing import Annotated, Literal
 from urllib.parse import urljoin, urlparse
@@ -1368,10 +1368,8 @@ async def chat(payload: ChatRequest, request: Request) -> Response:
                         # The request loop may already have stopped reading
                         # when the client disconnects. A blocking put on a full
                         # queue would leave this task pending forever.
-                        try:
+                        with suppress(asyncio.QueueFull):
                             queue.put_nowait(None)
-                        except asyncio.QueueFull:
-                            pass
 
                 pump = asyncio.create_task(_pump())
                 try:

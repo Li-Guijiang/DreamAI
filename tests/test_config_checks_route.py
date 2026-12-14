@@ -29,9 +29,8 @@ def main_module(monkeypatch):
 def test_a_clean_startup_publishes_an_empty_list(main_module, caplog):
     main_module._config_checks = []
 
-    with caplog.at_level("INFO"):
-        with TestClient(main_module.app) as client:
-            assert client.get("/api/health").json()["configChecks"] == []
+    with caplog.at_level("INFO"), TestClient(main_module.app) as client:
+        assert client.get("/api/health").json()["configChecks"] == []
 
     assert "config checks: clean" in caplog.text
 
@@ -47,9 +46,8 @@ def test_a_warning_is_published_and_logged(main_module, monkeypatch, caplog):
         ),
     )
 
-    with caplog.at_level("WARNING"):
-        with TestClient(main_module.app) as client:
-            checks = client.get("/api/health").json()["configChecks"]
+    with caplog.at_level("WARNING"), TestClient(main_module.app) as client:
+        checks = client.get("/api/health").json()["configChecks"]
 
     assert any(check["code"] == "fallback_partial" for check in checks)
     assert "config check fallback_partial" in caplog.text

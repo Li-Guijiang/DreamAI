@@ -15,6 +15,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "web"))
 
+import contextlib
+
 from app.adapters import finish_from_chunk, parse_chunk, usage_from_chunk  # noqa: E402
 
 SCALARS = [None, True, False, 0, -1, 1e308, float("inf"), float("nan"), "", "x", "9" * 40]
@@ -53,9 +55,7 @@ for _ in range(60):
 def test_no_upstream_shape_raises(payload: str, kind: str) -> None:
     for event in ("content_block_delta", "message_delta", ""):
         # A vendor error frame is re-raised on purpose; everything else is data.
-        try:
+        with contextlib.suppress(ValueError):
             parse_chunk(kind, event, payload)
-        except ValueError:
-            pass
         finish_from_chunk(kind, event, payload)
         usage_from_chunk(kind, payload)

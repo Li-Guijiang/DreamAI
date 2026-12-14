@@ -97,9 +97,8 @@ def test_startup_restores_a_previous_process(harness, caplog, monkeypatch):
     fresh = UsageStats(started_at=main.STARTED_AT)
     monkeypatch.setattr(main, "_stats", fresh)
 
-    with caplog.at_level("INFO"):
-        with TestClient(main.app):
-            pass
+    with caplog.at_level("INFO"), TestClient(main.app):
+        pass
 
     assert fresh.snapshot()["requests"] == 9
     assert "usage snapshot restored" in caplog.text
@@ -111,9 +110,8 @@ def test_a_corrupt_snapshot_is_rejected_without_stopping_the_service(harness, ca
     main, _, path = harness
     path.write_text("not json", encoding="utf-8")
 
-    with caplog.at_level("INFO"):
-        with TestClient(main.app) as client:
-            assert client.get("/api/usage").status_code == 200
+    with caplog.at_level("INFO"), TestClient(main.app) as client:
+        assert client.get("/api/usage").status_code == 200
 
     assert "usage snapshot: corrupt" in caplog.text
 

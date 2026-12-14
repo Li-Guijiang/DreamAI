@@ -34,7 +34,7 @@ def test_web_prompt_names_the_owner_for_every_role():
 def test_web_identity_answer_matches_the_cli_copy():
     from dream_ai.identity import answer_identity_question
 
-    assert web_config.IDENTITY_ANSWER == answer_identity_question(full=False), (
+    assert answer_identity_question(full=False) == web_config.IDENTITY_ANSWER, (
         "the web copy and dream_ai must not drift apart"
     )
 

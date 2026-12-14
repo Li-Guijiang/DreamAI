@@ -154,9 +154,8 @@ def check(root: Path = ROOT) -> dict:
 
     server = versions["server"]
     worker = versions["serviceWorker"]
-    if server and worker and SEMVER.match(server) and SEMVER.match(worker):
-        if segments(worker) < segments(server):
-            issues.append(f"service worker cache {worker} is older than server {server}")
+    if server and worker and SEMVER.match(server) and SEMVER.match(worker) and segments(worker) < segments(server):
+        issues.append(f"service worker cache {worker} is older than server {server}")
 
     installer = versions["installer"]
     package = versions["desktopPackage"]
@@ -182,9 +181,8 @@ def check(root: Path = ROOT) -> dict:
     # scale as the installer build number. It only has to mention the server
     # release so a deployed version has matching release notes.
     changelog = versions["changelog"]
-    if server and changelog and SEMVER.match(server) and SEMVER.match(changelog):
-        if segments(changelog) < segments(server):
-            issues.append(f"changelog latest v{changelog} is older than server {server}")
+    if server and changelog and SEMVER.match(server) and SEMVER.match(changelog) and segments(changelog) < segments(server):
+        issues.append(f"changelog latest v{changelog} is older than server {server}")
 
     # The download page shows fallback values before download.js replaces them
     # from latest.json. If the JSON fetch fails, those fallbacks are what the

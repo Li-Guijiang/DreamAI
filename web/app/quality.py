@@ -68,10 +68,7 @@ def _has_strong_signal(body: str) -> bool:
     fixed character count got wrong in both directions.
     """
     stripped = body.strip().rstrip(_TRAILING_PUNCT)
-    for word in _STRONG_DEEP:
-        if word in body and len(stripped) > len(word):
-            return True
-    return False
+    return any(word in body and len(stripped) > len(word) for word in _STRONG_DEEP)
 
 
 def classify_tier(text: str) -> str:

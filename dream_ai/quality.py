@@ -103,10 +103,7 @@ def _has_strong_signal(body: str) -> bool:
     fixed character count got wrong in both directions.
     """
     stripped = body.strip().rstrip(_TRAILING_PUNCT)
-    for word in _STRONG_DEEP:
-        if word in body and len(stripped) > len(word):
-            return True
-    return False
+    return any(word in body and len(stripped) > len(word) for word in _STRONG_DEEP)
 
 
 _DEEP_WORDS = (
@@ -175,9 +172,7 @@ def reply_budget(tier: str, base: int) -> int:
     (``OverflowError`` for infinity, ``ValueError`` for NaN); it now falls back
     to the documented default.
     """
-    if isinstance(base, bool) or not isinstance(base, (int, float)):
-        base = 1024
-    elif not math.isfinite(base):
+    if isinstance(base, bool) or not isinstance(base, (int, float)) or not math.isfinite(base):
         base = 1024
     base = max(1, int(base)) if base else 1024
     if tier == TIER_LIGHT:
