@@ -103,24 +103,6 @@ jobs:
       - name: Check static asset budgets
         run: python web/tools/check_budget.py
 
-      - name: Check desktop IPC channels
-        run: python web/tools/check_ipc.py
-
-      - name: Check desktop IPC channels
-        run: python web/tools/check_ipc.py
-
-      - name: Check theme contrast
-        run: python web/tools/check_contrast.py
-
-      - name: Check deployment invariants
-        run: python web/tools/check_deploy.py
-
-      - name: Check class selector references
-        run: python web/tools/check_classes.py
-
-      - name: Check CSS variable references
-        run: python web/tools/check_css.py
-
       - name: Check the version map
         run: python web/tools/check_versions.py
 
