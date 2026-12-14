@@ -25,6 +25,9 @@ def test_an_example_runs_offline(example):
         capture_output=True,
         text=True,
         timeout=120,
+        # The return code is asserted below with stderr attached; check=False
+        # records that the assertion is deliberate rather than omitted.
+        check=False,
     )
 
     assert done.returncode == 0, done.stderr
