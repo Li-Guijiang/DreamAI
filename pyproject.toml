@@ -71,5 +71,7 @@ select = [
   "UP",   # pyupgrade
   "B",    # flake8-bugbear
   "C4",   # flake8-comprehensions: favour clear literal builders
+  "PTH",  # use pathlib consistently for filesystem operations
+  "T10",  # no debugger breakpoints in shipped code
 ]
 ignore = ["E501"]
