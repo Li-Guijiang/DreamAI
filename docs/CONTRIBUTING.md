@@ -7,6 +7,26 @@
 Thank you for helping build Dream AI. Contributions of all kinds are welcome:
 code, documentation, bug reports, ideas, and feedback.
 
+## 提交前检查
+
+安装并启用标准检查钩子：
+
+```bash
+python -m pip install pre-commit
+pre-commit install
+pre-commit run --all-files
+```
+
+钩子覆盖尾部空白、文件末尾换行、YAML 与 TOML 语法、大文件拦截、
+Ruff 检查与格式化，以及"每个交付守卫在 CI 中恰好调用一次"。
+完整守卫套件仍只在 CI 运行，因为它需要可用的虚拟环境和站点资源。
+
+## 安全问题
+
+请勿通过公开 issue 报告安全缺陷。披露范围、响应时限与已实施的加固措施见仓库根目录的
+`SECURITY.md`。依赖更新由 `.github/dependabot.yml` 每周一自动提出，
+Python 测试工具链与 Web 框架分别分组，便于审阅。
+
 ## Getting Started
 
 1. Fork the repository and clone your fork.
