@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Workflow guard
+
+- `check_workflow.py` fails when pytest strict mode, any adopted Ruff rule,
+  pre-commit, Dependabot, the security policy or the benchmark step is removed.
+
 ### Boundary parity between CLI and web
 
 - Non-string provider ids, owner notes and contact masks are now treated as
