@@ -24,6 +24,7 @@ the environment comes from `web/requirements.txt`, and some scripts additionally
 | `check_contrast.py` | Compute WCAG contrast for theme text tokens (AA 4.5:1) and decorative tokens (3:1) | After editing theme colours; also runs in CI |
 | `check_budget.py` | Keep CSS, JS and HTML inside declared byte budgets and reject incompressible assets | After adding assets; also runs in CI |
 | `check_ipc.py` | Every invoked IPC channel has a handler, every listener an emitter, and the preload bridge is still exposed | After changing the preload or main process; also runs in CI |
+| `bench.py` | Measure five pure-Python hot paths against order-of-magnitude ceilings | After touching a hot path; also runs in CI |
 | `check_css.py` | Verify that every `var(--x)` reference is defined in CSS or injected by JavaScript | After editing styles; also runs in CI |
 | `check_classes.py` | Verify that every class selector used by a script is declared in markup or created at runtime | After editing scripts; also runs in CI |
 | `check_versions.py` | Keep server, service worker, installer and changelog versions coherent, and keep one `## Unreleased` section in the changelog | Before a release; also runs in CI |

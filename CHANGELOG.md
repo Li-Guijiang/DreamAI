@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Engineering workflow
+
+- Added `dependabot.yml` (weekly, grouped Python and web stacks), a root
+  `SECURITY.md` with disclosure scope and response windows, and pre-commit
+  hooks mirroring the local part of CI.
+- Enabled pytest strict mode; three parametrizations with colliding IDs now
+  carry explicit names.
+- Extended Ruff to C4, PTH, T10, PIE, RET, YTT, RUF and SIM, with documented
+  exclusions for Chinese prose and noqa validation.
+- Added a dependency-free benchmark for five hot paths with loose ceilings.
+- Fixed a duplicate CI invocation found by the new uniqueness check.
+
 ### Error sentences survive a missing status
 
 - `user_message`, `final_message` and `usable_detail` no longer raise when a
