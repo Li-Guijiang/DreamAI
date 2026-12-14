@@ -82,19 +82,19 @@ class ConfirmTool(Tool):
 
 
 def _settings(tmp_path: Path, **overrides: Any) -> Settings:
-    base: dict[str, Any] = dict(
-        provider="local",
-        base_url="",
-        api_key="",
-        model="local",
-        system_prompt="You are Dream AI.",
-        data_dir=tmp_path,
-        persistence_enabled=False,
-        tools_enabled=True,
-        file_access_enabled=False,
-        web_search_enabled=False,
-        workspace_dir=tmp_path / "workspace",
-    )
+    base: dict[str, Any] = {
+        "provider": "local",
+        "base_url": "",
+        "api_key": "",
+        "model": "local",
+        "system_prompt": "You are Dream AI.",
+        "data_dir": tmp_path,
+        "persistence_enabled": False,
+        "tools_enabled": True,
+        "file_access_enabled": False,
+        "web_search_enabled": False,
+        "workspace_dir": tmp_path / "workspace",
+    }
     base.update(overrides)
     return Settings(**base)
 

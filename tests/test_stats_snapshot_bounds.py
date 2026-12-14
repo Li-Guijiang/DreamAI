@@ -17,7 +17,7 @@ from app.stats import (  # noqa: E402
 
 
 def valid_counters() -> dict:
-    data = {name: 0 for name in _NUMBER_FIELDS}
+    data = dict.fromkeys(_NUMBER_FIELDS, 0)
     data["known_cost"] = True
     for name in _MAP_FIELDS:
         data[name] = {}
