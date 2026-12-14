@@ -84,7 +84,7 @@ jobs:
         run: echo "publishing ${IMAGE}:${GITHUB_REF_NAME}"
 
       - name: Build and push image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           platforms: linux/amd64,linux/arm64
