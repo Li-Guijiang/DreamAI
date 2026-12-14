@@ -9,12 +9,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "web" / "tools")
 
 import check_workflow  # noqa: E402
 
-PYPROJECT = '''[tool.pytest.ini_options]
+PYPROJECT = """[tool.pytest.ini_options]
 strict = true
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "C4", "PTH", "T10", "PIE", "RET", "YTT", "RUF", "SIM", "PLW1510"]
-'''
+"""
 
 
 def make_tree(root: Path, pyproject: str = PYPROJECT, precommit: str = "ruff-pre-commit") -> Path:

@@ -30,16 +30,12 @@ def make_tree(tmp_path: Path) -> Path:
     # The CLI also checks that the README documents every /help command.
     cli = tmp_path / "dream_ai"
     cli.mkdir(exist_ok=True)
-    (cli / "cli.py").write_text(
-        'HELP_TEXT = """\\\n  /help Show help\n"""\n', encoding="utf-8"
-    )
+    (cli / "cli.py").write_text('HELP_TEXT = """\\\n  /help Show help\n"""\n', encoding="utf-8")
 
     # The CLI also checks that the README documents every /help command.
     cli = tmp_path / "dream_ai"
     cli.mkdir(exist_ok=True)
-    (cli / "cli.py").write_text(
-        'HELP_TEXT = """\\\n  /help Show help\n"""\n', encoding="utf-8"
-    )
+    (cli / "cli.py").write_text('HELP_TEXT = """\\\n  /help Show help\n"""\n', encoding="utf-8")
 
     (tmp_path / "README.md").write_text("| `/help` | Help |\n", encoding="utf-8")
     (tmp_path / "README.md").write_text("| `/help` | Help |\n", encoding="utf-8")

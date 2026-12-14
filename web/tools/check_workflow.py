@@ -19,7 +19,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 
 REQUIRED_RUFF_RULES = (
-    "E", "F", "I", "UP", "B", "C4", "PTH", "T10", "PIE", "RET", "YTT", "RUF", "SIM", "PLW1510"
+    "E",
+    "F",
+    "I",
+    "UP",
+    "B",
+    "C4",
+    "PTH",
+    "T10",
+    "PIE",
+    "RET",
+    "YTT",
+    "RUF",
+    "SIM",
+    "PLW1510",
 )
 
 
@@ -44,7 +57,7 @@ def check(root: Path = ROOT) -> dict:
         if not (root / required).is_file():
             problems.append(f"{required} is missing")
 
-    precommit = (root / ".pre-commit-config.yaml")
+    precommit = root / ".pre-commit-config.yaml"
     if precommit.is_file() and "ruff-pre-commit" not in precommit.read_text(encoding="utf-8"):
         problems.append("pre-commit does not run Ruff")
 

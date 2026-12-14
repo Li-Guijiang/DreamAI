@@ -115,7 +115,11 @@ def check_command_docs(root: Path = ROOT) -> dict:
 
     declared = sorted(set(re.findall(r"^\s*/([\w-]+)", match.group(1), re.M)))
     listed = set(re.findall(r"`/([\w-]+)", readme.read_text(encoding="utf-8")))
-    problems = [f"/{name} is printed by /help but absent from README" for name in declared if name not in listed]
+    problems = [
+        f"/{name} is printed by /help but absent from README"
+        for name in declared
+        if name not in listed
+    ]
     return {"ok": not problems, "problems": problems, "commands": declared}
 
 
