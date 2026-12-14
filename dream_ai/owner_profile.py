@@ -175,7 +175,10 @@ def save_profile(profile: OwnerProfile) -> Path:
 
 def append_note(text: str) -> tuple[OwnerProfile, str]:
     """Append one owner-authored fact, keeping the dossier bounded."""
-    fact = " ".join((text or "").split())[:MAX_NOTE_CHARS]
+    # A command parser can hand over a non-string; treat it as an empty note.
+    if not isinstance(text, str):
+        return load_profile() or OwnerProfile(), ""
+    fact = " ".join(text.split())[:MAX_NOTE_CHARS]
     if not fact:
         return load_profile() or OwnerProfile(), ""
     profile = load_profile() or OwnerProfile()

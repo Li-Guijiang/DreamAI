@@ -135,7 +135,10 @@ def save_profile(profile: OwnerProfile) -> Path:
 
 
 def append_note(text: str) -> tuple[OwnerProfile, str]:
-    fact = " ".join((text or "").split())[:MAX_NOTE_CHARS]
+    # A command parser can hand over a non-string; treat it as an empty note.
+    if not isinstance(text, str):
+        return load_profile() or OwnerProfile(), ""
+    fact = " ".join(text.split())[:MAX_NOTE_CHARS]
     if not fact:
         return load_profile() or OwnerProfile(), ""
     profile = load_profile() or OwnerProfile()
@@ -224,6 +227,10 @@ def parse_command(text: str) -> tuple[str, str] | None:
 
 
 def mask_contacts(text: str, profile: OwnerProfile | None = None) -> str:
+    # A non-string can reach this helper from a malformed command payload;
+    # return an empty string rather than failing on .replace() later.
+    if not isinstance(text, str):
+        return ""
     if not text:
         return text
     profile = profile if profile is not None else load_profile()
