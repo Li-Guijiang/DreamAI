@@ -170,3 +170,23 @@ def test_desktop_shell_is_shared_by_standalone_pages():
     app_js = (WEB / "assets" / "js" / "app.js").read_text(encoding="utf-8")
     assert 'id="desktopTitlebar"' in index
     assert 'a[href="/download.html"]' in app_js
+
+
+def test_site_filing_is_present_on_every_page():
+    icp = "黔ICP备2026016307号-1"
+    police = "贵公网安备52052202522645号"
+    for page in PAGES:
+        text = page.read_text(encoding="utf-8")
+        assert icp in text, f"missing ICP record in {page.name}"
+        assert police in text, f"missing police record in {page.name}"
+        assert "https://beian.miit.gov.cn/" in text, f"missing MIIT link in {page.name}"
+        assert "https://beian.mps.gov.cn/#/query/webSearch?code=52052202522645" in text, (
+            f"missing MPS link in {page.name}"
+        )
+        assert "filing.css" in text, f"missing filing styles in {page.name}"
+        assert "public-security-badge.png" in text, f"missing police badge in {page.name}"
+        assert 'rel="noopener noreferrer"' in text, f"filing links need safe rel in {page.name}"
+    assert (WEB / "assets" / "img" / "public-security-badge.png").is_file()
+    sw = (WEB / "sw.js").read_text(encoding="utf-8")
+    assert "/assets/css/filing.css?v=1.0.0" in sw
+    assert "/assets/img/public-security-badge.png" in sw

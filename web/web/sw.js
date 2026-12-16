@@ -2,7 +2,7 @@
  * Caches the app shell so a previously visited page still opens without network.
  * API calls are never cached.
  */
-const CACHE = "dreamai-shell-v1.5.7";
+const CACHE = "dreamai-shell-v1.5.8";
 const SHELL = [
   "/",
   "/index.html",
@@ -12,6 +12,7 @@ const SHELL = [
   "/assets/css/motion.css?v=2.0.0",
   "/assets/css/landing.css?v=2.0.5",
   "/assets/css/desktop-shell.css?v=1.0.0",
+  "/assets/css/filing.css?v=1.0.0",
   "/assets/js/app.js?v=2.2.3",
   "/assets/js/desktop-shell.js?v=1.0.0",
   "/assets/js/motion.js?v=2.0.0",
@@ -21,6 +22,7 @@ const SHELL = [
   "/assets/vendor/purify.min.js?v=1.2.0",
   "/assets/vendor/prism.bundle.js?v=1.2.0",
   "/assets/img/mark.svg",
+  "/assets/img/public-security-badge.png",
   "/favicon.ico",
 ];
 

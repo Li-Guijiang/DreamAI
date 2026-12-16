@@ -1,0 +1,179 @@
+/* ==========================================================================
+   Site filing / ICP record
+   Shared by the app's bottom dock and the marketing-page footers.
+   ========================================================================== */
+
+.site-filing {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  width: fit-content;
+  max-width: min(760px, calc(100vw - 24px));
+  margin: 8px auto 0;
+  padding: 7px 14px;
+  border: 1px solid color-mix(in srgb, var(--accent, #7c9cff) 28%, var(--line, #23263a));
+  border-radius: 999px;
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--accent, #7c9cff) 15%, transparent),
+      transparent 58%
+    ),
+    color-mix(in srgb, var(--bg-2, #0b0e16) 84%, transparent);
+  box-shadow:
+    0 12px 34px -22px color-mix(in srgb, var(--accent, #7c9cff) 85%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  color: var(--text-2, #c2c7dc);
+  font-size: 11.5px;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: auto;
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+}
+
+.site-filing--page {
+  margin: 22px auto 0;
+  padding: 9px 17px;
+  font-size: 12px;
+  box-shadow:
+    0 18px 46px -28px color-mix(in srgb, var(--accent, #7c9cff) 90%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.site-filing__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-3, #8f95ad);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.site-filing__dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #43e3a0;
+  box-shadow: 0 0 9px rgba(67, 227, 160, 0.9);
+  animation: filing-breathe 2.8s ease-in-out infinite;
+}
+
+.site-filing__sep {
+  width: 1px;
+  height: 12px;
+  background: var(--line-2, #34384f);
+}
+
+.site-filing a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 0;
+  border-bottom: 1px solid transparent;
+  color: var(--text-2, #c2c7dc);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  transition:
+    color 0.18s,
+    border-color 0.18s;
+}
+
+.site-filing a:hover,
+.site-filing a:focus-visible {
+  color: var(--text, #f3f5ff);
+  border-bottom-color: color-mix(in srgb, var(--accent, #7c9cff) 70%, transparent);
+  outline: none;
+}
+
+.site-filing__badge {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 4px rgba(255, 205, 110, 0.35));
+}
+
+.composer-dock .site-filing {
+  margin-top: 7px;
+}
+
+.app .scroll__spacer {
+  height: 238px;
+}
+
+@keyframes filing-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 860px) {
+  .app .scroll__spacer {
+    height: 218px;
+  }
+}
+
+@media (max-width: 620px) {
+  .site-filing {
+    gap: 4px 7px;
+    max-width: calc(100vw - 20px);
+    padding: 6px 9px;
+    border-radius: 16px;
+    font-size: 10.5px;
+    white-space: normal;
+  }
+
+  .site-filing--page {
+    margin-top: 16px;
+    padding: 8px 10px;
+    font-size: 10.5px;
+  }
+
+  .site-filing__label {
+    width: 100%;
+    justify-content: center;
+    gap: 5px;
+    font-size: 9.5px;
+    letter-spacing: 0.03em;
+  }
+
+  .site-filing__sep {
+    display: none;
+  }
+
+  .site-filing__badge {
+    width: 14px;
+    height: 14px;
+  }
+
+  .composer-dock .site-filing {
+    margin-top: 5px;
+  }
+}
+
+@media (max-width: 380px) {
+  .site-filing {
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-filing__dot {
+    animation: none;
+  }
+}
